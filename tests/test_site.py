@@ -166,6 +166,32 @@ def test_watch_network_footer_on_every_page(site):
     assert "User-agent: *" in robots and "Disallow: /" in robots
 
 
+def test_eoe_notice_on_every_page(site):
+    """Every built HTML page has the E&OE footer notice (RFC-CHG-MW-014)."""
+    out, _ = site
+    method_page = (out / "method" / "index.html").resolve()
+    assert method_page.is_file()
+    for p in pages(out):
+        h = text_of(p)
+        vis = visible_text(h)
+        assert '<abbr title="Errors and omissions excepted">E&amp;OE</abbr>' in h, p
+        assert "E&OE" in vis, p
+        assert "Bias assessments are subject to the source data." in vis, p
+        assert "Our methodology is published" in vis, p
+        assert "Report errors to privacy@grokforum.site" in vis, p
+        assert "confirmed errors will be retracted" in vis, p
+        assert "privacy@grokforum.site" in h, p
+        link = re.search(r'<a href="((?:\.\./)*method/index.html)">published</a>', h)
+        assert link, p
+        target = (p.parent / link.group(1)).resolve()
+        assert target.is_file(), (p, link.group(1))
+        assert target == method_page, (p, target)
+        assert '<meta name="robots" content="noindex, nofollow">' in h, p
+        assert "Draft preview (DEV)" in vis, p
+    robots = (out / "robots.txt").read_text(encoding="utf-8")
+    assert "User-agent: *" in robots and "Disallow: /" in robots
+
+
 def test_no_external_assets_or_scripts(site):
     out, _ = site
     for p in pages(out):
