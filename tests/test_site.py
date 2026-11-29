@@ -142,6 +142,56 @@ def test_noindex_everywhere(site):
     assert "User-agent: *" in robots and "Disallow: /" in robots
 
 
+WATCH_DIRECTORY_HREF = "https://watch.grokforum.site/"
+WATCH_DIRECTORY_LABEL = "Part of the Watch network — watch.grokforum.site"
+WATCH_DIRECTORY_FOOTER = (
+    f'<p><a href="{WATCH_DIRECTORY_HREF}">{WATCH_DIRECTORY_LABEL}</a></p>'
+)
+
+
+def test_watch_network_footer_on_every_page(site):
+    """Every built HTML page has the plain Watch-directory footer link (RFC-CHG-MW-013)."""
+    out, _ = site
+    for p in pages(out):
+        h = text_of(p)
+        assert WATCH_DIRECTORY_FOOTER in h, p
+        assert f'href="{WATCH_DIRECTORY_HREF}"' in h, p
+        assert WATCH_DIRECTORY_LABEL in visible_text(h), p
+        assert '<meta name="robots" content="noindex, nofollow">' in h, p
+        assert "Draft preview (DEV)" in visible_text(h), p
+        # No query, fragment or other href variant of the directory link.
+        for href in re.findall(r'href="(https://watch\.grokforum\.site/[^"]*)"', h):
+            assert href == WATCH_DIRECTORY_HREF, (p, href)
+    robots = (out / "robots.txt").read_text(encoding="utf-8")
+    assert "User-agent: *" in robots and "Disallow: /" in robots
+
+
+def test_eoe_notice_on_every_page(site):
+    """Every built HTML page has the E&OE footer notice (RFC-CHG-MW-014)."""
+    out, _ = site
+    method_page = (out / "method" / "index.html").resolve()
+    assert method_page.is_file()
+    for p in pages(out):
+        h = text_of(p)
+        vis = visible_text(h)
+        assert '<abbr title="Errors and omissions excepted">E&amp;OE</abbr>' in h, p
+        assert "E&OE" in vis, p
+        assert "Bias assessments are subject to the source data." in vis, p
+        assert "Our methodology is published" in vis, p
+        assert "Report errors to privacy@grokforum.site" in vis, p
+        assert "confirmed errors will be retracted" in vis, p
+        assert "privacy@grokforum.site" in h, p
+        link = re.search(r'<a href="((?:\.\./)*method/index.html)">published</a>', h)
+        assert link, p
+        target = (p.parent / link.group(1)).resolve()
+        assert target.is_file(), (p, link.group(1))
+        assert target == method_page, (p, target)
+        assert '<meta name="robots" content="noindex, nofollow">' in h, p
+        assert "Draft preview (DEV)" in vis, p
+    robots = (out / "robots.txt").read_text(encoding="utf-8")
+    assert "User-agent: *" in robots and "Disallow: /" in robots
+
+
 def test_no_external_assets_or_scripts(site):
     out, _ = site
     for p in pages(out):
