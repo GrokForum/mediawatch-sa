@@ -1,6 +1,6 @@
 # RFC-CHG-MW-012 — Ombud and press-council findings per publication, last five years (DEV)
 
-**Status:** Draft RFC, for owner decisions and review. Decisions 1 and 3 are DECIDED (28 Nov 2026), and the owner added a separate ruling-bias meter (section 7); decisions 2 and 4 to 8, the outlet sub-decisions A to D and L, and the ruling-meter sub-decisions E to K are still open. Branch `dev/chg-mw-012-ombud-findings`, opened as draft [PR #13](https://github.com/GrokForum/mediawatch-sa/pull/13); any later commit is pushed only on an owner GO naming the new head. No indexing request (`robots.txt` `Disallow: /` and noindex stay).
+**Status:** Draft RFC, for owner decisions and review. Decisions 1 and 3 are DECIDED (28 Nov 2026), and the owner added a separate ruling-bias meter (section 7); decisions 2 and 4 to 8, the outlet sub-decisions A to D, and the ruling-meter sub-decisions E to K are still open. Sub-decision L is closed by RFC-CHG-MW-016 (29 Nov 2026): keep all; the nine outlets that had no free-evidence pass are named under R4. Branch `dev/chg-mw-012-ombud-findings`, opened as draft [PR #13](https://github.com/GrokForum/mediawatch-sa/pull/13); any later commit is pushed only on an owner GO naming the new head. No indexing request (`robots.txt` `Disallow: /` and noindex stay).
 **Environment:** DEV. Branch created from `origin/main` at `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2` (28 Nov 2026, Africa/Johannesburg).
 **Pre-change SHA (rollback base):** `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2`.
 **Date:** 28 Nov 2026 (Africa/Johannesburg)
@@ -77,7 +77,7 @@ An outlet is "good reach" and in scope if it meets **any one** of the tests belo
 | R1 print | ABC-audited total circulation of at least 5,000 copies in the latest published quarter (proposed threshold, sub-decision B) | ABC Q3 2026 newspaper tables (https://www.bizcommunity.com/article/abc-q3-2026-newspapers-circulation-steadies-for-newspaper-category-184036a) |
 | R2 broadcast | A national or metro broadcaster, or a national television news channel, that is a BCCSA signatory | BCCSA signatories page (https://www.bccsa.co.za/signatories/) |
 | R3 reach survey | Listed in either Reuters Institute 2026 South Africa weekly-reach chart (16 brands each; share of the survey sample using the brand for news in the last week) | Offline https://datawrapper.dwcdn.net/ZsCTY/2/dataset.csv; online https://datawrapper.dwcdn.net/vKvmI/4/dataset.csv (read 28 Nov 2026) |
-| R4 named | An outlet the owner names for this phase | Owner instruction; none named so far |
+| R4 named | An outlet the owner names for this phase | Owner instruction. Named 29 Nov 2026 (RFC-CHG-MW-016; decision dated 28 Nov 2026, reversed and closed 29 Nov 2026): City Press, Rapport, Maroela Media, Moneyweb, GroundUp, BizNews, Daily Investor, EWN, Newsday. |
 
 The two Reuters charts as read (percent using the brand for news in the last week). Offline: eNCA 47, SABC News 46, Sunday Times 27, Metro FM 24, local radio news 22, BBC News 22, CNN 21, Newzroom Afrika 17, other regional or local newspaper 17, Sowetan 15, The Citizen 14, community newspaper 12, Ukhozi FM 12, Isolezwe 11, SAfm 10, The Star 10. Online: News24 61, eNCA 52, SABC News 43, Daily Sun 29, BBC News 23, CNN.com 20, The South African 18, The Citizen 16, Daily Maverick 15, Netwerk24 14, Mail & Guardian 12, TimesLive 12, SowetanLive 12, Al Jazeera 12, IOL 11, community newspaper 11.
 
@@ -85,34 +85,36 @@ Community and local titles are out of this phase by default (sub-decision C).
 
 ### The stay list is grandfathered
 
-The 22 outlets already in `data/publications.csv` are **grandfathered**: this RFC does not remove any of them, whatever the tests show. Each is still run through R1 to R4 below, and any that would fail, or is Not established, on today's free evidence is flagged as an owner decision (sub-decision L: keep all, which is the proposed default, or review those flagged). "Rulings" counts ombud-level rulings in the window by title; "0" means none found by title, so the reach columns are shown for information only.
+The 22 outlets already in `data/publications.csv` are **grandfathered**: this RFC does not remove any of them, whatever the tests show. Each is still run through R1 to R4 below. Sub-decision L is **closed** by RFC-CHG-MW-016 (29 Nov 2026): keep all; the nine that had no free-evidence pass are named under R4. "Rulings" counts ombud-level rulings in the window by title; "0" means none found by title, so the reach columns are shown for information only.
 
 | Outlet | Rulings | R1 print (ABC Q3 2026) | R2 BCCSA | R3 Reuters 2026 | Today |
 |--------|---------|------------------------|----------|-----------------|-------|
 | News24 | 37 | n/a (online) | n/a | online 61 | Passes (R3) |
-| City Press | 15 | Not in the ABC tables read | n/a | Not listed | **Flag L: no test passes on free evidence** |
+| City Press | 15 | Not in the ABC tables read | n/a | Not listed | **Passes (R4)**; owner-named (RFC-CHG-MW-016). R1–R3: no test passed on free evidence |
 | Netwerk24 | 2 | n/a (online; Die Burger print is a separate title) | n/a | online 14 | Passes (R3) |
-| Rapport | 1 | Not in the ABC tables read | n/a | Not listed | **Flag L: Not established** |
+| Rapport | 1 | Not in the ABC tables read | n/a | Not listed | **Passes (R4)**; owner-named (RFC-CHG-MW-016). R1–R3: Not established |
 | IOL | 3 | n/a (online) | n/a | online 11 | Passes (R3) |
 | Daily Maverick | 19 | Weekly Saturday title 8,201 | n/a | online 15 | Passes (R1, R3) |
 | TimesLive | 11 | n/a (online) | n/a | online 12 | Passes (R3) |
 | Sunday Times | 16 | 41,681 | n/a | offline 27 | Passes (R1, R3) |
-| Mail & Guardian | 8 | 2,515, **below R1** | n/a | online 12 | Passes on **R3 only**; **Flag L: fails R1, kept by R3** |
+| Mail & Guardian | 8 | 2,515, **below R1** | n/a | online 12 | Passes on **R3 only**; fails R1 (below threshold) |
 | Business Day | 0 | 11,629 | n/a | Not listed | Passes (R1) |
 | eNCA | 23 | n/a | Not listed by name; e.tv and MultiChoice (DStv) are listed signatories and the rulings are decided against eNCA | offline 47; online 52 | Passes (R3); R2 by name Not established |
 | SABC News | 42 (SABC titles, all programmes) | n/a | SABC 1, 2 and 3 and the public SABC radio stations are listed | offline 46; online 43 | Passes (R2, R3) |
 | The Citizen | 7 | 19,211 | n/a | offline 14; online 16 | Passes (R1, R3) |
-| Maroela Media | 3 | Not in the ABC tables read | n/a | Not listed | **Flag L: Not established** |
-| Moneyweb | 1 | Not in the ABC tables read | n/a | Not listed | **Flag L: Not established** |
-| GroundUp | 2 | Not in the ABC tables read | n/a | Not listed | **Flag L: Not established** |
+| Maroela Media | 3 | Not in the ABC tables read | n/a | Not listed | **Passes (R4)**; owner-named (RFC-CHG-MW-016). R1–R3: Not established |
+| Moneyweb | 1 | Not in the ABC tables read | n/a | Not listed | **Passes (R4)**; owner-named (RFC-CHG-MW-016). R1–R3: Not established |
+| GroundUp | 2 | Not in the ABC tables read | n/a | Not listed | **Passes (R4)**; owner-named (RFC-CHG-MW-016). R1–R3: Not established |
 | Sowetan | 1 | 8,867 | n/a | offline 15; online 12 | Passes (R1, R3) |
-| BizNews | 0 | Not in the ABC tables read | n/a | Not listed | **Flag L: Not established** |
-| Daily Investor | 0 | Not in the ABC tables read | n/a | Not listed | **Flag L: Not established** |
-| Newzroom Afrika | 6 | n/a | **Not listed in its own name: Not established.** Rulings name "MultiChoice Newzroom Afrika"; MultiChoice (DStv) is a listed signatory | offline 17 | Passes (R3); **Flag L: R2 in own name Not established** |
-| EWN | 2 | n/a | n/a (its operator's radio stations are listed signatories; EWN is not named) | Not listed | **Flag L: Not established** |
-| Newsday | 0 | Not in the ABC tables read | n/a | Not listed | **Flag L: Not established** |
+| BizNews | 0 | Not in the ABC tables read | n/a | Not listed | **Passes (R4)**; owner-named (RFC-CHG-MW-016). R1–R3: Not established |
+| Daily Investor | 0 | Not in the ABC tables read | n/a | Not listed | **Passes (R4)**; owner-named (RFC-CHG-MW-016). R1–R3: Not established |
+| Newzroom Afrika | 6 | n/a | **Not listed in its own name: Not established.** Rulings name "MultiChoice Newzroom Afrika"; MultiChoice (DStv) is a listed signatory | offline 17 | Passes (R3); R2 in own name Not established |
+| EWN | 2 | n/a | n/a (its operator's radio stations are listed signatories; EWN is not named) | Not listed | **Passes (R4)**; owner-named (RFC-CHG-MW-016). R1–R3: Not established |
+| Newsday | 0 | Not in the ABC tables read | n/a | Not listed | **Passes (R4)**; owner-named (RFC-CHG-MW-016). R1–R3: Not established |
 
-Summary: 13 of the 22 pass at least one test on today's free evidence (News24, Netwerk24, IOL, Daily Maverick, TimesLive, Sunday Times, Mail & Guardian, Business Day, eNCA, SABC News, The Citizen, Sowetan, Newzroom Afrika). Mail & Guardian passes only on R3, and Newzroom Afrika's R2 status in its own name is Not established. Nine are flagged L as Not established or no test passed (City Press, Rapport, Maroela Media, Moneyweb, GroundUp, BizNews, Daily Investor, EWN, Newsday). None is dropped.
+Summary: all 22 now pass at least one test. Thirteen already passed on free evidence (News24, Netwerk24, IOL, Daily Maverick, TimesLive, Sunday Times, Mail & Guardian, Business Day, eNCA, SABC News, The Citizen, Sowetan, Newzroom Afrika). Mail & Guardian passes only on R3, and Newzroom Afrika's R2 status in its own name is Not established. The other nine (City Press, Rapport, Maroela Media, Moneyweb, GroundUp, BizNews, Daily Investor, EWN, Newsday) are named under R4 and therefore pass. None is dropped.
+
+**Sub-decision L, closed 29 Nov 2026.** The owner first decided on 28 Nov 2026; that wording was reversed and closed on 29 Nov 2026. In the owner's words (29 Nov 2026): "Keep all 9, name them under R4, drop the removal change." Result: keep all 22; the nine are owner-named under R4 (decision dated 28 Nov 2026, reversed and closed 29 Nov 2026). A removal change, RFC-CHG-MW-015, was started after the 28 Nov wording; it was dropped and never pushed, and is kept only as a local unpushed record on `dev/chg-mw-015-park-outlets` at `2b5173880437a830beb4794bc10dd210080f161c`. The close of L is recorded in RFC-CHG-MW-016.
 
 ### Outlets this phase would add (new to the register), run through the same tests
 
@@ -254,9 +256,9 @@ A ruling that applies the code to the record, hears both sides and gives sourced
 
 **Open sub-decisions for this meter.** (E) Name individual office-holders in any roll-up (default no: body and office level only; a named person only if the owner decides and n is at least 10). (F) Coding frame: all rulings in the window (about 440 across the Press Council and the BCCSA, as counted above) or a locked random draw by stratum, as the pilot did (§8a). (G) Driver weights: the same as the media meter (proposed) or ruling-specific. (H) Pre-publication notice to the body. (I) Dual-code every AGAINST finding. (J) Whether appeal stages are scored as rulings of their own (proposed) or only the final ruling. (K) Whether BCCSA entertainment and harm-to-children rulings are in the frame, or news and current affairs only (linked to D).
 
-## Decisions for the owner (decisions 1 and 3 decided 28 Nov 2026; the others open)
+## Decisions for the owner (decisions 1 and 3 decided 28 Nov 2026; sub-decision L closed 29 Nov 2026; the others open)
 
-1. **Sources and outlets in scope. DECIDED by the owner, 28 Nov 2026.** In the owner's words: "Add all outlets with good reach in this phase. Later net(s) will get all online publications in SA and will also examine reports on SA from outside." This phase covers every outlet with good reach that has rulings in the window (criterion and outlet list in "Outlet scope for this phase" above). Sources remain the Press Council (all four ruling types) and the BCCSA (including its appeals), with Independent Media's ombud later once its site is reachable. Later phases, each its own RFC and owner GO: all South African online publications, and foreign reporting on South Africa (also in `docs/LATER.md`). Sub-decisions still open: **A** whether an online-first outlet that meets only R3 (survey-based; Daily Sun 29 and The South African 18) is added, and how to treat outlets that meet no test (the candidates above); **B** the R1 threshold (proposed 5,000 copies); **C** community and local titles (default out); **D** which broadcast programmes (news and current affairs only, proposed); **L** the grandfathered stay list: keep all 22 (proposed default) or review those flagged L.
+1. **Sources and outlets in scope. DECIDED by the owner, 28 Nov 2026.** In the owner's words: "Add all outlets with good reach in this phase. Later net(s) will get all online publications in SA and will also examine reports on SA from outside." This phase covers every outlet with good reach that has rulings in the window (criterion and outlet list in "Outlet scope for this phase" above). Sources remain the Press Council (all four ruling types) and the BCCSA (including its appeals), with Independent Media's ombud later once its site is reachable. Later phases, each its own RFC and owner GO: all South African online publications, and foreign reporting on South Africa (also in `docs/LATER.md`). Sub-decision **L** is closed by RFC-CHG-MW-016 (29 Nov 2026): keep all; the nine that had no free-evidence pass are named under R4. Sub-decisions still open: **A** whether an online-first outlet that meets only R3 (survey-based; Daily Sun 29 and The South African 18) is added, and how to treat outlets that meet no test (the candidates above); **B** the R1 threshold (proposed 5,000 copies); **C** community and local titles (default out); **D** which broadcast programmes (news and current affairs only, proposed).
 2. **Window.** Proposed: rulings dated 1 Nov 2021 to 30 Nov 2026 on first load, then a rolling five years, refreshed monthly. Alternatives: window by article date; a longer span.
 3. **Do rulings feed scores? DECIDED by the owner, 28 Nov 2026.** No: rulings never feed the media bias scores, roll-ups or findings. (The owner then added a separate ruling-bias meter, section 7, which stays inside the ruling dataset.) In the owner's words: "Rulings are 3rd party and often subjective, despite requirement to be objective. Your suggestion is approved, a separate record of ruling sheds light on those, while your bias meter sheds light on bias. 2 different datasets, not to be merged." Rulings are a separate dataset that never feeds bias scores, roll-ups or findings, and the rulings are not used as evidence for a bias finding. Options (C) (an upheld ruling opens a candidate finding) and (D) (a remedy counts as a `correction` clawback), and the evidence route under (B), are rejected. Steelman: the ruling bodies are valuable as a public record of what was found and directed, but they are third parties whose rulings can be subjective, so MediaWatch keeps them visible without letting them stand in for its own evidence. Keeping the datasets apart also protects the outlet from a ruling counting twice, and protects the ruling record from MediaWatch's own coding. The cost is that a reader must compare the two views themselves.
 4. **Accuracy-only errors.** A sister register offered three identity errors in one outlet's explainer (a judge's first name and a gendered pronoun) as candidate findings; they are unscored accuracy slips with no for/against direction. Should a separate, unscored `accuracy_note` type join this accountability record, or stay out? This RFC does not add it.
@@ -292,7 +294,7 @@ Tests those changes must cover at least:
 
 ## Success
 
-This RFC records the owner's request, the 28 Nov 2026 feasibility evidence with URLs, what is and is not established, the proposed record type and display, how it relates to the bias meter (decided: separate datasets, never merged), the reach criterion and outlet list (decision 1), the separate ruling-bias meter with its defamation care and minimum-n rules, the five fact labels, the POPIA guards, both steelmen, and the remaining open owner decisions.
+This RFC records the owner's request, the 28 Nov 2026 feasibility evidence with URLs, what is and is not established, the proposed record type and display, how it relates to the bias meter (decided: separate datasets, never merged), the reach criterion and outlet list (decision 1, with sub-decision L closed by RFC-CHG-MW-016), the separate ruling-bias meter with its defamation care and minimum-n rules, the five fact labels, the POPIA guards, both steelmen, and the remaining open owner decisions.
 
 ## Tests
 
