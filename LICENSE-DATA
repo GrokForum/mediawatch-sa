@@ -1,5 +1,7 @@
 # Licence for data, text and site content originated by this project
 
+Copyright (c) 2026 grokforum.site
+
 The following material originated by this project (as distinct from
 the software, which is licensed under LICENSE) is licensed under the
 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
@@ -14,12 +16,37 @@ scores and commentary, and the arrangement and presentation of the
 site. It does not cover official or third-party source material.
 Official-source figures, including derived aggregates and extracts,
 stay under the source's terms and are not relicensed by this
+repository.
+
+## Scope by path
+
+The following paths, to the extent they are the project's editorial
+text, methodology, scores and commentary, or arrangement and
+presentation, are under this licence. Official-source figures,
+including derived aggregates and extracts, that appear in those files
+still stay under the source's terms:
+
+- `README.md`
+- `plan.md`
+- `docs/`
+- `changes/`
+- the project's editorial text, methodology, scores and commentary, and the arrangement and presentation in `site/` and in the reserved root `index.html`
+
+## Official and third-party material (not under this licence)
+
+This licence does not cover official or third-party source material.
+Official-source figures, including derived aggregates and extracts,
+stay under the source's terms and are not relicensed by this
 repository. That includes, where present, government datasets and
 workbooks (including from SAPS, National Treasury and AGSA), Official
 Gazette instruments, Electoral Commission (IEC) data, eTenders / OCDS
 releases, municipal award registers, audit publications, news-outlet
 quotations and extracts, and public-domain basemaps such as Natural
 Earth.
+
+
+Headlines and article metadata stay with the outlets and are not licensed by this project. That includes `data/sampling/*.csv`, `*_pilot_findings.json` and `tests/frozen_articles_v008.json`.
+News-outlet quotations and extracts, including in other findings files under `data/`, remain under the outlets' terms.
 
 See README.md and COMMERCIAL.md.
 
