@@ -1,8 +1,8 @@
 # RFC-CHG-MW-016 — Name nine stay-list outlets under R4; close sub-decision L (DEV)
 
 **Status:** This change records the owner's 29 Nov 2026 reversal of RFC-CHG-MW-012 sub-decision L: keep all nine, name them under R4, and drop the removal change. Docs only. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request. A merge to `main` is a GitHub Pages deploy and needs a named owner GO for that head.
-**Environment:** DEV — branch `dev/chg-mw-016-r4-owner-named` created from `origin/main` `1b23ea4a7e579bb8142abd7f4d560ca9dfd170ea` on 29 Nov 2026, Africa/Johannesburg.
-**Pre-change SHA (rollback base):** `1b23ea4a7e579bb8142abd7f4d560ca9dfd170ea`
+**Environment:** DEV — branch `dev/chg-mw-016-r4-owner-named` created from `origin/main` `1b23ea4a7e579bb8142abd7f4d560ca9dfd170ea` on 29 Nov 2026, Africa/Johannesburg. On 29 Nov 2026 `origin/main` `8ad4ac84d55db140699535159af36e567921e00b` (RFC-CHG-MW-013 and 014 squashes) was forward-merged in; no rebase.
+**Pre-change SHA (rollback base):** `8ad4ac84d55db140699535159af36e567921e00b` (`origin/main` after the forward merge; the branch was created from `1b23ea4a7e579bb8142abd7f4d560ca9dfd170ea`)
 **Date:** 29 Nov 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
 
@@ -73,7 +73,7 @@ Recorded on 29 Nov 2026 (Africa/Johannesburg), pytest 9.2.0:
 
 ## Rollback
 
-Before merge: drop the branch `dev/chg-mw-016-r4-owner-named`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit on `main`. Either restores the tree at rollback base `1b23ea4a7e579bb8142abd7f4d560ca9dfd170ea`. Forward-only: no rebase, amend, or force. Never on `main`. This rollback does not delete or alter `dev/chg-mw-015-park-outlets`.
+Before merge: drop the branch `dev/chg-mw-016-r4-owner-named`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit on `main`. Either restores the tree at rollback base `8ad4ac84d55db140699535159af36e567921e00b`. Forward-only: no rebase, amend, or force. Never on `main`. This rollback does not delete or alter `dev/chg-mw-015-park-outlets`.
 
 ## Sign-off
 
