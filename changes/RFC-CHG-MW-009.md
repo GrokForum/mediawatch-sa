@@ -54,7 +54,7 @@ Every one of the 172 locked pilot slots was fetched as free full text (`full_tex
 
 Published scorecard *n* (generated from the same `build_site.scorecards` roll-up the site uses, counting only rendered findings; paywalled findings are excluded):
 
-**News24:** AfriForum n=10 scored; ANC n=5 provisional; Solidarity n=5 provisional; Trump / US government n=4 findings-only; DA n=3 findings-only; AgriSA n=2 findings-only; Cyril Ramaphosa n=2 findings-only; Takealot / Naspers n=2 findings-only; unspecified (AfriMAGA) n=2 findings-only; EFF n=1 findings-only; GNU n=1 findings-only.
+**News24:** AfriForum n=10 scored; ANC n=5 provisional; Solidarity n=5 provisional; Trump / US government n=4 findings-only; DA n=3 findings-only; AgriSA n=2 findings-only; Cyril Ramaphosa n=2 findings-only; Takealot / Naspers n=2 findings-only; unspecified (AfriMAGA) n=2 findings-only; @twatterbaas n=1 findings-only; EFF n=1 findings-only; GNU n=1 findings-only.
 **Daily Investor:** ANC n=5 provisional; Ramaphosa n=5 provisional; AfriForum n=2 findings-only; DA n=2 findings-only; GNU n=2 findings-only; Solidarity n=2 findings-only; Trump/US n=2 findings-only.
 **Newsday:** ANC n=7 provisional; AfriForum n=5 provisional; DA n=4 findings-only; EFF n=4 findings-only; Ramaphosa n=4 findings-only; GNU n=2 findings-only; Trump/US n=2 findings-only; SAAI n=1 findings-only; Solidarity n=1 findings-only.
 

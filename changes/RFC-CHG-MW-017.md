@@ -33,6 +33,7 @@ The locked `neutral_random_v1` sample is unchanged. This row is `sample_frame: p
 | `data/news24_pilot_findings.csv` | The same new finding row, so the CSV stays in parity with the JSON. Historical rows are untouched. |
 | `changes/RFC-CHG-MW-017.md` | This record. |
 | `docs/STATUS.md` | Change-log row for this RFC. |
+| `changes/RFC-CHG-MW-009.md` | The News24 actor-rollup line is updated so it still matches the live site rollup (`test_rfc_009_actor_counts_match_site_rollup`). `@twatterbaas n=1 findings-only` is inserted in sort order. Other outlets in that RFC are unchanged. |
 
 ## What stays
 
