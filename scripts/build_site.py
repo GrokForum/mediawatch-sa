@@ -15,6 +15,8 @@ Hard rules enforced here (and re-checked by tests/test_site.py):
   * Fact labels only: Proven, Established, Alleged, Disputed, Not established.
   * Thresholds: score only when n >= 10; 5-9 provisional; under 5 findings only.
   * noindex on every page plus robots.txt Disallow: / (until a separate GO).
+  * Content-Security-Policy meta on every page (default-src 'none'; style-src 'self';
+    img-src 'self'; base-uri 'none'; form-action 'none'). No scripts, no external assets.
   * Internal working fields (evidence_notes, coder, credit, recovery URLs,
     og/standfirst teasers, post metrics, X user ids) are never rendered.
 
@@ -288,6 +290,7 @@ def page(title, body, depth, crumbs=(), build_meta=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>{e(title)} | MediaWatch SA (draft)</title>
 <link rel="stylesheet" href="{up}assets/style.css">
