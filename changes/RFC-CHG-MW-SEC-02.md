@@ -1,6 +1,6 @@
 # RFC-CHG-MW-SEC-02 — Add Content-Security-Policy meta on every built page (DEV)
 
-**Status:** Opened as a draft PR on branch `dev/chg-mw-sec-02-csp-meta`. This change adds a Content-Security-Policy `<meta http-equiv>` tag to every page produced by `scripts/build_site.py`. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request. Not merged to `main`. Not deployed.
+**Status:** Opened as draft [PR #18](https://github.com/GrokForum/mediawatch-sa/pull/18) on branch `dev/chg-mw-sec-02-csp-meta`. This change adds a Content-Security-Policy `<meta http-equiv>` tag to every page produced by `scripts/build_site.py`. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request. Not merged to `main`. Not deployed.
 **Environment:** DEV — branch created from `origin/main` at `83d76824917c9f046238615969749bd5f41e3660` (2 Dec 2026, Africa/Johannesburg).
 **Pre-change SHA (rollback base):** `83d76824917c9f046238615969749bd5f41e3660` (`origin/main` at the start of this change).
 **Date:** 2 Dec 2026 (Africa/Johannesburg)
