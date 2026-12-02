@@ -16,7 +16,8 @@ Hard rules enforced here (and re-checked by tests/test_site.py):
   * Thresholds: score only when n >= 10; 5-9 provisional; under 5 findings only.
   * noindex on every page plus robots.txt Disallow: / (until a separate GO).
   * Content-Security-Policy meta on every page (default-src 'none'; style-src 'self';
-    img-src 'self'; base-uri 'none'; form-action 'none'). No scripts, no external assets.
+    img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none').
+    No scripts, no external assets except the home-page GoatCounter pixel and badge.
   * Internal working fields (evidence_notes, coder, credit, recovery URLs,
     og/standfirst teasers, post metrics, X user ids) are never rendered.
 
@@ -266,7 +267,7 @@ def slug(s):
     return re.sub(r"[^A-Za-z0-9_-]+", "-", str(s)).strip("-")
 
 
-def page(title, body, depth, crumbs=(), build_meta=None):
+def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
     up = "../" * depth
     nav = (f'<nav><a href="{up}index.html">Publications</a><a href="{up}method/index.html">Method</a>'
            f'<a href="{up}coverage/index.html">Coverage plan</a>'
@@ -284,13 +285,22 @@ def page(title, body, depth, crumbs=(), build_meta=None):
             f' · data date {e(build_meta["data_date"])}'
             f' · <a href="{up}manifest.json">manifest.json</a></p>'
         )
+    gc = ""
+    if counter:
+        gc = (
+            '<p class="gc-views-wrap">'
+            '<img src="https://grokforum.goatcounter.com/count?p=/mediawatch/" alt="">'
+            '<img class="gc-views" '
+            'src="https://grokforum.goatcounter.com/counter//mediawatch/.svg?no_branding=1" '
+            'alt="Views for this page"></p>'
+        )
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>{e(title)} | MediaWatch SA (draft)</title>
 <link rel="stylesheet" href="{up}assets/style.css">
@@ -304,6 +314,7 @@ def page(title, body, depth, crumbs=(), build_meta=None):
 </main>
 <footer><div class="wrap">MediaWatch SA: bias FOR or AGAINST named actors, with the exact line, the source link and both sides' strongest case for every finding. Only free public content is judged; paywalled pieces are never scored.{stamp}
 <p class="footer-nav"><a href="{up}privacy/index.html">Privacy</a></p>
+{gc}
 <p><a href="https://watch.grokforum.site/">Part of the Watch network — watch.grokforum.site</a></p>
 <p><abbr title="Errors and omissions excepted">E&amp;OE</abbr>. Bias assessments are subject to the source data. Our methodology is <a href="{up}method/index.html">published</a>. Report errors to privacy@grokforum.site; confirmed errors will be retracted.</p></div></footer>
 </body>
@@ -620,11 +631,11 @@ def build(out_dir):
     shutil.copy2(SITE_SRC / "assets" / "style.css", out_dir / "assets" / "style.css")
     (out_dir / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
 
-    def write(rel, title, body, crumbs=()):
+    def write(rel, title, body, crumbs=(), counter=False):
         depth = rel.count("/")
         path = out_dir / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(page(title, body, depth, crumbs, build_meta=build_meta), encoding="utf-8")
+        path.write_text(page(title, body, depth, crumbs, build_meta=build_meta, counter=counter), encoding="utf-8")
 
     def item_href(key):
         kind, iid = key
@@ -665,7 +676,7 @@ def build(out_dir):
 <p>These findings were logged against official records after the May&ndash;October 2026 pilot window. They are shown as findings only. They do not expand the scored three-outlet pilot and are not used to claim a publication score for these outlets.</p>
 <table><thead><tr><th>Publication</th><th>Owner group</th><th class="num">Findings shown</th><th class="num">Excluded (paywalled)</th></tr></thead>
 <tbody>{pub_rows(WATCH)}</tbody></table>"""
-    write("index.html", "Publications", home)
+    write("index.html", "Publications", home, counter=True)
 
     # ---- publication pages
     for pid in PILOT + PHASE2 + WATCH:
@@ -915,7 +926,7 @@ def build(out_dir):
 <p>Private individuals who appear in a story are never named. They are described by role only (for example a municipal employee, or a spokesperson).</p>
 <p>The site does not publish private contact details, identity numbers, home addresses, or other personal information of private people. It does not publish paywalled text. Internal working notes are not rendered.</p>
 <h2>How this site treats visitors</h2>
-<p>The site uses no cookies, no analytics and no trackers. It has no accounts and no forms. Every page carries a noindex instruction, and robots.txt disallows crawling, until a separate decision to index.</p>
+<p>The site uses no cookies. It has no accounts, no forms and no scripts. An image pixel and GoatCounter's official &quot;Views for this page&quot; SVG badge are used on the home page only. The visible badge is fetched from GoatCounter on each home-page view. GoatCounter stores aggregates only: browser, operating system, country-level location, language, and path counts. IP addresses are not stored in the GoatCounter database. GoatCounter keeps an in-memory copy of the IP address and User-Agent for up to 8 hours. Individual pageviews stay off. The public counter setting is used to display the badge. Hosted data is in Finland and Germany; the operator is in Ireland. Every page carries a noindex instruction, and robots.txt disallows crawling, until a separate decision to index.</p>
 <h2>Corrections and removal</h2>
 <p>If you believe a published finding is wrong, unfair, or names someone who should not be named, you can ask for a correction or a removal. The same route is described on <a href="../corrections/index.html">corrections and right of reply</a>.</p>
 <ul>

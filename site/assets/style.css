@@ -28,3 +28,5 @@ dl.ev dt{font-weight:600;color:var(--muted)}
 dl.ev dd{margin:0}
 .note{font-size:.9rem;color:var(--muted)}
 footer{border-top:1px solid var(--line);margin-top:2.5rem;font-size:.85rem;color:var(--muted)}
+.gc-views-wrap{margin:.75rem 0 0}
+.gc-views{display:block;margin:.5rem 0 0;opacity:.65;max-width:200px;height:auto}

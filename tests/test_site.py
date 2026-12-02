@@ -143,7 +143,7 @@ def test_noindex_everywhere(site):
 
 
 CSP_META = (
-    """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">"""
+    """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none'">"""
 )
 
 
@@ -210,21 +210,84 @@ def test_eoe_notice_on_every_page(site):
     assert "User-agent: *" in robots and "Disallow: /" in robots
 
 
+GC_PIXEL = "https://grokforum.goatcounter.com/count?p=/mediawatch/"
+GC_BADGE = "https://grokforum.goatcounter.com/counter//mediawatch/.svg?no_branding=1"
+GC_ALLOWED_SRC = {GC_PIXEL, GC_BADGE}
+
+
 def test_no_external_assets_or_scripts(site):
     out, _ = site
+    home = (out / "index.html").resolve()
     for p in pages(out):
         h = text_of(p)
         assert "<script" not in h.lower(), p
+        assert "count.js" not in h, p
+        assert "gc.zgo.at" not in h, p
         for m in re.finditer(r'<(?:link|img|iframe)[^>]+(?:href|src)="([^"]+)"', h):
-            assert not re.match(r"https?://|//", m.group(1)), (p, m.group(1))
+            src = m.group(1)
+            if p.resolve() == home and src in GC_ALLOWED_SRC:
+                continue
+            assert not re.match(r"https?://|//", src), (p, src)
     css = (out / "assets" / "style.css").read_text(encoding="utf-8")
     assert "http" not in css and "@import" not in css
 
 
-def test_live_placeholder_untouched():
-    # 0280f59 last changed index.html/CNAME; it is unchanged by both history rewrites.
-    r = subprocess.run(["git", "diff", "--quiet", "0280f59", "--", "index.html", "CNAME"], cwd=ROOT)
-    assert r.returncode == 0, "root index.html / CNAME changed versus 0280f59"
+def test_goatcounter_pixel_and_badge_home_only(site):
+    """RFC-CHG-MW-018: pixel and official SVG badge on the generated home page only."""
+    out, _ = site
+    home = text_of(out / "index.html")
+    assert home.count(GC_PIXEL) == 1
+    assert home.count(GC_BADGE) == 1
+    assert f'src="{GC_PIXEL}"' in home
+    assert f'src="{GC_BADGE}" alt="Views for this page"' in home
+    assert "count.js" not in home
+    assert "gc.zgo.at" not in home
+    assert "<script" not in home.lower()
+    for p in pages(out):
+        if p.resolve() == (out / "index.html").resolve():
+            continue
+        h = text_of(p)
+        assert "goatcounter.com/count" not in h, p
+        assert "goatcounter.com/counter" not in h, p
+        assert "count.js" not in h, p
+
+
+def test_privacy_page_describes_home_page_counter(site):
+    out, _ = site
+    h = text_of(out / "privacy" / "index.html")
+    vis = visible_text(h)
+    assert "no analytics" not in vis.lower()
+    assert "no trackers" not in vis.lower()
+    assert "The visible badge is fetched from GoatCounter on each home-page view" in vis
+    assert "home page only" in vis
+    assert "no cookies" in vis.lower()
+    assert "privacy@grokforum.site" in h
+    assert '<meta name="robots" content="noindex, nofollow">' in h
+
+
+def test_stub_home_has_pixel_without_generated_csp():
+    """While the repo-root stub is the host home page, it carries the same path and no style-src 'self'."""
+    stub = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="robots" content="noindex">' in stub
+    assert "<style>" in stub
+    assert "style-src 'self'" not in stub
+    assert "Content-Security-Policy" not in stub
+    assert stub.count(GC_PIXEL) == 1
+    assert stub.count(GC_BADGE) == 1
+    assert f'src="{GC_BADGE}" alt="Views for this page"' in stub
+    assert "count.js" not in stub
+    assert "gc.zgo.at" not in stub
+    assert "<script" not in stub.lower()
+    vis = visible_text(stub)
+    assert "cookieless view-count pixel" in vis
+    assert "GoatCounter" in vis
+    assert "Views for this page" in vis
+    assert "no scripts" in vis.lower()
+    assert "no cookies" in vis.lower()
+    assert "no personal tracking" in vis.lower()
+    assert "privacy@grokforum.site" in stub
+    # CNAME is the published host name; check the file directly (no git history required).
+    assert (ROOT / "CNAME").read_bytes() == b"mediawatch.grokforum.site"
 
 
 # ------------------------------------------------------------------ paywall exclusion
