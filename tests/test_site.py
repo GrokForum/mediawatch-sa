@@ -142,6 +142,24 @@ def test_noindex_everywhere(site):
     assert "User-agent: *" in robots and "Disallow: /" in robots
 
 
+CSP_META = (
+    """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">"""
+)
+
+
+def test_csp_meta_on_every_page(site):
+    """Every built HTML page has the CSP meta in <head> (RFC-CHG-MW-SEC-02)."""
+    out, _ = site
+    for p in pages(out):
+        h = text_of(p)
+        assert CSP_META in h, p
+        head = h.split("<body", 1)[0]
+        assert CSP_META in head, p
+        assert '<meta name="robots" content="noindex, nofollow">' in h, p
+    robots = (out / "robots.txt").read_text(encoding="utf-8")
+    assert "User-agent: *" in robots and "Disallow: /" in robots
+
+
 WATCH_DIRECTORY_HREF = "https://watch.grokforum.site/"
 WATCH_DIRECTORY_LABEL = "Part of the Watch network — watch.grokforum.site"
 WATCH_DIRECTORY_FOOTER = (
