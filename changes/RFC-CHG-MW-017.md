@@ -1,6 +1,6 @@
 # RFC-CHG-MW-017 — Add the @twatterbaas finding (News24 / Pieter du Toit, kykNET *In Gesprek*) (DEV)
 
-**Status:** This change adds one purposive News24 register finding on the 5 May 2025 kykNET *In Gesprek* appearance. It is local only until the owner names the exact head for a push or a PR. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request. A merge to `main` is a GitHub Pages deploy and needs a named owner GO for that head.
+**Status:** This change adds one purposive News24 register finding on the 5 May 2025 kykNET *In Gesprek* appearance. It is opened as draft PR #17; under review; not merged; not deployed. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request. A merge to `main` is a GitHub Pages deploy and needs a named owner GO for that head.
 **Environment:** DEV — branch `dev/chg-mw-017-twatterbaas-finding` created from `origin/main` `83d76824917c9f046238615969749bd5f41e3660` on 1 December 2026, Africa/Johannesburg. Forward-only: no rebase, amend, or force.
 **Pre-change SHA (rollback base):** `83d76824917c9f046238615969749bd5f41e3660` (`origin/main` at branch creation)
 **Date:** 1 December 2026 (Africa/Johannesburg)
