@@ -278,9 +278,16 @@ def test_stub_home_has_pixel_without_generated_csp():
     assert "count.js" not in stub
     assert "gc.zgo.at" not in stub
     assert "<script" not in stub.lower()
-    # CNAME is unchanged versus the historic stub commit; index.html is updated by this RFC.
-    r = subprocess.run(["git", "diff", "--quiet", "0280f59", "--", "CNAME"], cwd=ROOT)
-    assert r.returncode == 0, "CNAME changed versus 0280f59"
+    vis = visible_text(stub)
+    assert "cookieless view-count pixel" in vis
+    assert "GoatCounter" in vis
+    assert "Views for this page" in vis
+    assert "no scripts" in vis.lower()
+    assert "no cookies" in vis.lower()
+    assert "no personal tracking" in vis.lower()
+    assert "privacy@grokforum.site" in stub
+    # CNAME is the published host name; check the file directly (no git history required).
+    assert (ROOT / "CNAME").read_bytes() == b"mediawatch.grokforum.site"
 
 
 # ------------------------------------------------------------------ paywall exclusion
