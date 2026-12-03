@@ -1,0 +1,779 @@
+{
+  "schema_version": 1,
+  "register_id": "RFC-CHG-MW-019",
+  "probed_on": "2026-12-03",
+  "probed_on_note": "Africa/Johannesburg; HTTPS with TLS verification on; the project's own collector User-Agent; one request per URL; robots.txt read before any article fetch",
+  "policy": {
+    "free_public_content_only": true,
+    "paywall_bypass": false,
+    "login": false,
+    "user_agent_spoofing": false,
+    "tls_verification": true,
+    "scoring_model": "actor_for_against",
+    "left_right_meter": "deferred_off_pending_owner_go",
+    "fact_labels": [
+      "Proven",
+      "Established",
+      "Alleged",
+      "Disputed",
+      "Not established"
+    ],
+    "collector_user_agent": "MediaWatch-SA-collector/0.1 (https://mediawatch.grokforum.site/; public methodology register)",
+    "contact": "privacy@grokforum.site"
+  },
+  "access_statuses": {
+    "free_observed": "No paywall signal seen in sampled items; the per-item check still applies.",
+    "mixed_item_check": "Some items are flagged paywalled, member-only or metered; ingest only items that pass the per-item check.",
+    "mostly_paywalled": "Sampled items were flagged paywalled; expect near-zero free yield.",
+    "blocked": "Cannot be fetched with TLS verification on or is blocked; nothing ingested; no workaround.",
+    "closed": "Outlet closed; archive window only.",
+    "not_established": "Not probed or inconclusive."
+  },
+  "per_item_skip_rules": [
+    "isAccessibleForFree is false in the page's structured data",
+    "member-only, subscriber-only, metered or locked marker on the page",
+    "body is a teaser or ends in a continue-reading or subscribe prompt",
+    "republished party statement or primary document (attribute to the issuer, not the outlet)",
+    "sponsored, brand-story or advertorial item"
+  ],
+  "sources": [
+    {
+      "id": "politicsweb",
+      "name": "Politicsweb",
+      "cohort": "opinion_alignment",
+      "outlet_type": "opinion",
+      "in_publications_csv": false,
+      "in_collectors_json": false,
+      "homepage": "https://www.politicsweb.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://www.politicsweb.co.za/rss.xml",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 50,
+          "note": "atom self-href host failed TLS verification in RFC-CHG-MW-011 and is not used"
+        }
+      ],
+      "sitemaps": [],
+      "sitemap_note": "Not established: none listed in robots.txt; /sitemap.xml returned 404 on 22 Nov 2026 (RFC-CHG-MW-011), not re-probed",
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": false,
+        "note": "content-signal preamble only; no User-agent, Allow, Disallow or Sitemap lines"
+      },
+      "access_status": "mixed_item_check",
+      "access_evidence": "RFC-CHG-MW-011 (22 Nov 2026): non-member articles full text; at least one members-only column with isAccessibleForFree false and teaser only; free-read meter advertised. Not re-sampled on 3 Dec 2026.",
+      "ingest_method": "rss",
+      "rollout_stage": 1,
+      "cadence": "daily",
+      "known_limits": "Mixed masthead: own columns and analysis scored as the outlet; republished party statements attributed to the issuer; republished commentary from another masthead attributed to that source.",
+      "label_display": "OPINION",
+      "score_context": "Show every Politicsweb actor-level FOR/AGAINST score next to the OPINION label and a link to the companion politician-profile register entry for the same named actor; no blended outlet number."
+    },
+    {
+      "id": "city_press",
+      "name": "City Press",
+      "cohort": "grandfathered",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://www.news24.com/citypress",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://feeds.24.com/articles/news24/topstories/rss",
+          "kind": "rss",
+          "http_status": "tls_error",
+          "verified_on": "2026-12-03",
+          "note": "TLS verification failed (unexpected EOF); verification kept on; not usable"
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://www.news24.com/sitemap",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "note": "shared Media24 daily index; the homepage URL redirects to the News24 home page"
+        }
+      ],
+      "sitemap_note": "City Press path isolation inside the shared index: Not established",
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": true,
+        "note": "shared Media24 robots file"
+      },
+      "access_status": "closed",
+      "access_evidence": "publications.csv status closed; last edition 10 May 2026 (RFC-CHG-MW-012 record). Archive window only.",
+      "ingest_method": "none",
+      "rollout_stage": 0,
+      "cadence": "none",
+      "known_limits": "Closed title. No live ingest. Any archived May 2026 item only if free and reachable with TLS verification on; paywalled items never scored."
+    },
+    {
+      "id": "rapport",
+      "name": "Rapport",
+      "cohort": "grandfathered",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://www.netwerk24.com/rapport",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://feeds.24.com/articles/rapport/tuisblad/rss",
+          "kind": "rss",
+          "http_status": "tls_error",
+          "verified_on": "2026-12-03",
+          "note": "TLS verification failed (unexpected EOF); verification kept on; not usable"
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://www.netwerk24.com/sitemap",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 0,
+          "note": "HTTP 200 but a 2-byte empty body on 3 Dec 2026 (Cloudflare-fronted); not usable"
+        },
+        {
+          "url": "https://www.netwerk24.com/netwerk24/sitemapindex/0/2026/12",
+          "kind": "dated_sitemap",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 475,
+          "note": "month sitemap; 1 of 475 URLs was under the rapport path; the pattern mirrors the existing News24 dated sitemap entry"
+        }
+      ],
+      "sitemap_note": "Rapport items are not isolated by path in the shared Netwerk24 sitemap; item-level isolation Not established",
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": true,
+        "note": "shared Media24 robots file"
+      },
+      "access_status": "mostly_paywalled",
+      "access_evidence": "6 of 6 sampled Netwerk24 and Rapport items had isAccessibleForFree false and an article-locked marker (3 Dec 2026).",
+      "ingest_method": "dated_sitemap",
+      "rollout_stage": 3,
+      "cadence": "daily",
+      "known_limits": "Expect near-zero free yield. Ingest only items that pass the per-item free check; locked items are skipped and logged as skipped, never scored; no login, no teaser scoring."
+    },
+    {
+      "id": "maroela",
+      "name": "Maroela Media",
+      "cohort": "grandfathered",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://maroelamedia.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://maroelamedia.co.za/feed/",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 20
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://maroelamedia.co.za/news-sitemap.xml",
+          "kind": "news_sitemap",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 94
+        },
+        {
+          "url": "https://maroelamedia.co.za/sitemap.xml",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 196
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": true,
+        "note": "robots.txt carries a content-signal line (search=yes, ai-train=no); MediaWatch reads for analysis only and does not train models"
+      },
+      "access_status": "free_observed",
+      "access_evidence": "3 of 3 sampled items had isAccessibleForFree true (3 Dec 2026).",
+      "ingest_method": "rss",
+      "rollout_stage": 1,
+      "cadence": "daily",
+      "known_limits": "Afrikaans; coding needs an Afrikaans-capable coder. Ownership and formal editor-in-chief: Not established (publications.csv)."
+    },
+    {
+      "id": "moneyweb",
+      "name": "Moneyweb",
+      "cohort": "grandfathered",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://www.moneyweb.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://www.moneyweb.co.za/feed/",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 10
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://www.moneyweb.co.za/sitemaps/sitemaps_post.xml",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03"
+        },
+        {
+          "url": "https://www.moneyweb.co.za/sitemaps/sitemaps_mny_dailynews_index.xml",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03"
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": true,
+        "note": "disallows search, wp-json and upload paths; articles allowed"
+      },
+      "access_status": "mixed_item_check",
+      "access_evidence": "3 of 3 sampled feed items (opinion and in-depth) had isAccessibleForFree false and metered markers (3 Dec 2026).",
+      "ingest_method": "rss",
+      "rollout_stage": 2,
+      "cadence": "daily",
+      "known_limits": "Metered and premium items are frequent; only items that pass the per-item free check are ingested. Expect low yield."
+    },
+    {
+      "id": "groundup",
+      "name": "GroundUp",
+      "cohort": "grandfathered",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": true,
+      "homepage": "https://groundup.org.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://www.groundup.org.za/sitenews/rss/",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 15
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://groundup.org.za/sitemap.xml",
+          "kind": "sitemap",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 20303
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": false,
+        "note": "disallows admin, preview, print and invoice paths; articles allowed"
+      },
+      "access_status": "free_observed",
+      "access_evidence": "No paywall marker in 2 sampled articles; non-profit, free to read (3 Dec 2026).",
+      "ingest_method": "rss",
+      "rollout_stage": 1,
+      "cadence": "daily",
+      "known_limits": "Already a phase-2 collector (RFC-CHG-MW-010); publication scores stay behind the coverage gate until the owner's named review decision."
+    },
+    {
+      "id": "biznews",
+      "name": "BizNews",
+      "cohort": "grandfathered",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://www.biznews.com/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://www.biznews.com/feed",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 0,
+          "note": "valid RSS channel with 0 items on 3 Dec 2026"
+        },
+        {
+          "url": "https://www.biznews.com/stories.rss",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 1,
+          "note": "the channel's own atom self-href; 1 item (a daily briefing page)"
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://www.biznews.com/news_sitemap.xml",
+          "kind": "news_sitemap",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 23
+        },
+        {
+          "url": "https://www.biznews.com/sitemap.xml",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 4355
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": false,
+        "note": "User-agent * Allow /"
+      },
+      "access_status": "mixed_item_check",
+      "access_evidence": "Premium and paywall markers present on the sampled page; no structured-data flag seen; free vs premium per item Not established beyond the sample.",
+      "ingest_method": "news_sitemap",
+      "rollout_stage": 2,
+      "cadence": "daily",
+      "known_limits": "The RSS feeds are near-empty; the news sitemap is the working source. Premium items skipped. Founder-editor with commercial interests: record in the actor field, not as a score."
+    },
+    {
+      "id": "daily_investor",
+      "name": "Daily Investor",
+      "cohort": "grandfathered",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": true,
+      "homepage": "https://dailyinvestor.com/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://dailyinvestor.com/feed/",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 10
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://dailyinvestor.com/wp-sitemap.xml",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 20
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": false,
+        "note": "WooCommerce and admin paths disallowed; articles allowed"
+      },
+      "access_status": "free_observed",
+      "access_evidence": "No paywall marker in 2 sampled articles (3 Dec 2026).",
+      "ingest_method": "rss",
+      "rollout_stage": 1,
+      "cadence": "daily",
+      "known_limits": "Active pilot (collector on main). Industry-news items can be sponsored: skip as advertorial."
+    },
+    {
+      "id": "ewn",
+      "name": "EWN",
+      "cohort": "grandfathered",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://www.ewn.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [],
+      "feeds_note": "Not established: no RSS link on the home page; /rss and /RSS returned 404 on 3 Dec 2026",
+      "sitemaps": [
+        {
+          "url": "https://www.ewn.co.za/sitemap.xml",
+          "kind": "sitemap",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 60,
+          "note": "flat list of the latest items"
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": true,
+        "note": "disallows preview, user, bookmarks and search paths; articles allowed"
+      },
+      "access_status": "free_observed",
+      "access_evidence": "No paywall marker in 3 sampled articles (3 Dec 2026).",
+      "ingest_method": "sitemap",
+      "rollout_stage": 1,
+      "cadence": "daily",
+      "known_limits": "Only the latest 60 items are listed, so a daily run is the minimum cadence or items are missed. Existing EWN watch findings stay as they are."
+    },
+    {
+      "id": "newsday",
+      "name": "Newsday",
+      "cohort": "grandfathered",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": true,
+      "homepage": "https://newsday.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://newsday.co.za/feed/",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 10
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://newsday.co.za/wp-sitemap.xml",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 10
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": false,
+        "note": "WooCommerce and admin paths disallowed; articles allowed"
+      },
+      "access_status": "free_observed",
+      "access_evidence": "No paywall marker in 2 sampled articles (3 Dec 2026).",
+      "ingest_method": "rss",
+      "rollout_stage": 1,
+      "cadence": "daily",
+      "known_limits": "Active pilot (collector on main). Paused 1 Mar 2026 and relaunched Jun 2026 (publications.csv notes); the pre-pause archive is not assumed complete."
+    },
+    {
+      "id": "sabc_news",
+      "name": "SABC News",
+      "cohort": "new_outlet",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://www.sabcnews.com/",
+      "homepage_http_status": "tls_error",
+      "tls_ok": false,
+      "feeds": [],
+      "feeds_note": "Not established: the host cannot be fetched with TLS verification on",
+      "sitemaps": [],
+      "sitemap_note": "Not established",
+      "robots": {
+        "http_status": "tls_error",
+        "star_root_block": false,
+        "named_agent_root_block": false,
+        "note": "robots.txt could not be fetched with TLS verification on"
+      },
+      "access_status": "blocked",
+      "access_evidence": "Blocked (TLS): on 3 Dec 2026 the certificate chain did not verify (unable to get local issuer certificate; the server sent only its own certificate). Verification was not disabled and no workaround was used.",
+      "ingest_method": "none",
+      "rollout_stage": 4,
+      "cadence": "none",
+      "known_limits": "On hold until the publisher serves a verifiable chain. Retry the probe at each source-register review; never disable verification or pin a certificate."
+    },
+    {
+      "id": "iol",
+      "name": "IOL",
+      "cohort": "new_outlet",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://iol.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://iol.co.za/rss/",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 30
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://iol.co.za/sitemap/",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 13
+        },
+        {
+          "url": "https://iol.co.za/sitemap/iol/news/",
+          "kind": "sitemap",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 200
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": true,
+        "note": "disallows Next.js internals, api, private and search paths; articles allowed"
+      },
+      "access_status": "free_observed",
+      "access_evidence": "No paywall marker in 3 sampled articles (3 Dec 2026). The www host redirects to iol.co.za.",
+      "ingest_method": "rss",
+      "rollout_stage": 2,
+      "cadence": "daily",
+      "known_limits": "publications.csv url uses the www host, which redirects; update in the implementation change. Existing IOL watch findings stay as they are. Sekunjalo share sizes: Not established (publications.csv)."
+    },
+    {
+      "id": "daily_maverick",
+      "name": "Daily Maverick",
+      "cohort": "new_outlet",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": true,
+      "homepage": "https://www.dailymaverick.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://www.dailymaverick.co.za/dmrss/",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 50
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://www.dailymaverick.co.za/sitemap_index.xml",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 76
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": false,
+        "note": "disallows plugin, admin, account and api paths; articles allowed"
+      },
+      "access_status": "mixed_item_check",
+      "access_evidence": "Membership product exists; no structured-data flag seen in 3 sampled articles; per-item status needs the page check.",
+      "ingest_method": "rss",
+      "rollout_stage": 1,
+      "cadence": "daily",
+      "known_limits": "Already a phase-2 collector (RFC-CHG-MW-010); publication scores stay behind the coverage gate."
+    },
+    {
+      "id": "mail_guardian",
+      "name": "Mail & Guardian",
+      "cohort": "new_outlet",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://mg.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://mg.co.za/rss/",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 50
+        },
+        {
+          "url": "https://mg.co.za/atom/",
+          "kind": "atom",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 50
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://mg.co.za/sitemap.xml",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 26
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": false,
+        "note": "disallows Next.js internals and preview paths; articles allowed"
+      },
+      "access_status": "free_observed",
+      "access_evidence": "No paywall marker in 3 sampled articles (3 Dec 2026); metering beyond the sample Not established.",
+      "ingest_method": "rss",
+      "rollout_stage": 2,
+      "cadence": "daily",
+      "known_limits": "Per-item free check still applies."
+    },
+    {
+      "id": "timeslive",
+      "name": "TimesLIVE",
+      "cohort": "new_outlet",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://www.timeslive.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://www.timeslive.co.za/arc/outboundfeeds/rss/?outputType=xml",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 100
+        },
+        {
+          "url": "https://www.timeslive.co.za/arc/outboundfeeds/google-news-feed/",
+          "kind": "news_feed",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 100
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://www.timeslive.co.za/arc/outboundfeeds/sitemap-news-index/",
+          "kind": "news_sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03"
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": true,
+        "note": "User-agent * Allow /; named AI-crawler agents are disallowed; the collector agent is not among them"
+      },
+      "access_status": "mostly_paywalled",
+      "access_evidence": "3 of 3 sampled items had isAccessibleForFree false, including a news item and an editorial (3 Dec 2026).",
+      "ingest_method": "rss",
+      "rollout_stage": 3,
+      "cadence": "daily",
+      "known_limits": "Expect low free yield. Items that fail the per-item check are skipped and counted, never scored."
+    },
+    {
+      "id": "citizen",
+      "name": "The Citizen",
+      "cohort": "new_outlet",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": true,
+      "homepage": "https://www.citizen.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://www.citizen.co.za/feed/",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 75
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://www.citizen.co.za/sitemap_index.xml",
+          "kind": "sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 789
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": false,
+        "note": "disallows admin and upload paths; articles allowed"
+      },
+      "access_status": "free_observed",
+      "access_evidence": "No structured-data paywall flag in 3 sampled articles (3 Dec 2026).",
+      "ingest_method": "rss",
+      "rollout_stage": 1,
+      "cadence": "daily",
+      "known_limits": "Already a phase-2 collector (RFC-CHG-MW-010); publication scores stay behind the coverage gate. The sitemap index also lists regional network titles that are out of scope."
+    },
+    {
+      "id": "sowetan",
+      "name": "Sowetan",
+      "cohort": "new_outlet",
+      "outlet_type": "unassigned",
+      "in_publications_csv": true,
+      "in_collectors_json": false,
+      "homepage": "https://www.sowetan.co.za/",
+      "homepage_http_status": 200,
+      "tls_ok": true,
+      "feeds": [
+        {
+          "url": "https://www.sowetan.co.za/arc/outboundfeeds/rss/?outputType=xml",
+          "kind": "rss",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 100
+        },
+        {
+          "url": "https://www.sowetan.co.za/arc/outboundfeeds/google-news-feed/",
+          "kind": "news_feed",
+          "http_status": 200,
+          "verified_on": "2026-12-03",
+          "items_observed": 100
+        }
+      ],
+      "sitemaps": [
+        {
+          "url": "https://www.sowetan.co.za/arc/outboundfeeds/sitemap-news-index/",
+          "kind": "news_sitemap_index",
+          "http_status": 200,
+          "verified_on": "2026-12-03"
+        }
+      ],
+      "robots": {
+        "http_status": 200,
+        "star_root_block": false,
+        "named_agent_root_block": true,
+        "note": "User-agent * Allow /; named AI-crawler agents are disallowed; the collector agent is not among them"
+      },
+      "access_status": "mixed_item_check",
+      "access_evidence": "1 of 3 sampled items had isAccessibleForFree false (3 Dec 2026); the other two showed no flag.",
+      "ingest_method": "rss",
+      "rollout_stage": 3,
+      "cadence": "daily",
+      "known_limits": "publications.csv url uses the sowetanlive.co.za host, which redirects to www.sowetan.co.za; update in the implementation change."
+    }
+  ]
+}
