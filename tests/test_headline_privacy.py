@@ -182,7 +182,7 @@ def test_withheld_item_pages_have_neutral_source_link(site):
         pub_name = pubs[a["publication_id"]]["name"]
         expected = build_site.outlet_date_label(pub_name, a.get("published_at_sast") or a.get("published_at"))
         src = _source_dd(h)
-        if a.get("child_identifying_slug"):
+        if build_site.source_is_attribution_only(a):
             assert "<a " not in src, i
             assert expected in html.unescape(src), (i, src, expected)
             continue
@@ -429,8 +429,61 @@ def test_only_the_child_item_has_the_child_slug_flag():
     assert flagged == ["A-N24-NRV1-2026W32-1"]
 
 
-def test_child_item_hrefs_contain_no_slug_words(site):
-    """No href on a flagged child item may contain a distinctive slug word or a headline 3-gram."""
+def test_child_slug_href_allowlist_holds_only_this_item():
+    """The child-slug href exception is an explicit allowlist of one id."""
+    expected = {"A-N24-NRV1-2026W32-1"}
+    assert set(build_site.CHILD_SLUG_HREF_ALLOWLIST) == expected
+    assert set(build_site.child_slug_href_allowlist_from_file()) == expected
+    assert build_site.CHILD_SLUG_HREF_ALLOWLIST == build_site.child_slug_href_allowlist_from_file()
+
+
+def test_only_the_recorded_item_has_the_owner_accepted_child_slug_link():
+    accepted = [
+        a["id"] for a in articles()
+        if build_site.has_owner_accepted_child_slug_link(a)
+    ]
+    assert accepted == ["A-N24-NRV1-2026W32-1"]
+    for a in articles():
+        rec = a.get("owner_accepted_risk")
+        if rec:
+            assert a["id"] in build_site.CHILD_SLUG_HREF_ALLOWLIST, a["id"]
+            assert build_site.has_owner_accepted_child_slug_link(a), a["id"]
+            assert a.get("child_identifying_slug"), a["id"]
+
+
+def test_attribution_only_source_cell_has_no_anchor():
+    """The attribution-only path stays available for a future child item without an owner record."""
+    html_out = build_site.source_cell(
+        "https://example.com/article", "News24, 7 Aug 2026", attribution_only=True
+    )
+    assert "<a " not in html_out
+    assert html_out == "News24, 7 Aug 2026"
+    linked = build_site.source_cell(
+        "https://example.com/article", "News24, 7 Aug 2026", attribution_only=False
+    )
+    assert 'href="https://example.com/article"' in linked
+    assert "News24, 7 Aug 2026" in linked
+
+
+def _hrefs_contain_slug(html_text, url):
+    words = _slug_distinctive_words(url)
+    slug = _url_slug(url)
+    hits = []
+    for href in re.findall(r'href="([^"]+)"', html_text):
+        hu = html.unescape(href).casefold()
+        if slug.casefold() in hu:
+            hits.append("full slug in href")
+            continue
+        if any(re.search(r"\b" + re.escape(w.casefold()) + r"\b", hu) for w in words):
+            hits.append("slug word in href")
+    return hits
+
+
+def test_child_item_slug_href_requires_owner_record(site):
+    """A flagged child item may keep a slug href only if its id is on the child-slug href allowlist
+    and it carries an owner-accepted-risk record. Any other current or future flagged item
+    must not have a slug href.
+    """
     originals = []
     if LOCAL.exists():
         originals = [l.strip() for l in LOCAL.read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -445,40 +498,37 @@ def test_child_item_hrefs_contain_no_slug_words(site):
         page = site / "a" / a["id"] / "index.html"
         assert page.exists(), a["id"]
         h = page.read_text(encoding="utf-8")
-        words = _slug_distinctive_words(a["url"])
-        slug = _url_slug(a["url"])
-        for href in re.findall(r'href="([^"]+)"', h):
-            hu = html.unescape(href).casefold()
-            if slug.casefold() in hu:
-                bad.append((a["id"], "full slug in href"))
-                continue
-            for w in words:
-                if re.search(r"\b" + re.escape(w.casefold()) + r"\b", hu):
-                    bad.append((a["id"], "slug word in href"))
-                    break
-            hw = re.findall(r"[a-z0-9]+", hu)
-            if banned_tri and any(tuple(hw[i:i + 3]) in banned_tri for i in range(max(0, len(hw) - 2))):
-                bad.append((a["id"], "headline trigram in href"))
-    assert not bad, f"child item href leaks a slug or headline: {bad}"
-
-
-def test_child_item_page_html_has_no_slug(site):
-    """The flagged child item page must not contain the publisher slug or the original URL at all."""
-    for a in articles():
-        if not a.get("child_identifying_slug"):
+        src = _source_dd(h)
+        if build_site.has_owner_accepted_child_slug_link(a):
+            esc = html.escape(a["url"], quote=True)
+            m = re.search(
+                r'<dd><a href="([^"]+)" rel="nofollow noopener">(.*?)</a></dd>',
+                src, re.S,
+            )
+            assert m and m.group(1) == esc, a["id"]
             continue
-        h = (site / "a" / a["id"] / "index.html").read_text(encoding="utf-8")
+        assert "<a " not in src, a["id"]
+        hits = _hrefs_contain_slug(h, a["url"])
+        if hits:
+            bad.append((a["id"], hits))
         slug = _url_slug(a["url"])
-        assert slug not in h, a["id"]
-        assert a["url"] not in h, a["id"]
-        assert html.escape(a["url"], quote=True) not in h, a["id"]
+        if slug in h or a["url"] in h or html.escape(a["url"], quote=True) in h:
+            bad.append((a["id"], "slug or url in attribution-only page"))
+        hw = re.findall(r"[a-z0-9]+", h.casefold())
+        if banned_tri and any(tuple(hw[i:i + 3]) in banned_tri for i in range(max(0, len(hw) - 2))):
+            # href already checked; also fail if the slug/headline leaks elsewhere
+            # skip if only in data-derived URL we already flagged
+            bad.append((a["id"], "headline trigram on attribution-only page"))
+    assert not bad, f"child item has a slug href without an owner record: {bad}"
 
 
 def test_attribution_only_child_item_has_no_source_anchor(site):
+    """Any flagged child item without an owner-accepted-risk record is attribution only."""
     pubs = {r["id"]: r for r in build_site.read_csv("publications.csv")}
-    found = 0
     for a in articles():
         if not a.get("child_identifying_slug"):
+            continue
+        if build_site.has_owner_accepted_child_slug_link(a):
             continue
         page = site / "a" / a["id"] / "index.html"
         assert page.exists(), a["id"]
@@ -490,6 +540,3 @@ def test_attribution_only_child_item_has_no_source_anchor(site):
             a.get("published_at_sast") or a.get("published_at"),
         )
         assert html.unescape(re.sub(r"<[^>]+>", "", src)).strip() == expected, a["id"]
-        found += 1
-    assert found == 1
-

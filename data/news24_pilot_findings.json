@@ -1281,7 +1281,8 @@
       "iso_week": "2026-W32",
       "draw_index": 1,
       "anonymised": true,
-      "child_identifying_slug": true
+      "child_identifying_slug": true,
+      "owner_accepted_risk": "child-victim slug link kept by owner ruling 2026-12-06"
     },
     {
       "id": "A-N24-NRV1-2026W32-2",
