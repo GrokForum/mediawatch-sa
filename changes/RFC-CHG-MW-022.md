@@ -1,6 +1,6 @@
 # RFC-CHG-MW-022 — Withhold headlines that identify a private person or a minor
 
-**Status:** DEV, local branch `dev/chg-mw-022-headline-privacy` from `origin/main` `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`. Not pushed, not merged, not deployed.  
+**Status:** DEV. The deploy candidate remains `dev/chg-mw-022-headline-privacy` at `ca7d15852a5f87a98c328c272ddbffc314e1b125` (from `origin/main` `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`; not pushed, not merged, not deployed). Wording, tests and a neutral id for the data-only row are on the local follow-up branch `dev/chg-mw-022b-headline-privacy-followup`, which is not the Pages deploy candidate.  
 **Date:** 5 Dec 2026 (Africa/Johannesburg)  
 **Trigger:** the pre-index security sweep (item B2) found that the per-article pages copy news headlines word for word, and at least one identifies a child victim by her school.
 
@@ -40,20 +40,29 @@ A full human pass covered every article headline in the data (433 article rows: 
 
 Outlet URLs repeat the headline words in their path. A withheld headline whose URL stays visible is not withheld. Item and finding pages for withheld articles therefore show no source URL and no link. The URL stays in the data files. **This overrides the standing rule that every item page links its source, for these pages only. It needs the owner's explicit decision. If the owner does not accept it, revert the build change and the URL window in the built-output test, and the headline redaction still holds.**
 
-Not changed, flagged: the same slugs sit in the URL cells of `data/*.json` and `data/sampling/*.csv`, and in one `text_relpath` cell. The sampling lock and the fetch tooling use these values, so they are not edited here. They are not rendered on the site.
+The withheld headline *text* is gone from the head tree (0 hits). That is not the same as "no trace". Ten tracked files still carry URL slugs that spell out those headlines (33 lines, counted in the 5 Dec 2026 privacy review): the four `data/*_findings.json` files, `data/sampling/neutral_random_candidates_v1.csv`, `neutral_random_draw_v1.csv`, `neutral_random_v1_fetch_status.csv`, `neutral_random_v1_fetch_status_phase2.csv`, `neutral_random_v1_replacement_attempts.csv`, and `tests/frozen_articles_v008.json`. The slugs are not rendered on the site. Replacing them would break the sampling-lock hashes and needs its own RFC (open item). The review patch `headline-privacy-diff.patch` also holds old slug lines and must never be pasted into a PR body or shared off the box.
 
 ## Tests (`tests/test_headline_privacy.py`)
 
-- Every withheld article carries the placeholder in the data.
-- No withheld headline appears, as a windowed hash of normalised text, in any string value in `data/` (URL and fetch-path cells excepted) or in any built file, including URLs and the manifest.
+- Every withheld article carries the placeholder in the data, and every placeholder has a sha256 register row (so deleting a register row fails).
+- No withheld headline *text* appears, as a windowed hash of normalised text, in any string value in `data/` (URL and fetch-path cells excepted) or in any built file, including URLs and the manifest. This does not claim the slugs are gone; see above.
+- Withheld-article URL slugs may appear only in the known sampling/URL cells listed in `tests/headline_slug_allowlist.txt`.
 - Withheld item pages have no source link.
 - `robots.txt` is exact and every page is noindex.
-- A new article headline that matches the risky wording (ages, minors, victims, violent crime, family relationships) or a hard pattern (13-digit number, phone number, email) fails until a human withholds it or lists its id as reviewed.
-- If the gitignored local file with the raw headlines exists, none of the raw text appears in the tree or in the build.
+- A new article headline that matches the risky wording (ages, minors, victims, violent crime, family relationships, schools, sexual offences, deaths, crashes, hospitals) or a hard pattern (13-digit number, phone number, email) fails until a human withholds it or lists its id as reviewed.
+- If the gitignored local file with the raw headlines exists, none of the raw *headline text* appears in data, docs, changes, scripts, site, tests (other than that file) or the build. URL slugs in the ten files above are a separate, still-open exposure.
 
 ## Known limit
 
-Git history still holds the old headline text. History is not rewritten here: that is destructive and breaks SHAs bound to past reviews. The owner decides separately.
+Git history still holds the old headline text. History is not rewritten here: that is destructive and breaks SHAs bound to past reviews. The public repo at this head also still holds the slugs in the ten files named above. The owner decides separately (including whether the repo stays public).
+
+## Follow-up (CHG-MW-022b)
+
+Local follow-up on `dev/chg-mw-022b-headline-privacy-followup`, from `ca7d158`. Not the deploy candidate.
+
+- Wording in this RFC and in `docs/STATUS.md` corrected so "0 hits in the tree" is stated only for the headline text, with the slug exposure listed as an open item.
+- Tests: placeholder-to-register check; widened risky-wording regex; slug allowlist test; three previously kept ids plus further reviewed-and-kept ids added to `tests/headline_reviewed_ids.txt`. Borderline ids are kept, not withheld; that remains the owner's call.
+- The data-only withheld row's article id, which contained a public official's surname, is renamed to the neutral id `A-N24-KC-2026-09-02-PRIVATE` in the findings file, the balanced-control `article_id`, the frozen fixture and the sha256 register. Sampling CSVs and lock hashes are unchanged.
 
 ## Unchanged
 

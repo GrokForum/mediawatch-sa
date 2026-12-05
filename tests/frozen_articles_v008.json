@@ -441,7 +441,7 @@
   },
   {
     "source": "data/news24_pilot_findings.json",
-    "id": "A-N24-KC-2026-09-02-MASHATILE",
+    "id": "A-N24-KC-2026-09-02-PRIVATE",
     "publication_id": "news24",
     "person_id": "kyle_cowan",
     "headline": "[Headline withheld: identifies a private person]",

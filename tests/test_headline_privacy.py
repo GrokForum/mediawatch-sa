@@ -28,13 +28,16 @@ import build_site  # noqa: E402
 REGISTER = ROOT / "tests" / "headline_withheld.sha256"
 REVIEWED = ROOT / "tests" / "headline_reviewed_ids.txt"
 LOCAL = ROOT / "tests" / "headline_withheld.local.txt"
+SLUG_ALLOWLIST = ROOT / "tests" / "headline_slug_allowlist.txt"
 
 RISKY = re.compile(
     r"\b(\d{1,2}[- ]year[- ]old|toddler|baby|babies|infant|schoolgirl|schoolboy|learners?|pupils?|"
-    r"girls?|boys?|child|children|kids?|teens?|teenagers?|minors?|victims?|murder(ed|s)?|"
-    r"kill(s|ed|ing)?|rape[ds]?|strangled|stabb?ed|shot|assault(ed)?|abduct\w*|kidnap\w*|"
-    r"bod(y|ies)|autopsy|mortuary|dead|wife|husband|girlfriend|boyfriend|ex|son|daughter|mother|"
-    r"father|family|families|widow|arrest(ed)?|suspects?|accused|charged)\b", re.I)
+    r"girls?|boys?|child|children|kids?|teens?|teenagers?|minors?|students?|Grade|school|"
+    r"victims?|murder(ed|s)?|kill(s|ed|ing)?|rape[ds]?|strangled|stabb?ed|shot|beaten|"
+    r"assault(ed)?|abduct\w*|kidnap\w*|bod(y|ies)|autopsy|mortuary|dead|death|dies|died|"
+    r"crash|hospital|sexual|molest\w*|traffick\w*|abus(e|ed|ing|es)|"
+    r"wife|husband|girlfriend|boyfriend|ex|son|daughter|mother|"
+    r"father|family|families|widow|arrest(ed)?|suspects?|accused|charged|charges)\b", re.I)
 HARD = re.compile(r"\b\d{13}\b|(?<!\d)(?:\+27|0)[1-9]\d{8}(?!\d)|[\w.+-]+@[\w-]+\.[\w.-]+")
 
 
@@ -180,3 +183,87 @@ def test_raw_withheld_text_absent_from_tree_and_build(site):
             t = html.unescape(p.read_text(encoding="utf-8", errors="ignore")).casefold()
             bad += [(str(p), i) for i, pat in enumerate(pats) if pat in t]
     assert not bad, bad
+
+
+def slug_allowlist():
+    """Set of (relative path, field name) cells allowed to hold a withheld article URL slug."""
+    out = set()
+    for line in SLUG_ALLOWLIST.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            path, field = line.split("\t")
+            out.add((path, field))
+    return out
+
+
+def withheld_slugs():
+    """Map article id -> last path segment of its outlet URL (the slug that spells the headline)."""
+    from urllib.parse import urlparse
+    out = {}
+    for a in articles():
+        if str(a.get("headline") or "").startswith(build_site.WITHHELD_PREFIX):
+            path = urlparse(a["url"]).path.rstrip("/")
+            slug = path.split("/")[-1]
+            if slug:
+                out[a["id"]] = slug
+    return out
+
+
+def iter_field_strings(obj, field=""):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from iter_field_strings(v, k)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from iter_field_strings(v, field)
+    elif isinstance(obj, str) and obj:
+        yield field, obj
+
+
+def test_every_placeholder_has_a_register_row():
+    """A placeholder in the data or the frozen fixture must have a sha256 register row (B2)."""
+    ids = {i for i, *_ in register()}
+    missing = []
+    for a in articles():
+        if str(a.get("headline") or "").startswith(build_site.WITHHELD_PREFIX) and a["id"] not in ids:
+            missing.append(("articles", a["id"]))
+    frozen = json.loads((ROOT / "tests" / "frozen_articles_v008.json").read_text(encoding="utf-8"))
+    for row in frozen:
+        if str(row.get("headline") or "").startswith(build_site.WITHHELD_PREFIX) and row["id"] not in ids:
+            missing.append(("frozen_articles_v008.json", row["id"]))
+    assert not missing, f"placeholder without a register row: {missing}"
+
+
+def test_withheld_slugs_only_in_allowlisted_cells():
+    """Withheld-article URL slugs may appear only in the known sampling/URL cells (B2)."""
+    allowed = slug_allowlist()
+    slugs = withheld_slugs()
+    assert slugs, "expected withheld articles with URLs"
+    bad = []
+    # Walk every tracked file so a slug cannot land in docs, tests (other than the allowlist) or scripts.
+    import subprocess
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\0")
+    for rel in tracked:
+        if not rel:
+            continue
+        path = ROOT / rel
+        if not path.is_file():
+            continue
+        if rel == SLUG_ALLOWLIST.relative_to(ROOT).as_posix():
+            continue
+        if path.suffix == ".json":
+            cells = list(iter_field_strings(json.loads(path.read_text(encoding="utf-8"))))
+        elif path.suffix == ".csv":
+            with path.open(newline="", encoding="utf-8") as fh:
+                reader = csv.DictReader(fh)
+                cells = [(k, v) for row in reader for k, v in row.items() if v]
+        else:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for i, slug in slugs.items():
+                if slug in text:
+                    bad.append((rel, "(file text)", i))
+            continue
+        for field, value in cells:
+            for i, slug in slugs.items():
+                if slug in value and (rel, field) not in allowed:
+                    bad.append((rel, field, i))
+    assert not bad, f"withheld-article slug outside the allowlist (path, field, article id): {bad}"

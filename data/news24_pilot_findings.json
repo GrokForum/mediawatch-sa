@@ -733,7 +733,7 @@
       "published_at_precision": "date"
     },
     {
-      "id": "A-N24-KC-2026-09-02-MASHATILE",
+      "id": "A-N24-KC-2026-09-02-PRIVATE",
       "publication_id": "news24",
       "url": "https://www.news24.com/investigations/mashatiles-son-in-law-pays-back-millions-to-gauteng-housing-fund-after-news24-expose-20260902-1079",
       "headline": "[Headline withheld: identifies a private person]",
@@ -2510,7 +2510,7 @@
     },
     {
       "id": "BC-N24-KC-01",
-      "article_id": "A-N24-KC-2026-09-02-MASHATILE",
+      "article_id": "A-N24-KC-2026-09-02-PRIVATE",
       "person_id": "kyle_cowan",
       "sample_frame": "purposive",
       "accountability_status": "accountability",
