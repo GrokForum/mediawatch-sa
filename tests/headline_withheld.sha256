@@ -1,0 +1,9 @@
+# Withheld headlines (CHG-MW-022): article id, category, length of the normalised text, sha256 of it.
+# The text itself is never committed. Normalise = html-unescape, casefold, keep a-z0-9 only.
+A-N24-NRV1-2026W32-1 minor 76 ef3f8419649bb25350d4262b752479fcaff32bc503d8eec0632ef7d99ac59ec0
+A-DM-NRV1-2026W27-1 minor 33 d20eed0b3ef49426a09edde0b99515f4fa4d847f554d91e4c169dd5634f4ad2e
+A-CIT-NRV1-2026W22-1 victim 77 b97ac11127ed626a057773ed4373da28f0b8536eafd48c0f7dac55e21865f5e6
+A-CIT-NRV1-2026W27-1 other 68 f5d670c9192ee8a6601d077d1ef4aadfd4b39a4276987667e4466aa83b3f66a3
+A-CIT-NRV1-2026W47-2 other 45 4b3754e9e08122a96c6621c5768536eaf16d8f74b7c8dfca93eaad2eb9c23714
+A-ND-NRV1-2026W27-2 minor 71 f2663a6accc00a0027436be313307e60561fcdaf9a00f0d57798ef6832612482
+A-N24-KC-2026-09-02-MASHATILE other 70 d421415c897d081d8a0690542a71cbc64fb83d16a16225172a9f245c6ba74d98

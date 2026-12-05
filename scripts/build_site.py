@@ -42,6 +42,24 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SITE_SRC = ROOT / "site"
 
+# RFC-CHG-MW-022: headlines that identify a private person or a minor are withheld at the
+# source (data/*). A withheld item also gets no visible or linked source URL, because
+# outlet URL slugs repeat the headline words.
+WITHHELD_PREFIX = "[Headline withheld:"
+
+
+def is_withheld(title):
+    return str(title or "").startswith(WITHHELD_PREFIX)
+
+
+def source_html(url, title, css=""):
+    """Source cell content: the link, or a note when the headline is withheld."""
+    if is_withheld(title):
+        return "Source link withheld with the headline, to protect the person concerned."
+    cls = f' class="{css}"' if css else ""
+    return f'<a{cls} href="{e(url)}" rel="nofollow noopener">{e(url)}</a>'
+
+
 ALLOWED_LABELS = ("Proven", "Established", "Alleged", "Disputed", "Not established")
 PILOT = ("news24", "daily_investor", "newsday")
 # Phase-2 trio: locked v1 sample coded; findings visible; scores not published
@@ -832,7 +850,7 @@ def build(out_dir):
 <dl class="ev"><dt>Publication</dt><dd>{e(pub['name'])}</dd>
 <dt>{'Account' if it['kind'] == 'post' else 'Byline'}</dt><dd>{who}</dd>
 <dt>Date (SAST)</dt><dd>{e(it['date'])}</dd>
-<dt>Source</dt><dd><a href="{e(it['url'])}" rel="nofollow noopener">{e(it['url'])}</a></dd>
+<dt>Source</dt><dd>{source_html(it['url'], it['title'])}</dd>
 <dt>Sample frame</dt><dd>{e(it['frame'] or '-')}</dd>
 <dt>Access</dt><dd>{e(it['access'])}</dd></dl>
 <h2>Findings on this item</h2>
@@ -860,7 +878,7 @@ def build(out_dir):
 <article class="finding" data-finding="{e(f['id'])}">
 <blockquote class="quote finding-quote">{e(f['quote'])}</blockquote>
 <dl class="ev">
-<dt>Source</dt><dd><a class="source-link" href="{e(f['url'])}" rel="nofollow noopener">{e(f['url'])}</a></dd>
+<dt>Source</dt><dd>{source_html(f['url'], it['title'], 'source-link')}</dd>
 <dt>Named actor</dt><dd>{e(f['actor'])}</dd>
 <dt>Direction</dt><dd class="{e(f['direction'])}">{e(f['direction'])}</dd>
 <dt>Driver</dt><dd>{driver_html(f)}</dd>
