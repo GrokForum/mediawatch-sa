@@ -65,6 +65,18 @@ def hits(text, rows):
     return found
 
 
+def without_source_urls(text, urls):
+    """Drop publisher article URLs (href and link text) so a slug is not treated as headline text."""
+    for url in urls:
+        if not url:
+            continue
+        esc = html.escape(url, quote=True)
+        text = text.replace(esc, "")
+        text = text.replace(url, "")
+    text = re.sub(r"https?://\S+", "", text)
+    return text
+
+
 def walk(o):
     if isinstance(o, dict):
         for v in o.values():
@@ -129,25 +141,37 @@ def test_withheld_text_absent_from_data():
 
 def test_withheld_text_absent_from_built_site(site):
     rows = register()
+    urls = [a["url"] for a in articles() if str(a.get("headline") or "").startswith(build_site.WITHHELD_PREFIX)]
     bad = []
     for p in sorted(site.rglob("*")):
         if p.is_file() and p.suffix in (".html", ".json", ".txt", ".css"):
-            found = hits(p.read_text(encoding="utf-8"), rows)
+            found = hits(without_source_urls(p.read_text(encoding="utf-8"), urls), rows)
             if found:
                 bad.append((str(p.relative_to(site)), sorted(found)))
     assert not bad, f"withheld headline text found in built output: {bad}"
 
 
-def test_withheld_item_pages_have_no_source_link(site):
+def test_withheld_item_pages_keep_source_link(site):
+    """Rendered withheld article pages keep the publisher source link; the headline stays withheld."""
+    by_id = {a["id"]: a for a in articles()}
     ids = [i for i, *_ in register()]
+    rendered = []
     for i in ids:
-        page = (site / "a" / i / "index.html")
+        page = site / "a" / i / "index.html"
         if not page.exists():  # article not rendered (for example paywall-excluded)
             continue
+        rendered.append(i)
         h = page.read_text(encoding="utf-8")
         assert build_site.WITHHELD_PREFIX in h
-        assert "rel=\"nofollow noopener\"" not in h.split("<h2>Findings")[0].split("</h1>")[1]
-        assert "Source link withheld" in h
+        assert "Source link withheld" not in h
+        h1 = re.search(r"<h1>(.*?)</h1>", h, re.S).group(1)
+        assert h1.startswith(build_site.WITHHELD_PREFIX), i
+        url = by_id[i]["url"]
+        esc = html.escape(url, quote=True)
+        href = re.search(r'<dt>Source</dt>\s*<dd><a href="([^"]+)" rel="nofollow noopener">', h)
+        assert href and href.group(1) == esc, i
+        assert f'href="{esc}"' in h and f">{esc}</a>" in h
+    assert len(rendered) == 6, rendered
 
 
 def test_every_page_noindex_and_robots(site):
@@ -233,15 +257,18 @@ def test_every_placeholder_has_a_register_row():
     assert not missing, f"placeholder without a register row: {missing}"
 
 
-def test_withheld_slugs_only_in_allowlisted_cells():
-    """Withheld-article URL slugs may appear only in the known sampling/URL cells (B2)."""
+def test_withheld_slugs_only_in_allowlisted_cells(site):
+    """Withheld-article URL slugs may appear only in known sampling/URL cells, or as the
+    rendered source-link href (and matching link text) on the built site (owner decision,
+    5 Dec 2026)."""
     allowed = slug_allowlist()
     slugs = withheld_slugs()
     assert slugs, "expected withheld articles with URLs"
+    by_id = {a["id"]: a for a in articles()}
     bad = []
     # Walk every tracked file so a slug cannot land in docs, tests (other than the allowlist) or scripts.
     import subprocess
-    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\0")
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\x00")
     for rel in tracked:
         if not rel:
             continue
@@ -266,4 +293,13 @@ def test_withheld_slugs_only_in_allowlisted_cells():
             for i, slug in slugs.items():
                 if slug in value and (rel, field) not in allowed:
                     bad.append((rel, field, i))
+    urls = [by_id[i]["url"] for i in slugs]
+    for p in site.rglob("*"):
+        if not p.is_file():
+            continue
+        text = without_source_urls(p.read_text(encoding="utf-8", errors="ignore"), urls)
+        rel = str(p.relative_to(site))
+        for i, slug in slugs.items():
+            if slug in text:
+                bad.append((rel, "built output outside source href", i))
     assert not bad, f"withheld-article slug outside the allowlist (path, field, article id): {bad}"

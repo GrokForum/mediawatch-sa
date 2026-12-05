@@ -16,8 +16,8 @@ Stop the site from repeating headlines that identify a private person: a minor, 
 |------|--------|
 | Source data | In `data/*_findings.json`, the `headline` of each withheld article is replaced by `[Headline withheld: identifies a minor]` or `[Headline withheld: identifies a private person]`. The article id, outlet, byline, date and URL are kept. The same cell is replaced in the two `neutral_random_v1_fetch_status*.csv` files. Rebuilds therefore stay clean. |
 | Frozen fixture | `tests/frozen_articles_v008.json`: the one withheld headline in the frozen set is replaced the same way. This is the only change to a frozen row, and it is the placeholder only. |
-| Build | `scripts/build_site.py`: an item or finding whose title is withheld shows "Source link withheld" instead of the source URL and link. See "Source URL slugs". |
-| Tests | New `tests/test_headline_privacy.py` (details below). `tests/test_site.py` accepts the "Source link withheld" cell. |
+| Build | `scripts/build_site.py` renders the withheld placeholder as the page title. The publisher's article URL is the source link on every item and finding page. See "Source URL slugs". |
+| Tests | New `tests/test_headline_privacy.py` (details below). `tests/test_site.py` requires a source link on every item and finding page. |
 | Register | `tests/headline_withheld.sha256` holds the article id, category, length and sha256 of each withheld headline's normalised text. The text is never committed. `tests/headline_reviewed_ids.txt` lists ids reviewed and kept. `.gitignore` adds `tests/*.local.txt` for an optional local raw-pattern file. |
 
 ## Redactions
@@ -38,23 +38,23 @@ A full human pass covered every article headline in the data (433 article rows: 
 
 ## Source URL slugs
 
-Outlet URLs repeat the headline words in their path. A withheld headline whose URL stays visible is not withheld. Item and finding pages for withheld articles therefore show no source URL and no link. The URL stays in the data files. **This overrides the standing rule that every item page links its source, for these pages only. It needs the owner's explicit decision. If the owner does not accept it, revert the build change and the URL window in the built-output test, and the headline redaction still holds.**
+Outlet URLs repeat the headline words in their path. On 5 Dec 2026 the owner decided: keep the source links on all six rendered MediaWatch article pages. The seven headlines stay withheld in the page text. The publisher's article URL is shown as the source link, as it was before the short-lived override. Slugs therefore remain in the URLs on the live pages and in the data. A later history-rewrite plan, if any, covers the withheld headline text only, not the slugs in those URLs.
 
-The withheld headline *text* is gone from the head tree (0 hits). That is not the same as "no trace". Ten tracked files still carry URL slugs that spell out those headlines (33 lines, counted in the 5 Dec 2026 privacy review): the four `data/*_findings.json` files, `data/sampling/neutral_random_candidates_v1.csv`, `neutral_random_draw_v1.csv`, `neutral_random_v1_fetch_status.csv`, `neutral_random_v1_fetch_status_phase2.csv`, `neutral_random_v1_replacement_attempts.csv`, and `tests/frozen_articles_v008.json`. The slugs are not rendered on the site. Replacing them would break the sampling-lock hashes and needs its own RFC (open item). The review patch `headline-privacy-diff.patch` also holds old slug lines and must never be pasted into a PR body or shared off the box.
+The withheld headline *text* is gone from the head tree (0 hits). That is not the same as "no trace". Ten tracked files still carry URL slugs that spell out those headlines (33 lines, counted in the 5 Dec 2026 privacy review): the four `data/*_findings.json` files, `data/sampling/neutral_random_candidates_v1.csv`, `neutral_random_draw_v1.csv`, `neutral_random_v1_fetch_status.csv`, `neutral_random_v1_fetch_status_phase2.csv`, `neutral_random_v1_replacement_attempts.csv`, and `tests/frozen_articles_v008.json`. The same slugs appear in the source-link href on the six live pages. Replacing the slugs in data would break the sampling-lock hashes and needs its own RFC (open item). The review patch `headline-privacy-diff.patch` also holds old slug lines and must never be pasted into a PR body.
 
 ## Tests (`tests/test_headline_privacy.py`)
 
 - Every withheld article carries the placeholder in the data, and every placeholder has a sha256 register row (so deleting a register row fails).
 - No withheld headline *text* appears, as a windowed hash of normalised text, in any string value in `data/` (URL and fetch-path cells excepted) or in any built file, including URLs and the manifest. This does not claim the slugs are gone; see above.
-- Withheld-article URL slugs may appear only in the known sampling/URL cells listed in `tests/headline_slug_allowlist.txt`.
-- Withheld item pages have no source link.
+- Withheld-article URL slugs may appear only in the known sampling/URL cells listed in `tests/headline_slug_allowlist.txt`, and as the source-link href (and matching link text) on the built pages.
+- Withheld item pages keep the publisher source link; the headline in the page text stays the placeholder.
 - `robots.txt` is exact and every page is noindex.
 - A new article headline that matches the risky wording (ages, minors, victims, violent crime, family relationships, schools, sexual offences, deaths, crashes, hospitals) or a hard pattern (13-digit number, phone number, email) fails until a human withholds it or lists its id as reviewed.
-- If the gitignored local file with the raw headlines exists, none of the raw *headline text* appears in data, docs, changes, scripts, site, tests (other than that file) or the build. URL slugs in the ten files above are a separate, still-open exposure.
+- If the gitignored local file with the raw headlines exists, none of the raw *headline text* appears in data, docs, changes, scripts, site, tests (other than that file) or the build (source-link URLs excepted). URL slugs in the ten files above, and now on the six live pages, are a separate exposure the owner has accepted for the links.
 
 ## Known limit
 
-Git history still holds the old headline text. History is not rewritten here: that is destructive and breaks SHAs bound to past reviews. The public repo at this head also still holds the slugs in the ten files named above. The owner decides separately (including whether the repo stays public).
+Git history still holds the old headline text. History is not rewritten here: that is destructive and breaks SHAs bound to past reviews. A later history-rewrite plan, if any, covers that headline text only. The public repo, the data files and the six live source links still hold the slugs. The owner has accepted the links; whether the repo stays public is a separate decision.
 
 ## Follow-up (CHG-MW-022b)
 
@@ -63,6 +63,7 @@ Local follow-up on `dev/chg-mw-022b-headline-privacy-followup`, from `ca7d158`. 
 - Wording in this RFC and in `docs/STATUS.md` corrected so "0 hits in the tree" is stated only for the headline text, with the slug exposure listed as an open item.
 - Tests: placeholder-to-register check; widened risky-wording regex; slug allowlist test; three previously kept ids plus further reviewed-and-kept ids added to `tests/headline_reviewed_ids.txt`. Borderline ids are kept, not withheld; that remains the owner's call.
 - The data-only withheld row's article id, which contained a public official's surname, is renamed to the neutral id `A-N24-KC-2026-09-02-PRIVATE` in the findings file, the balanced-control `article_id`, the frozen fixture and the sha256 register. Sampling CSVs and lock hashes are unchanged.
+- Owner decision of 5 Dec 2026: keep the source links on all six rendered pages. The source-link override and its tests were removed. Headlines stay withheld in the page text. Slugs remain in the live URLs and in the data. A history rewrite, if any, covers the headline text only.
 
 ## Unchanged
 

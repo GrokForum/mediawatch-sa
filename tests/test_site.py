@@ -700,8 +700,6 @@ def test_every_published_finding_and_item_links_to_source(site):
     out, _ = site
     for d in (out / "f").iterdir():
         h = text_of(d / "index.html")
-        if "Source link withheld" in h:  # RFC-CHG-MW-022: withheld headline, no source link
-            continue
         link = re.search(r'<a class="source-link" href="([^"]+)"', h)
         assert link and html.unescape(link.group(1)).startswith("https://"), d
     for folder in ("a", "x", "i"):
@@ -710,8 +708,6 @@ def test_every_published_finding_and_item_links_to_source(site):
             continue
         for d in root.iterdir():
             h = text_of(d / "index.html")
-            if "Source link withheld" in h:  # RFC-CHG-MW-022
-                continue
             assert re.search(r"<dt>Source</dt>\s*<dd><a href=\"https://", h), d
 
 
