@@ -42,10 +42,12 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SITE_SRC = ROOT / "site"
 
-# RFC-CHG-MW-022: headlines that identify a private person or a minor are withheld at the
-# source (data/*). The publisher's article URL is still shown as the source link
-# (owner decision, 5 Dec 2026).
-WITHHELD_PREFIX = "[Headline withheld:"
+# RFC-CHG-MW-022: headlines that identify a private person or a minor are replaced at
+# the source (data/*) with a short anonymous summary. The publisher's article URL stays
+# as the source-link href (owner decision, 5 Dec 2026). Visible link text for those
+# items is the outlet name and the date, never the headline, a name or a school
+# (owner clarification, 5 Dec 2026: crime is everyone's news; the link is the evidence trail).
+WITHHELD_PREFIX = "[Headline withheld:"  # retired in page text; kept so tests can reject it
 
 
 ALLOWED_LABELS = ("Proven", "Established", "Alleged", "Disputed", "Not established")
@@ -421,6 +423,30 @@ def date_of(obj, *keys):
     return ""
 
 
+MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def outlet_date_label(pub_name, date_val):
+    """Neutral source-link text: 'Outlet, D Mon YYYY' from a SAST date or display string."""
+    raw = str(date_val or "").strip()
+    day = mon = year = None
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", raw)
+    if m:
+        year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        mon = MONTH_ABBR[month - 1]
+    if not (pub_name and day and mon and year):
+        return pub_name or "Source"
+    return f"{pub_name}, {day} {mon} {year}"
+
+
+def source_anchor(url, label=None, css=""):
+    """Source link: href is always the publisher URL; label is visible text."""
+    cls = f' class="{css}"' if css else ""
+    text = e(label) if label else e(url)
+    return f'<a{cls} href="{e(url)}" rel="nofollow noopener">{text}</a>'
+
+
 SAST = ZoneInfo("Africa/Johannesburg")
 DATA_WINDOW = {"start": "2026-05-01", "end": "2026-11-20", "label": "May–20 November 2026"}
 # Committed files the generator reads. Paths are relative to the repo root.
@@ -573,6 +599,7 @@ def build(out_dir):
                     "date": date_of(a, "published_at_sast", "published_at"),
                     "frame": a.get("sample_frame"),
                     "access": ACCESS_NOTES.get(a.get("access"), "Free to read when coded."),
+                    "anonymised": bool(a.get("anonymised")),
                     "findings": []})
             elif f.get("public_post_id") and f["public_post_id"] in posts:
                 p = posts[f["public_post_id"]]
@@ -609,7 +636,9 @@ def build(out_dir):
                 "date": date_of(a, "published_at_sast", "published_at"),
                 "frame": a.get("sample_frame"),
                 "access": ACCESS_NOTES.get(a.get("access"), "Free to read when coded."),
+                "anonymised": bool(a.get("anonymised")),
                 "findings": []})
+            items[key]["anonymised"] = items[key].get("anonymised") or bool(a.get("anonymised"))
             items[key]["v1_draw"] = True
             items[key]["replaced"] = "Replacement depth" in (a.get("note") or "")
 
@@ -838,7 +867,7 @@ def build(out_dir):
 <dl class="ev"><dt>Publication</dt><dd>{e(pub['name'])}</dd>
 <dt>{'Account' if it['kind'] == 'post' else 'Byline'}</dt><dd>{who}</dd>
 <dt>Date (SAST)</dt><dd>{e(it['date'])}</dd>
-<dt>Source</dt><dd><a href="{e(it['url'])}" rel="nofollow noopener">{e(it['url'])}</a></dd>
+<dt>Source</dt><dd>{source_anchor(it['url'], outlet_date_label(pub['name'], it['date']) if it.get('anonymised') else None)}</dd>
 <dt>Sample frame</dt><dd>{e(it['frame'] or '-')}</dd>
 <dt>Access</dt><dd>{e(it['access'])}</dd></dl>
 <h2>Findings on this item</h2>
@@ -866,7 +895,7 @@ def build(out_dir):
 <article class="finding" data-finding="{e(f['id'])}">
 <blockquote class="quote finding-quote">{e(f['quote'])}</blockquote>
 <dl class="ev">
-<dt>Source</dt><dd><a class="source-link" href="{e(f['url'])}" rel="nofollow noopener">{e(f['url'])}</a></dd>
+<dt>Source</dt><dd>{source_anchor(f['url'], outlet_date_label(pub['name'], date_of(f, 'published_at_sast', 'published_at')) if it.get('anonymised') else None, 'source-link')}</dd>
 <dt>Named actor</dt><dd>{e(f['actor'])}</dd>
 <dt>Direction</dt><dd class="{e(f['direction'])}">{e(f['direction'])}</dd>
 <dt>Driver</dt><dd>{driver_html(f)}</dd>

@@ -1,8 +1,9 @@
 """Headline privacy regression tests (RFC-CHG-MW-022).
 
-Headlines that identify a private person or a minor are withheld at the source. These tests
-fail if a withheld headline reappears in the data or in the built site, or if a new headline
-matches a risky pattern without a recorded human review.
+Headlines that identify a private person or a minor are replaced at the source with a short
+anonymous summary. These tests fail if a withheld headline reappears in the data or in the
+built site, if source-link text repeats the headline, or if a new headline matches a risky
+pattern without a recorded human review.
 
 The withheld text is never committed. tests/headline_withheld.sha256 holds only the article id,
 category, length and sha256 of the normalised text (html-unescape, casefold, a-z0-9 only).
@@ -123,13 +124,17 @@ def test_register_is_well_formed():
     assert all(cat in ("minor", "victim", "other") and len(h) == 64 for _i, cat, _n, h in rows)
 
 
-def test_withheld_articles_carry_the_placeholder():
+def test_withheld_articles_have_anonymous_summaries():
     ids = {i for i, *_ in register()}
+    flagged = {a["id"] for a in articles() if a.get("anonymised")}
+    assert flagged == ids
     seen = set()
     for a in articles():
         if a["id"] in ids:
             seen.add(a["id"])
-            assert a["headline"].startswith(build_site.WITHHELD_PREFIX), a["id"]
+            h = (a.get("headline") or "").strip()
+            assert h and not h.startswith(build_site.WITHHELD_PREFIX), a["id"]
+            assert a.get("anonymised") is True
     assert seen == ids
 
 
@@ -141,7 +146,8 @@ def test_withheld_text_absent_from_data():
 
 def test_withheld_text_absent_from_built_site(site):
     rows = register()
-    urls = [a["url"] for a in articles() if str(a.get("headline") or "").startswith(build_site.WITHHELD_PREFIX)]
+    ids = {i for i, *_ in register()}
+    urls = [a["url"] for a in articles() if a["id"] in ids]
     bad = []
     for p in sorted(site.rglob("*")):
         if p.is_file() and p.suffix in (".html", ".json", ".txt", ".css"):
@@ -151,8 +157,9 @@ def test_withheld_text_absent_from_built_site(site):
     assert not bad, f"withheld headline text found in built output: {bad}"
 
 
-def test_withheld_item_pages_keep_source_link(site):
-    """Rendered withheld article pages keep the publisher source link; the headline stays withheld."""
+def test_withheld_item_pages_have_neutral_source_link(site):
+    """Rendered withheld pages keep the publisher href; visible text is 'Outlet, date'."""
+    pubs = {r["id"]: r for r in build_site.read_csv("publications.csv")}
     by_id = {a["id"]: a for a in articles()}
     ids = [i for i, *_ in register()]
     rendered = []
@@ -161,16 +168,24 @@ def test_withheld_item_pages_keep_source_link(site):
         if not page.exists():  # article not rendered (for example paywall-excluded)
             continue
         rendered.append(i)
+        a = by_id[i]
         h = page.read_text(encoding="utf-8")
-        assert build_site.WITHHELD_PREFIX in h
+        assert build_site.WITHHELD_PREFIX not in h
         assert "Source link withheld" not in h
-        h1 = re.search(r"<h1>(.*?)</h1>", h, re.S).group(1)
-        assert h1.startswith(build_site.WITHHELD_PREFIX), i
-        url = by_id[i]["url"]
+        h1 = html.unescape(re.search(r"<h1>(.*?)</h1>", h, re.S).group(1))
+        assert h1 == a["headline"], i
+        url = a["url"]
         esc = html.escape(url, quote=True)
-        href = re.search(r'<dt>Source</dt>\s*<dd><a href="([^"]+)" rel="nofollow noopener">', h)
-        assert href and href.group(1) == esc, i
-        assert f'href="{esc}"' in h and f">{esc}</a>" in h
+        m = re.search(
+            r'<dt>Source</dt>\s*<dd><a href="([^"]+)" rel="nofollow noopener">(.*?)</a></dd>',
+            h, re.S,
+        )
+        assert m and m.group(1) == esc, i
+        label = html.unescape(m.group(2))
+        pub_name = pubs[a["publication_id"]]["name"]
+        expected = build_site.outlet_date_label(pub_name, a.get("published_at_sast") or a.get("published_at"))
+        assert label == expected, (i, label, expected)
+        assert url not in label and "http" not in label.lower()
     assert len(rendered) == 6, rendered
 
 
@@ -186,7 +201,7 @@ def test_new_risky_headlines_need_review():
     bad = []
     for a in articles():
         h = html.unescape(a.get("headline") or a.get("title") or "")
-        if h.startswith(build_site.WITHHELD_PREFIX):
+        if a.get("anonymised") or h.startswith(build_site.WITHHELD_PREFIX):
             continue
         if HARD.search(h):
             bad.append((a["id"], "hard pattern"))
@@ -223,8 +238,9 @@ def withheld_slugs():
     """Map article id -> last path segment of its outlet URL (the slug that spells the headline)."""
     from urllib.parse import urlparse
     out = {}
+    ids = {i for i, *_ in register()}
     for a in articles():
-        if str(a.get("headline") or "").startswith(build_site.WITHHELD_PREFIX):
+        if a["id"] in ids:
             path = urlparse(a["url"]).path.rstrip("/")
             slug = path.split("/")[-1]
             if slug:
@@ -243,24 +259,25 @@ def iter_field_strings(obj, field=""):
         yield field, obj
 
 
-def test_every_placeholder_has_a_register_row():
-    """A placeholder in the data or the frozen fixture must have a sha256 register row (B2)."""
+def test_every_anonymised_article_has_a_register_row():
+    """An anonymised article in the data or the frozen fixture must have a sha256 register row."""
     ids = {i for i, *_ in register()}
     missing = []
     for a in articles():
-        if str(a.get("headline") or "").startswith(build_site.WITHHELD_PREFIX) and a["id"] not in ids:
+        if a.get("anonymised") and a["id"] not in ids:
             missing.append(("articles", a["id"]))
     frozen = json.loads((ROOT / "tests" / "frozen_articles_v008.json").read_text(encoding="utf-8"))
     for row in frozen:
-        if str(row.get("headline") or "").startswith(build_site.WITHHELD_PREFIX) and row["id"] not in ids:
-            missing.append(("frozen_articles_v008.json", row["id"]))
-    assert not missing, f"placeholder without a register row: {missing}"
+        if row["id"] in ids or row.get("anonymised"):
+            if row["id"] not in ids:
+                missing.append(("frozen_articles_v008.json", row["id"]))
+    assert not missing, f"anonymised article without a register row: {missing}"
 
 
 def test_withheld_slugs_only_in_allowlisted_cells(site):
     """Withheld-article URL slugs may appear only in known sampling/URL cells, or as the
-    rendered source-link href (and matching link text) on the built site (owner decision,
-    5 Dec 2026)."""
+    rendered source-link href on the built site. Visible link text must not contain the slug
+    (owner clarification, 5 Dec 2026)."""
     allowed = slug_allowlist()
     slugs = withheld_slugs()
     assert slugs, "expected withheld articles with URLs"
@@ -293,13 +310,84 @@ def test_withheld_slugs_only_in_allowlisted_cells(site):
             for i, slug in slugs.items():
                 if slug in value and (rel, field) not in allowed:
                     bad.append((rel, field, i))
-    urls = [by_id[i]["url"] for i in slugs]
+    def redact_hrefs(text):
+        return re.sub(r'(href=")[^"]*"', r'\1"', text)
     for p in site.rglob("*"):
         if not p.is_file():
             continue
-        text = without_source_urls(p.read_text(encoding="utf-8", errors="ignore"), urls)
+        text = redact_hrefs(p.read_text(encoding="utf-8", errors="ignore"))
         rel = str(p.relative_to(site))
         for i, slug in slugs.items():
             if slug in text:
                 bad.append((rel, "built output outside source href", i))
     assert not bad, f"withheld-article slug outside the allowlist (path, field, article id): {bad}"
+
+
+def _words(s):
+    return re.findall(r"[a-z0-9]+", html.unescape(s).casefold())
+
+
+def _trigrams(s):
+    w = _words(s)
+    return {tuple(w[i:i + 3]) for i in range(len(w) - 2)}
+
+
+def _link_texts(html_text):
+    return [html.unescape(m) for m in re.findall(r"<a\b[^>]*>(.*?)</a>", html_text, re.S | re.I)]
+
+
+SCHOOL_TOKEN = re.compile(
+    r"\b(school|schools|college|colleges|gymnasium|ho[eë]rskool|laerskool|"
+    r"preparatory|academy|academies)\b",
+    re.I,
+)
+
+
+@pytest.mark.skipif(not LOCAL.exists(), reason="local raw patterns file not present")
+def test_rendered_link_text_does_not_repeat_withheld_headlines(site):
+    """No visible link text may contain three or more consecutive words from a withheld headline."""
+    originals = [l.strip() for l in LOCAL.read_text(encoding="utf-8").splitlines() if l.strip()]
+    # Local lines must match the committed sha256 register (original text is not committed).
+    rows = register()
+    by_hash = {h: (i, n) for i, _c, n, h in rows}
+    matched = set()
+    for orig in originals:
+        digest = hashlib.sha256(norm(orig).encode()).hexdigest()
+        assert digest in by_hash, "local withheld line is not in the sha256 register"
+        i, n = by_hash[digest]
+        assert len(norm(orig)) == n
+        matched.add(i)
+    assert matched == {i for i, *_ in rows}
+    banned = set()
+    for orig in originals:
+        banned |= _trigrams(orig)
+    bad = []
+    for p in site.rglob("*.html"):
+        for text in _link_texts(p.read_text(encoding="utf-8")):
+            hit = _trigrams(text) & banned
+            if hit:
+                bad.append((str(p.relative_to(site)), sorted(" ".join(x) for x in hit)[:3]))
+    assert not bad, f"link text repeats a withheld headline trigram: {bad}"
+
+
+def test_anonymous_summaries_have_no_denylisted_name_or_school_token():
+    """Summaries may use age or crime type, but not a name, school or denylisted token."""
+    ids = {i for i, *_ in register()}
+    denylist = []
+    names = ROOT / "tests" / "private_names.local.txt"
+    if names.exists():
+        denylist = [l.strip() for l in names.read_text(encoding="utf-8").splitlines()
+                    if l.strip() and not l.startswith("#")]
+    bad = []
+    for a in articles():
+        if a["id"] not in ids:
+            continue
+        h = a.get("headline") or ""
+        if SCHOOL_TOKEN.search(h):
+            bad.append((a["id"], "school token"))
+        for term in denylist:
+            if term.lower() in h.lower():
+                bad.append((a["id"], "denylisted token"))
+                break
+    assert not bad, f"anonymous summary contains a blocked token: {bad}"
+

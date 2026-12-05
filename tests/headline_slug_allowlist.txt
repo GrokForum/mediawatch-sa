@@ -1,8 +1,8 @@
 # Allowlist of (path, field) cells that may still hold a withheld article's URL slug.
 # CHG-MW-022b. A slug is the last path segment of the outlet URL, which spells out the headline.
 # These cells remain in the data. On 5 Dec 2026 the owner decided to keep the source links on
-# the six rendered article pages, so a slug may also appear as the source-link href (and matching
-# link text) in the built site; the test allows that place. Adding any other location fails.
+# the six rendered article pages, so a slug may also appear as the source-link href in the built site;
+# visible link text is the outlet and the date, and must not contain the slug. Adding any other location fails.
 # Replacing the slugs in data needs its own RFC (sampling lock). A later history rewrite, if any,
 # covers the headline text only.
 data/citizen_phase2_findings.json	url
