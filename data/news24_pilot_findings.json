@@ -1280,7 +1280,8 @@
       "algorithm_id": "neutral_random_v1",
       "iso_week": "2026-W32",
       "draw_index": 1,
-      "anonymised": true
+      "anonymised": true,
+      "child_identifying_slug": true
     },
     {
       "id": "A-N24-NRV1-2026W32-2",

@@ -696,10 +696,19 @@ def test_workflow_allows_exactly_manifest_json():
 
 # ------------------------------------------------------------------ source links (standing owner rule)
 def test_every_published_finding_and_item_links_to_source(site):
-    """Every register finding and item page must link an https source."""
+    """Every register finding and item page must link an https source, except
+    attribution-only child items (no source <a>)."""
     out, _ = site
+    child_ids = set()
+    for fn in build_site.FINDINGS_FILES.values():
+        doc = json.loads((ROOT / "data" / fn).read_text(encoding="utf-8"))
+        for a in doc.get("articles", []):
+            if a.get("child_identifying_slug"):
+                child_ids.add(a["id"])
     for d in (out / "f").iterdir():
         h = text_of(d / "index.html")
+        if re.search(r"<dt>Source</dt>\s*<dd>[^<]+</dd>", h) and "<a " not in h.split("<dt>Source</dt>")[1].split("</dl>")[0]:
+            continue
         link = re.search(r'<a class="source-link" href="([^"]+)"', h)
         assert link and html.unescape(link.group(1)).startswith("https://"), d
     for folder in ("a", "x", "i"):
@@ -708,6 +717,10 @@ def test_every_published_finding_and_item_links_to_source(site):
             continue
         for d in root.iterdir():
             h = text_of(d / "index.html")
+            if folder == "a" and d.name in child_ids:
+                src = re.split(r"<dt>|</dl>", h.split("<dt>Source</dt>", 1)[1], maxsplit=1)[0]
+                assert "<a " not in src, d
+                continue
             assert re.search(r"<dt>Source</dt>\s*<dd><a href=\"https://", h), d
 
 

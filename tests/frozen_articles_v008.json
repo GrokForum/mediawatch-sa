@@ -448,7 +448,8 @@
     "url": "https://www.news24.com/investigations/mashatiles-son-in-law-pays-back-millions-to-gauteng-housing-fund-after-news24-expose-20260902-1079",
     "published_at": "2026-09-02T00:00:00+00:00",
     "access": "partial_wayback_og",
-    "sample_frame": "purposive"
+    "sample_frame": "purposive",
+    "anonymised": true
   },
   {
     "source": "data/news24_pilot_findings.json",

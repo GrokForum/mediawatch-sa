@@ -157,8 +157,13 @@ def test_withheld_text_absent_from_built_site(site):
     assert not bad, f"withheld headline text found in built output: {bad}"
 
 
+def _source_dd(html_text):
+    start = html_text.split("<dt>Source</dt>", 1)[1]
+    return re.split(r"<dt>|</dl>", start, maxsplit=1)[0]
+
+
 def test_withheld_item_pages_have_neutral_source_link(site):
-    """Rendered withheld pages keep the publisher href; visible text is 'Outlet, date'."""
+    """Rendered withheld pages show 'Outlet, date'; href kept except attribution-only child items."""
     pubs = {r["id"]: r for r in build_site.read_csv("publications.csv")}
     by_id = {a["id"]: a for a in articles()}
     ids = [i for i, *_ in register()]
@@ -174,16 +179,21 @@ def test_withheld_item_pages_have_neutral_source_link(site):
         assert "Source link withheld" not in h
         h1 = html.unescape(re.search(r"<h1>(.*?)</h1>", h, re.S).group(1))
         assert h1 == a["headline"], i
+        pub_name = pubs[a["publication_id"]]["name"]
+        expected = build_site.outlet_date_label(pub_name, a.get("published_at_sast") or a.get("published_at"))
+        src = _source_dd(h)
+        if a.get("child_identifying_slug"):
+            assert "<a " not in src, i
+            assert expected in html.unescape(src), (i, src, expected)
+            continue
         url = a["url"]
         esc = html.escape(url, quote=True)
         m = re.search(
-            r'<dt>Source</dt>\s*<dd><a href="([^"]+)" rel="nofollow noopener">(.*?)</a></dd>',
-            h, re.S,
+            r'<dd><a href="([^"]+)" rel="nofollow noopener">(.*?)</a></dd>',
+            src, re.S,
         )
         assert m and m.group(1) == esc, i
         label = html.unescape(m.group(2))
-        pub_name = pubs[a["publication_id"]]["name"]
-        expected = build_site.outlet_date_label(pub_name, a.get("published_at_sast") or a.get("published_at"))
         assert label == expected, (i, label, expected)
         assert url not in label and "http" not in label.lower()
     assert len(rendered) == 6, rendered
@@ -390,4 +400,96 @@ def test_anonymous_summaries_have_no_denylisted_name_or_school_token():
                 bad.append((a["id"], "denylisted token"))
                 break
     assert not bad, f"anonymous summary contains a blocked token: {bad}"
+
+
+STOPWORDS = frozenset({
+    "a", "an", "as", "and", "the", "of", "to", "in", "for", "was", "by", "is", "on",
+    "at", "or", "from", "with", "after", "over",
+})
+
+
+def _url_slug(url):
+    from urllib.parse import urlparse
+    return urlparse(url).path.rstrip("/").split("/")[-1]
+
+
+def _slug_distinctive_words(url):
+    """Tokens from a publisher URL path, minus a trailing article-id and stopwords.
+
+    Used at test time against data already in the tree; the tokens are not committed
+    as a separate list.
+    """
+    slug = _url_slug(url)
+    core = re.sub(r"-?\d{8}-\d+$", "", slug)
+    return [w for w in core.split("-") if w and w.casefold() not in STOPWORDS and len(w) > 2]
+
+
+def test_only_the_child_item_has_the_child_slug_flag():
+    flagged = [a["id"] for a in articles() if a.get("child_identifying_slug")]
+    assert flagged == ["A-N24-NRV1-2026W32-1"]
+
+
+def test_child_item_hrefs_contain_no_slug_words(site):
+    """No href on a flagged child item may contain a distinctive slug word or a headline 3-gram."""
+    originals = []
+    if LOCAL.exists():
+        originals = [l.strip() for l in LOCAL.read_text(encoding="utf-8").splitlines() if l.strip()]
+    banned_tri = set()
+    for orig in originals:
+        w = re.findall(r"[a-z0-9]+", html.unescape(orig).casefold())
+        banned_tri |= {tuple(w[i:i + 3]) for i in range(len(w) - 2)}
+    bad = []
+    for a in articles():
+        if not a.get("child_identifying_slug"):
+            continue
+        page = site / "a" / a["id"] / "index.html"
+        assert page.exists(), a["id"]
+        h = page.read_text(encoding="utf-8")
+        words = _slug_distinctive_words(a["url"])
+        slug = _url_slug(a["url"])
+        for href in re.findall(r'href="([^"]+)"', h):
+            hu = html.unescape(href).casefold()
+            if slug.casefold() in hu:
+                bad.append((a["id"], "full slug in href"))
+                continue
+            for w in words:
+                if re.search(r"\b" + re.escape(w.casefold()) + r"\b", hu):
+                    bad.append((a["id"], "slug word in href"))
+                    break
+            hw = re.findall(r"[a-z0-9]+", hu)
+            if banned_tri and any(tuple(hw[i:i + 3]) in banned_tri for i in range(max(0, len(hw) - 2))):
+                bad.append((a["id"], "headline trigram in href"))
+    assert not bad, f"child item href leaks a slug or headline: {bad}"
+
+
+def test_child_item_page_html_has_no_slug(site):
+    """The flagged child item page must not contain the publisher slug or the original URL at all."""
+    for a in articles():
+        if not a.get("child_identifying_slug"):
+            continue
+        h = (site / "a" / a["id"] / "index.html").read_text(encoding="utf-8")
+        slug = _url_slug(a["url"])
+        assert slug not in h, a["id"]
+        assert a["url"] not in h, a["id"]
+        assert html.escape(a["url"], quote=True) not in h, a["id"]
+
+
+def test_attribution_only_child_item_has_no_source_anchor(site):
+    pubs = {r["id"]: r for r in build_site.read_csv("publications.csv")}
+    found = 0
+    for a in articles():
+        if not a.get("child_identifying_slug"):
+            continue
+        page = site / "a" / a["id"] / "index.html"
+        assert page.exists(), a["id"]
+        h = page.read_text(encoding="utf-8")
+        src = _source_dd(h)
+        assert "<a " not in src, a["id"]
+        expected = build_site.outlet_date_label(
+            pubs[a["publication_id"]]["name"],
+            a.get("published_at_sast") or a.get("published_at"),
+        )
+        assert html.unescape(re.sub(r"<[^>]+>", "", src)).strip() == expected, a["id"]
+        found += 1
+    assert found == 1
 

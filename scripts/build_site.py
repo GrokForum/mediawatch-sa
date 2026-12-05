@@ -44,9 +44,10 @@ SITE_SRC = ROOT / "site"
 
 # RFC-CHG-MW-022: headlines that identify a private person or a minor are replaced at
 # the source (data/*) with a short anonymous summary. The publisher's article URL stays
-# as the source-link href (owner decision, 5 Dec 2026). Visible link text for those
-# items is the outlet name and the date, never the headline, a name or a school
-# (owner clarification, 5 Dec 2026: crime is everyone's news; the link is the evidence trail).
+# as the source-link href, except where a child-identifying URL path would appear on the
+# page (owner decision, 5 Dec 2026, 23:59 SAST): use a headline-free publisher URL if one
+# is shown to resolve to the same article, otherwise attribution only (outlet and date,
+# no link). Visible link text for anonymised items is the outlet name and the date.
 WITHHELD_PREFIX = "[Headline withheld:"  # retired in page text; kept so tests can reject it
 
 
@@ -441,10 +442,17 @@ def outlet_date_label(pub_name, date_val):
 
 
 def source_anchor(url, label=None, css=""):
-    """Source link: href is always the publisher URL; label is visible text."""
+    """Source link: href is the publisher URL; label is visible text."""
     cls = f' class="{css}"' if css else ""
     text = e(label) if label else e(url)
     return f'<a{cls} href="{e(url)}" rel="nofollow noopener">{text}</a>'
+
+
+def source_cell(url, label=None, css="", attribution_only=False):
+    """Source dd content. Attribution-only items (child-identifying URL) have no <a>."""
+    if attribution_only:
+        return e(label) if label else "Source"
+    return source_anchor(url, label, css)
 
 
 SAST = ZoneInfo("Africa/Johannesburg")
@@ -600,6 +608,7 @@ def build(out_dir):
                     "frame": a.get("sample_frame"),
                     "access": ACCESS_NOTES.get(a.get("access"), "Free to read when coded."),
                     "anonymised": bool(a.get("anonymised")),
+                    "child_identifying_slug": bool(a.get("child_identifying_slug")),
                     "findings": []})
             elif f.get("public_post_id") and f["public_post_id"] in posts:
                 p = posts[f["public_post_id"]]
@@ -637,8 +646,12 @@ def build(out_dir):
                 "frame": a.get("sample_frame"),
                 "access": ACCESS_NOTES.get(a.get("access"), "Free to read when coded."),
                 "anonymised": bool(a.get("anonymised")),
+                "child_identifying_slug": bool(a.get("child_identifying_slug")),
                 "findings": []})
             items[key]["anonymised"] = items[key].get("anonymised") or bool(a.get("anonymised"))
+            items[key]["child_identifying_slug"] = (
+                items[key].get("child_identifying_slug") or bool(a.get("child_identifying_slug"))
+            )
             items[key]["v1_draw"] = True
             items[key]["replaced"] = "Replacement depth" in (a.get("note") or "")
 
@@ -867,7 +880,7 @@ def build(out_dir):
 <dl class="ev"><dt>Publication</dt><dd>{e(pub['name'])}</dd>
 <dt>{'Account' if it['kind'] == 'post' else 'Byline'}</dt><dd>{who}</dd>
 <dt>Date (SAST)</dt><dd>{e(it['date'])}</dd>
-<dt>Source</dt><dd>{source_anchor(it['url'], outlet_date_label(pub['name'], it['date']) if it.get('anonymised') else None)}</dd>
+<dt>Source</dt><dd>{source_cell(it['url'], outlet_date_label(pub['name'], it['date']) if it.get('anonymised') else None, attribution_only=it.get('child_identifying_slug'))}</dd>
 <dt>Sample frame</dt><dd>{e(it['frame'] or '-')}</dd>
 <dt>Access</dt><dd>{e(it['access'])}</dd></dl>
 <h2>Findings on this item</h2>
@@ -895,7 +908,7 @@ def build(out_dir):
 <article class="finding" data-finding="{e(f['id'])}">
 <blockquote class="quote finding-quote">{e(f['quote'])}</blockquote>
 <dl class="ev">
-<dt>Source</dt><dd>{source_anchor(f['url'], outlet_date_label(pub['name'], date_of(f, 'published_at_sast', 'published_at')) if it.get('anonymised') else None, 'source-link')}</dd>
+<dt>Source</dt><dd>{source_cell(f['url'], outlet_date_label(pub['name'], date_of(f, 'published_at_sast', 'published_at')) if it.get('anonymised') else None, 'source-link', attribution_only=it.get('child_identifying_slug'))}</dd>
 <dt>Named actor</dt><dd>{e(f['actor'])}</dd>
 <dt>Direction</dt><dd class="{e(f['direction'])}">{e(f['direction'])}</dd>
 <dt>Driver</dt><dd>{driver_html(f)}</dd>
