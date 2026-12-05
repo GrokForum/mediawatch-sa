@@ -703,10 +703,38 @@ def test_footer_build_stamp_and_manifest_link(site):
         assert '<meta name="robots" content="noindex, nofollow">' in h
 
 
+def _workflow_allows(rel: str) -> bool:
+    """Mirror the Pages workflow allowlist: html, css, robots.txt, manifest.json, assets/*.js."""
+    if rel.endswith(".html") or rel.endswith(".css"):
+        return True
+    if rel in {"robots.txt", "manifest.json"}:
+        return True
+    parts = rel.split("/")
+    return len(parts) == 2 and parts[0] == "assets" and parts[1].endswith(".js")
+
+
 def test_workflow_allows_exactly_manifest_json():
     raw = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
     assert "! -path '_site/manifest.json'" in raw
     assert "! -name '*.json'" not in raw
+    assert "! -path '_site/assets/*.js'" in raw
+
+
+def test_built_site_matches_pages_workflow_allowlist(site):
+    raw = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    assert "! -path '_site/assets/*.js'" in raw
+    assert "! -path '_site/manifest.json'" in raw
+    out, _ = site
+    unexpected = [
+        p.relative_to(out).as_posix()
+        for p in out.rglob("*")
+        if p.is_file() and not _workflow_allows(p.relative_to(out).as_posix())
+    ]
+    assert unexpected == []
+    assert (out / "assets" / "health-line.js").is_file()
+    assert _workflow_allows("assets/health-line.js")
+    assert not _workflow_allows("health-line.js")
+    assert not _workflow_allows("assets/nested/extra.js")
 
 
 # ------------------------------------------------------------------ source links (standing owner rule)

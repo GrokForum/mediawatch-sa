@@ -23,7 +23,8 @@ The live placeholder `index.html` is left unchanged: it has no register data to 
 - `scripts/health_line.py`
 - `scripts/build_site.py` — health line under the draft banner; `script-src 'self'`; copy `assets/health-line.js`; record `data_refreshed_sast` and `data_cadence` on the build meta and manifest.
 - `site/assets/health-line.js` and `site/assets/style.css`
-- Tests, this RFC, `docs/STATUS.md`
+- `.github/workflows/pages.yml` — allow `_site/assets/*.js` so the health-line script is accepted by the Pages job.
+- Tests, this RFC, `docs/STATUS.md`. A test mirrors the workflow allowlist and checks the built `_site` against it.
 
 A publish, if one is later approved, must leave `changes/` in place on this repository (the source and the live tree are the same repo). This RFC does not add a publish path.
 
@@ -35,7 +36,7 @@ A publish, if one is later approved, must leave `changes/` in place on this repo
 ## Success
 
 - A generated page shows "Data last refreshed" with the manifest `data_date` in SAST, which is not `built_at_sast`.
-- `pytest -q` passes. The placeholder still has no generated CSP and no health-line script.
+- `pytest -q` passes, including a check that the built `_site` matches the Pages allowlist (html, css, robots.txt, manifest.json, and `assets/*.js`). The placeholder still has no generated CSP and no health-line script.
 - Indexing remains off.
 
 ## Rollback
