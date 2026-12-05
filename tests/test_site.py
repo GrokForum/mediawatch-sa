@@ -143,7 +143,7 @@ def test_noindex_everywhere(site):
 
 
 CSP_META = (
-    """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none'">"""
+    """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none'">"""
 )
 
 
@@ -220,7 +220,9 @@ def test_no_external_assets_or_scripts(site):
     home = (out / "index.html").resolve()
     for p in pages(out):
         h = text_of(p)
-        assert "<script" not in h.lower(), p
+        assert h.lower().count("<script") == 1, p
+        assert "health-line.js" in h, p
+        assert 'class="health-line"' in h, p
         assert "count.js" not in h, p
         assert "gc.zgo.at" not in h, p
         for m in re.finditer(r'<(?:link|img|iframe)[^>]+(?:href|src)="([^"]+)"', h):
@@ -242,7 +244,8 @@ def test_goatcounter_pixel_and_badge_home_only(site):
     assert f'src="{GC_BADGE}" alt="Views for this page"' in home
     assert "count.js" not in home
     assert "gc.zgo.at" not in home
-    assert "<script" not in home.lower()
+    assert home.lower().count("<script") == 1
+    assert "health-line.js" in home
     for p in pages(out):
         if p.resolve() == (out / "index.html").resolve():
             continue
@@ -661,6 +664,18 @@ def test_manifest_json_present_and_valid(site):
         assert item["sha256"] == expected
 
 
+def test_health_line_uses_data_date_not_build_clock(site):
+    import json
+    out, _ = site
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert man["data_refreshed_sast"].startswith(man["data_date"])
+    assert man["data_cadence"] == "unset"
+    assert man["data_refreshed_sast"] != man["built_at_sast"]
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert f'data-refreshed="{man["data_refreshed_sast"]}"' in home
+    assert 'data-cadence="unset"' in home
+    assert "Pilot data; no published refresh cadence yet." in home
+
 def test_only_allowed_file_types_including_manifest(site):
     out, _ = site
     unexpected = []
@@ -668,7 +683,7 @@ def test_only_allowed_file_types_including_manifest(site):
         if p.is_dir():
             continue
         rel = p.relative_to(out)
-        if p.suffix in {".html", ".css"} or str(rel) in {"robots.txt", "manifest.json"}:
+        if p.suffix in {".html", ".css", ".js"} or str(rel) in {"robots.txt", "manifest.json"}:
             continue
         unexpected.append(str(rel))
     assert unexpected == []

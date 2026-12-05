@@ -1,0 +1,47 @@
+# RFC-CHG-MW-022 — Site-wide data-refresh health line on the generated draft site
+
+**Status:** DRAFT (branch `rfc/CHG-MW-022-health-line`; merge and deploy gated)
+**Environment:** DEV — public repository, branch `rfc/CHG-MW-022-health-line`, cut from `origin/main` at `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`. Does not point at a production host, database, mailbox or DNS. The live host still serves the placeholder `index.html`. Merging and any later publish stay gated until a named owner GO on a reviewed head.
+**Pre-change SHA:** `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`.
+**Date:** 5 Dec 2026 (Africa/Johannesburg)
+**Owner ask:** a visible "last updated" health line so readers can see when the site's data last refreshed, and so stale data is obvious when the expected cadence is missed. The time must come from the build or the data, not the deploy clock, in SAST. Indexing stays off. No new trackers.
+
+Rollback is git: leave this branch unmerged, or revert the merge, or check out `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`.
+
+## Goal
+
+Add a health line to every page of the *generated* draft site (`scripts/build_site.py` → `_site/`), using the data date already computed from the findings and items, not the build clock.
+
+## Cadence checked
+
+There is no published register yet (the live domain still shows the coming-soon placeholder) and no scheduled refresh routine for the public site. Some MediaWatch watches are event-based. This RFC therefore does **not** invent a daily or nightly cadence. The line shows the latest data date (midnight SAST on that calendar date) and the text "Pilot data; no published refresh cadence yet." The script does not mark the line amber while `data-cadence` is `unset`. A later change can set a cadence when the register is published.
+
+The live placeholder `index.html` is left unchanged: it has no register data to date.
+
+## Exact files
+
+- `scripts/health_line.py`
+- `scripts/build_site.py` — health line under the draft banner; `script-src 'self'`; copy `assets/health-line.js`; record `data_refreshed_sast` and `data_cadence` on the build meta and manifest.
+- `site/assets/health-line.js` and `site/assets/style.css`
+- Tests, this RFC, `docs/STATUS.md`
+
+A publish, if one is later approved, must leave `changes/` in place on this repository (the source and the live tree are the same repo). This RFC does not add a publish path.
+
+## What stays
+
+- No merge, no deploy, no change to the placeholder home page, CNAME, or robots. Indexing stays off.
+- No new tracker. GoatCounter remains the existing home-page pixel and badge only.
+
+## Success
+
+- A generated page shows "Data last refreshed" with the manifest `data_date` in SAST, which is not `built_at_sast`.
+- `pytest -q` passes. The placeholder still has no generated CSP and no health-line script.
+- Indexing remains off.
+
+## Rollback
+
+Git.
+
+## Sign-off
+
+Merge, and any later publish of the generated site, each require a named owner GO on a reviewed head.

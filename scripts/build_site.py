@@ -26,6 +26,7 @@ Usage: python scripts/build_site.py [--out _site]
 import argparse
 import csv
 import hashlib
+import health_line as H
 import html
 import json
 import os
@@ -294,21 +295,30 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
             'src="https://grokforum.goatcounter.com/counter//mediawatch/.svg?no_branding=1" '
             'alt="Views for this page"></p>'
         )
+    script = ""
+    health = ""
+    if build_meta and build_meta.get("data_date"):
+        refreshed = H.from_data_date(build_meta["data_date"])
+        script_src = f"{up}assets/health-line.js"
+        script = H.script_tag(script_src)
+        health = H.markup(refreshed, script_src=script_src)
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>{e(title)} | MediaWatch SA (draft)</title>
 <link rel="stylesheet" href="{up}assets/style.css">
+{script}
 </head>
 <body>
 <header class="site"><div class="wrap"><a class="brand" href="{up}index.html">MediaWatch SA</a>{nav}</div></header>
 <main class="wrap">
 <p class="draft"><strong>Draft preview (DEV).</strong> Pilot data, not yet reviewed for publication. Scores are provisional and may change.</p>
+{health}
 {crumb_html}
 {body}
 </main>
@@ -623,12 +633,15 @@ def build(out_dir):
         "run_id": run_id,
         "built_at_sast": built_at,
         "data_date": data_date,
+        "data_refreshed_sast": H.iso_sast(H.from_data_date(data_date)),
+        "data_cadence": H.CADENCE,
     }
 
     if out_dir.exists():
         shutil.rmtree(out_dir)
     (out_dir / "assets").mkdir(parents=True)
     shutil.copy2(SITE_SRC / "assets" / "style.css", out_dir / "assets" / "style.css")
+    shutil.copy2(SITE_SRC / "assets" / "health-line.js", out_dir / "assets" / "health-line.js")
     (out_dir / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
 
     def write(rel, title, body, crumbs=(), counter=False):
@@ -961,6 +974,8 @@ def build(out_dir):
         "build": {"git_sha": git_sha, "run_id": run_id},
         "built_at_sast": built_at,
         "data_date": data_date,
+        "data_refreshed_sast": H.iso_sast(H.from_data_date(data_date)),
+        "data_cadence": H.CADENCE,
         "data_window": dict(DATA_WINDOW),
         "counts": {
             "html_pages": page_count,
