@@ -1,5 +1,6 @@
 # RFC-CHG-MW-020 — Non-commercial licence: confirm the live set, add an earlier-versions clause, close scope gaps (RFC-only)
 
+**Superseded:** by CHG-MW-021 (5 Dec 2026). The owner chose AGPL-3.0 and CC BY-SA 4.0 instead of the PolyForm Noncommercial / CC BY-NC-SA set this draft describes. Kept as history; do not implement.
 **Status:** DRAFT — RFC text only. No licence file is changed, nothing is implemented, reviewed, merged or deployed.
 **Environment:** DEV — branch `rfc/non-commercial-licence-update` in GrokForum/mediawatch-sa, cut from `origin/main` `08e618f8371ea250bc93f5a4984a83f25dd742b1`. Does not point at a production host, database, mailbox or DNS. This RFC changes no `LICENSE`, `LICENSE-DATA` or `COMMERCIAL.md`; the proposed texts are quoted below for the owner to approve or change. Any implementation, merge or publish needs a separate pull request and a quoted owner GO on the exact head. This RFC does not authorise a push, pull request, merge or deploy.
 **Pre-change SHA (rollback base):** `08e618f8371ea250bc93f5a4984a83f25dd742b1` (`origin/main` when this RFC started, 3 Dec 2026, Africa/Johannesburg).
