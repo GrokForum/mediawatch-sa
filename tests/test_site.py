@@ -264,6 +264,8 @@ def test_privacy_page_describes_home_page_counter(site):
     assert "The visible badge is fetched from GoatCounter on each home-page view" in vis
     assert "home page only" in vis
     assert "no cookies" in vis.lower()
+    assert "one self-hosted script that only shows how fresh the page is; it makes no network calls and sets no cookies or storage; the date shows without it." in vis
+    assert "no scripts" not in vis.lower()
     assert "privacy@grokforum.site" in h
     assert '<meta name="robots" content="noindex, nofollow">' in h
 
@@ -1142,3 +1144,42 @@ def test_rfc_009_actor_counts_match_site_rollup():
     assert "Solidarity n=5 provisional" in rfc
     assert "DA n=3 findings-only" in rfc
     assert "Cyril Ramaphosa n=2 findings-only" in rfc
+
+
+LIMITED_JS_BAN = (
+    "fetch(",
+    "XMLHttpRequest",
+    "WebSocket",
+    "sendBeacon",
+    "localStorage",
+    "sessionStorage",
+    "indexedDB",
+    "document.cookie",
+    "cookieStore",
+    "import(",
+)
+
+
+def test_health_line_js_is_limited(site):
+    """Exactly one self-hosted JS file; no network, cookies or storage; date visible with JS off."""
+    out, _ = site
+    js_files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.js") if p.is_file())
+    assert js_files == ["assets/health-line.js"]
+    js = (out / "assets" / "health-line.js").read_text(encoding="utf-8")
+    for token in LIMITED_JS_BAN:
+        assert token not in js, token
+    assert "https://" not in js
+    for path in pages(out):
+        page = text_of(path)
+        assert page.lower().count("<script") == 1, path
+        assert "health-line.js" in page
+        vis = visible_text(page)
+        assert "Data last refreshed" in vis, path
+        times = re.findall(r"<time\b[^>]*>(.*?)</time>", page, flags=re.I | re.S)
+        assert times, path
+        for stamp in times:
+            stamp = html.unescape(re.sub(r"<[^>]+>", "", stamp)).strip()
+            if "SAST" in stamp:
+                assert stamp in vis, (path, stamp)
+    css = (out / "assets" / "style.css").read_text(encoding="utf-8")
+    assert re.search(r"\.health-line\s*\{[^}]*display\s*:\s*none", css) is None

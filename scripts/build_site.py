@@ -2,7 +2,7 @@
 """MediaWatch SA static site generator (RFC-CHG-MW-002, DEV only).
 
 Plain Python 3 standard library; no third-party packages, no templates engine,
-no JavaScript, no external assets. Reads the committed data/ files and writes a
+one self-hosted health-line script, no external assets. Reads the committed data/ files and writes a
 static drill-down site into _site/ (gitignored):
 
     publication > writer/editor > article or public post > finding (evidence)
@@ -17,7 +17,7 @@ Hard rules enforced here (and re-checked by tests/test_site.py):
   * noindex on every page plus robots.txt Disallow: / (until a separate GO).
   * Content-Security-Policy meta on every page (default-src 'none'; style-src 'self';
     img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none').
-    No scripts, no external assets except the home-page GoatCounter pixel and badge.
+    One self-hosted script (health-line.js) that only shows how fresh the page is; no external assets except the home-page GoatCounter pixel and badge.
   * Internal working fields (evidence_notes, coder, credit, recovery URLs,
     og/standfirst teasers, post metrics, X user ids) are never rendered.
 
@@ -939,7 +939,7 @@ def build(out_dir):
 <p>Private individuals who appear in a story are never named. They are described by role only (for example a municipal employee, or a spokesperson).</p>
 <p>The site does not publish private contact details, identity numbers, home addresses, or other personal information of private people. It does not publish paywalled text. Internal working notes are not rendered.</p>
 <h2>How this site treats visitors</h2>
-<p>The site uses no cookies. It has no accounts, no forms and no scripts. An image pixel and GoatCounter's official &quot;Views for this page&quot; SVG badge are used on the home page only. The visible badge is fetched from GoatCounter on each home-page view. GoatCounter stores aggregates only: browser, operating system, country-level location, language, and path counts. IP addresses are not stored in the GoatCounter database. GoatCounter keeps an in-memory copy of the IP address and User-Agent for up to 8 hours. Individual pageviews stay off. The public counter setting is used to display the badge. Hosted data is in Finland and Germany; the operator is in Ireland. Every page carries a noindex instruction, and robots.txt disallows crawling, until a separate decision to index.</p>
+<p>The site uses no cookies. It has no accounts and no forms. It uses one self-hosted script that only shows how fresh the page is; it makes no network calls and sets no cookies or storage; the date shows without it.. An image pixel and GoatCounter's official &quot;Views for this page&quot; SVG badge are used on the home page only. The visible badge is fetched from GoatCounter on each home-page view. GoatCounter stores aggregates only: browser, operating system, country-level location, language, and path counts. IP addresses are not stored in the GoatCounter database. GoatCounter keeps an in-memory copy of the IP address and User-Agent for up to 8 hours. Individual pageviews stay off. The public counter setting is used to display the badge. Hosted data is in Finland and Germany; the operator is in Ireland. Every page carries a noindex instruction, and robots.txt disallows crawling, until a separate decision to index.</p>
 <h2>Corrections and removal</h2>
 <p>If you believe a published finding is wrong, unfair, or names someone who should not be named, you can ask for a correction or a removal. The same route is described on <a href="../corrections/index.html">corrections and right of reply</a>.</p>
 <ul>
