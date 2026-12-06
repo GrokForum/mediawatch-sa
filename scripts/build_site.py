@@ -42,6 +42,18 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SITE_SRC = ROOT / "site"
 
+# RFC-CHG-MW-022: headlines that identify a private person or a minor are replaced at
+# the source (data/*) with a short anonymous summary. The publisher's article URL stays
+# as the source-link href, except where a child-identifying URL path would appear on the
+# page (owner decision, 5 Dec 2026, 23:59 SAST): use a headline-free publisher URL if one
+# is shown to resolve to the same article, otherwise attribution only (outlet and date,
+# no link). An item flagged child_identifying_slug may keep the publisher href only when
+# its id is on CHILD_SLUG_HREF_ALLOWLIST and it carries an owner_accepted_risk record
+# (owner ruling, 6 Dec 2026, 00:55 and 00:57 SAST). Visible link text for anonymised
+# items is the outlet name and the date.
+WITHHELD_PREFIX = "[Headline withheld:"  # retired in page text; kept so tests can reject it
+
+
 ALLOWED_LABELS = ("Proven", "Established", "Alleged", "Disputed", "Not established")
 PILOT = ("news24", "daily_investor", "newsday")
 # Phase-2 trio: locked v1 sample coded; findings visible; scores not published
@@ -415,6 +427,68 @@ def date_of(obj, *keys):
     return ""
 
 
+MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def outlet_date_label(pub_name, date_val):
+    """Neutral source-link text: 'Outlet, D Mon YYYY' from a SAST date or display string."""
+    raw = str(date_val or "").strip()
+    day = mon = year = None
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", raw)
+    if m:
+        year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        mon = MONTH_ABBR[month - 1]
+    if not (pub_name and day and mon and year):
+        return pub_name or "Source"
+    return f"{pub_name}, {day} {mon} {year}"
+
+
+def source_anchor(url, label=None, css=""):
+    """Source link: href is the publisher URL; label is visible text."""
+    cls = f' class="{css}"' if css else ""
+    text = e(label) if label else e(url)
+    return f'<a{cls} href="{e(url)}" rel="nofollow noopener">{text}</a>'
+
+
+def source_cell(url, label=None, css="", attribution_only=False):
+    """Source dd content. Attribution-only items (child-identifying URL) have no <a>."""
+    if attribution_only:
+        return e(label) if label else "Source"
+    return source_anchor(url, label, css)
+
+
+OWNER_ACCEPTED_CHILD_SLUG_PREFIX = "child-victim slug link kept by owner ruling"
+# Explicit allowlist: only this id may keep a child-identifying slug href.
+# Tests fail if the set grows, or if any other flagged child item renders a slug href.
+CHILD_SLUG_HREF_ALLOWLIST = frozenset({"A-N24-NRV1-2026W32-1"})
+
+
+def child_slug_href_allowlist_from_file():
+    path = ROOT / "tests" / "child_slug_href_allowlist.txt"
+    ids = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            ids.append(line)
+    return frozenset(ids)
+
+
+def has_owner_accepted_child_slug_link(item):
+    """True when this item's id is on the child-slug href allowlist and the owner recorded the exception."""
+    rec = item.get("owner_accepted_risk")
+    return (
+        item.get("id") in CHILD_SLUG_HREF_ALLOWLIST
+        and isinstance(rec, str)
+        and rec.startswith(OWNER_ACCEPTED_CHILD_SLUG_PREFIX)
+    )
+
+
+def source_is_attribution_only(item):
+    """Child-identifying URL path: attribution only, unless the id is allowlisted and the owner accepted the risk."""
+    return bool(item.get("child_identifying_slug")) and not has_owner_accepted_child_slug_link(item)
+
+
 SAST = ZoneInfo("Africa/Johannesburg")
 DATA_WINDOW = {"start": "2026-05-01", "end": "2026-11-20", "label": "May–20 November 2026"}
 # Committed files the generator reads. Paths are relative to the repo root.
@@ -567,6 +641,9 @@ def build(out_dir):
                     "date": date_of(a, "published_at_sast", "published_at"),
                     "frame": a.get("sample_frame"),
                     "access": ACCESS_NOTES.get(a.get("access"), "Free to read when coded."),
+                    "anonymised": bool(a.get("anonymised")),
+                    "child_identifying_slug": bool(a.get("child_identifying_slug")),
+                    "owner_accepted_risk": a.get("owner_accepted_risk") or "",
                     "findings": []})
             elif f.get("public_post_id") and f["public_post_id"] in posts:
                 p = posts[f["public_post_id"]]
@@ -603,7 +680,16 @@ def build(out_dir):
                 "date": date_of(a, "published_at_sast", "published_at"),
                 "frame": a.get("sample_frame"),
                 "access": ACCESS_NOTES.get(a.get("access"), "Free to read when coded."),
+                "anonymised": bool(a.get("anonymised")),
+                "child_identifying_slug": bool(a.get("child_identifying_slug")),
+                "owner_accepted_risk": a.get("owner_accepted_risk") or "",
                 "findings": []})
+            items[key]["anonymised"] = items[key].get("anonymised") or bool(a.get("anonymised"))
+            items[key]["child_identifying_slug"] = (
+                items[key].get("child_identifying_slug") or bool(a.get("child_identifying_slug"))
+            )
+            if a.get("owner_accepted_risk"):
+                items[key]["owner_accepted_risk"] = a.get("owner_accepted_risk")
             items[key]["v1_draw"] = True
             items[key]["replaced"] = "Replacement depth" in (a.get("note") or "")
 
@@ -832,7 +918,7 @@ def build(out_dir):
 <dl class="ev"><dt>Publication</dt><dd>{e(pub['name'])}</dd>
 <dt>{'Account' if it['kind'] == 'post' else 'Byline'}</dt><dd>{who}</dd>
 <dt>Date (SAST)</dt><dd>{e(it['date'])}</dd>
-<dt>Source</dt><dd><a href="{e(it['url'])}" rel="nofollow noopener">{e(it['url'])}</a></dd>
+<dt>Source</dt><dd>{source_cell(it['url'], outlet_date_label(pub['name'], it['date']) if it.get('anonymised') else None, attribution_only=source_is_attribution_only(it))}</dd>
 <dt>Sample frame</dt><dd>{e(it['frame'] or '-')}</dd>
 <dt>Access</dt><dd>{e(it['access'])}</dd></dl>
 <h2>Findings on this item</h2>
@@ -860,7 +946,7 @@ def build(out_dir):
 <article class="finding" data-finding="{e(f['id'])}">
 <blockquote class="quote finding-quote">{e(f['quote'])}</blockquote>
 <dl class="ev">
-<dt>Source</dt><dd><a class="source-link" href="{e(f['url'])}" rel="nofollow noopener">{e(f['url'])}</a></dd>
+<dt>Source</dt><dd>{source_cell(f['url'], outlet_date_label(pub['name'], date_of(f, 'published_at_sast', 'published_at')) if it.get('anonymised') else None, 'source-link', attribution_only=source_is_attribution_only(it))}</dd>
 <dt>Named actor</dt><dd>{e(f['actor'])}</dd>
 <dt>Direction</dt><dd class="{e(f['direction'])}">{e(f['direction'])}</dd>
 <dt>Driver</dt><dd>{driver_html(f)}</dd>
