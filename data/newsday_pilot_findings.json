@@ -490,7 +490,7 @@
       "publication_id": "newsday",
       "person_id": null,
       "byline": "Reuters",
-      "headline": "I said goodbye to my South African girlfriend and one-year-old son and left the country",
+      "headline": "A first-person account of leaving the country, involving a child aged one.",
       "url": "https://newsday.co.za/south-africa/20617/i-said-goodbye-to-my-south-african-girlfriend-and-one-year-old-son-and-left-the-country/",
       "published_at": "2026-06-29T16:27:44+02:00",
       "published_at_sast": "2026-06-29T16:27:44+02:00",
@@ -501,7 +501,8 @@
       "v1_draw": true,
       "algorithm_id": "neutral_random_v1",
       "iso_week": "2026-W27",
-      "draw_index": 2
+      "draw_index": 2,
+      "anonymised": true
     },
     {
       "id": "A-ND-NRV1-2026W28-1",

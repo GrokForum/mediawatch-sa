@@ -169,7 +169,7 @@
       "publication_id": "citizen",
       "person_id": null,
       "byline": "Chulumanco Mahamba",
-      "headline": "Ballistics expert charged after allegedly falsifying reports in Armard Swart murder case",
+      "headline": "Charges against a ballistics expert over a murder-case report.",
       "url": "https://www.citizen.co.za/news/south-africa/courts/ballistics-expert-charged-after-allegedly-falsifying-reports-in-armard-swart-murder-case/",
       "published_at": "2026-05-25T17:37:42+02:00",
       "published_at_sast": "2026-05-25T17:37:42+02:00",
@@ -180,7 +180,8 @@
       "v1_draw": true,
       "algorithm_id": "neutral_random_v1",
       "iso_week": "2026-W22",
-      "draw_index": 1
+      "draw_index": 1,
+      "anonymised": true
     },
     {
       "id": "A-CIT-NRV1-2026W22-2",
@@ -349,7 +350,7 @@
       "publication_id": "citizen",
       "person_id": null,
       "byline": "Molefe Seeletsa",
-      "headline": "Court hears Cat Matlala&#8217;s ex hasn&#8217;t withdrawn affidavit amid fingerprint dispute",
+      "headline": "A pre-trial affidavit and fingerprint dispute in a criminal case.",
       "url": "https://www.citizen.co.za/news/south-africa/courts/cat-matlala-pre-trial-tebogo-thobejane-attempted-murder/",
       "published_at": "2026-06-15T15:14:40+02:00",
       "published_at_sast": "2026-06-15T15:14:40+02:00",
@@ -360,7 +361,8 @@
       "v1_draw": true,
       "algorithm_id": "neutral_random_v1",
       "iso_week": "2026-W27",
-      "draw_index": 1
+      "draw_index": 1,
+      "anonymised": true
     },
     {
       "id": "A-CIT-NRV1-2026W27-2",
@@ -1087,7 +1089,7 @@
       "publication_id": "citizen",
       "person_id": null,
       "byline": "Faizel Patel",
-      "headline": "Lenasia man arrested for murder after &#8216;family dispute&#8217;",
+      "headline": "A man faces a murder charge after a family dispute.",
       "url": "https://www.citizen.co.za/news/south-africa/crime/lenasia-man-arrested-for-murder-after-family-dispute/",
       "published_at": "2022-10-24T17:09:15+02:00",
       "published_at_sast": "2022-10-24T17:09:15+02:00",
@@ -1098,7 +1100,8 @@
       "v1_draw": true,
       "algorithm_id": "neutral_random_v1",
       "iso_week": "2026-W47",
-      "draw_index": 2
+      "draw_index": 2,
+      "anonymised": true
     }
   ],
   "public_posts": [],

@@ -1,0 +1,22 @@
+# Allowlist of (path, field) cells that may still hold a withheld article's URL slug.
+# CHG-MW-022b. A slug is the last path segment of the outlet URL, which spells out the headline.
+# These cells remain in the data. On 5 Dec 2026 the owner decided to keep the source links on
+# the six rendered article pages, so a slug may also appear as the source-link href in the built site;
+# visible link text is the outlet and the date, and must not contain the slug. Adding any other location fails.
+# Replacing the slugs in data needs its own RFC (sampling lock). A later history rewrite, if any,
+# covers the headline text only.
+data/citizen_phase2_findings.json	url
+data/dailymaverick_phase2_findings.json	url
+data/news24_pilot_findings.json	url
+data/newsday_pilot_findings.json	url
+data/sampling/neutral_random_candidates_v1.csv	url
+data/sampling/neutral_random_draw_v1.csv	url
+data/sampling/neutral_random_v1_fetch_status.csv	url
+data/sampling/neutral_random_v1_fetch_status.csv	original_url
+data/sampling/neutral_random_v1_fetch_status.csv	final_url
+data/sampling/neutral_random_v1_fetch_status_phase2.csv	url
+data/sampling/neutral_random_v1_fetch_status_phase2.csv	original_url
+data/sampling/neutral_random_v1_fetch_status_phase2.csv	final_url
+data/sampling/neutral_random_v1_fetch_status_phase2.csv	text_relpath
+data/sampling/neutral_random_v1_replacement_attempts.csv	url
+tests/frozen_articles_v008.json	url

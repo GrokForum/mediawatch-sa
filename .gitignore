@@ -5,3 +5,4 @@ _site/
 __pycache__/
 .pytest_cache/
 tests/private_names.local.txt
+tests/*.local.txt
