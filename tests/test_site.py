@@ -678,6 +678,13 @@ def test_health_line_uses_data_date_not_build_clock(site):
     assert f'data-refreshed="{man["data_refreshed_sast"]}"' in home
     assert 'data-cadence="unset"' in home
     assert "Pilot data; no published refresh cadence yet." in home
+    from datetime import date as date_cls
+    day = date_cls.fromisoformat(man["data_date"])
+    display = f"{day.day} {day.strftime('%B %Y')}"
+    assert f"Data date: {display}" in visible_text(home)
+    assert "Data last refreshed" not in home
+    assert f'<time datetime="{man["data_date"]}">' in home
+    assert f"{display}, 00:00 SAST" not in home
 
 def test_only_allowed_file_types_including_manifest(site):
     out, _ = site
@@ -707,25 +714,32 @@ def test_footer_build_stamp_and_manifest_link(site):
 
 
 def _workflow_allows(rel: str) -> bool:
-    """Mirror the Pages workflow allowlist: html, css, robots.txt, manifest.json, assets/*.js."""
+    """Mirror the Pages workflow allowlist: html, css, robots.txt, manifest.json, assets/health-line.js."""
     if rel.endswith(".html") or rel.endswith(".css"):
         return True
-    if rel in {"robots.txt", "manifest.json"}:
-        return True
-    parts = rel.split("/")
-    return len(parts) == 2 and parts[0] == "assets" and parts[1].endswith(".js")
+    return rel in {"robots.txt", "manifest.json", "assets/health-line.js"}
+
+
+def _pages_allowlist_find_cmd() -> str:
+    """The find used by the Pages 'Check only allowed file types' step."""
+    raw = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    m = re.search(r"bad=\$\((find _site ! -type d .*)\)", raw)
+    assert m, "Pages allowlist find command not found in pages.yml"
+    return m.group(1)
 
 
 def test_workflow_allows_exactly_manifest_json():
     raw = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
     assert "! -path '_site/manifest.json'" in raw
     assert "! -name '*.json'" not in raw
-    assert "! -path '_site/assets/*.js'" in raw
+    assert "! -path '_site/assets/health-line.js'" in raw
+    assert "! -path '_site/assets/*.js'" not in raw
 
 
 def test_built_site_matches_pages_workflow_allowlist(site):
     raw = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
-    assert "! -path '_site/assets/*.js'" in raw
+    assert "! -path '_site/assets/health-line.js'" in raw
+    assert "! -path '_site/assets/*.js'" not in raw
     assert "! -path '_site/manifest.json'" in raw
     out, _ = site
     unexpected = [
@@ -738,6 +752,39 @@ def test_built_site_matches_pages_workflow_allowlist(site):
     assert _workflow_allows("assets/health-line.js")
     assert not _workflow_allows("health-line.js")
     assert not _workflow_allows("assets/nested/extra.js")
+    assert not _workflow_allows("assets/.hid.js")
+    assert not _workflow_allows("assets/other.js")
+
+
+def test_pages_allowlist_find_rejects_nested_or_hidden_js(tmp_path):
+    """The workflow find, not the Python mirror, must reject nested and hidden .js files."""
+    cmd = _pages_allowlist_find_cmd()
+    assert "! -path '_site/assets/health-line.js'" in cmd
+    assert "*.js" not in cmd
+    site = tmp_path / "_site"
+    (site / "assets" / "n" / "m").mkdir(parents=True)
+    (site / "index.html").write_text("<html></html>", encoding="utf-8")
+    (site / "assets" / "style.css").write_text("/* ok */", encoding="utf-8")
+    (site / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    (site / "manifest.json").write_text("{}", encoding="utf-8")
+    (site / "assets" / "health-line.js").write_text("ok", encoding="utf-8")
+
+    def run_find() -> str:
+        proc = subprocess.run(
+            ["bash", "-c", cmd],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return proc.stdout.strip()
+
+    assert run_find() == ""
+    (site / "assets" / "n" / "m" / "y.js").write_text("bad", encoding="utf-8")
+    (site / "assets" / ".hid.js").write_text("bad", encoding="utf-8")
+    text = run_find()
+    assert "_site/assets/n/m/y.js" in text
+    assert "_site/assets/.hid.js" in text
 
 
 # ------------------------------------------------------------------ source links (standing owner rule)
@@ -1192,13 +1239,34 @@ def test_health_line_js_is_limited(site):
         assert page.lower().count("<script") == 1, path
         assert "health-line.js" in page
         vis = visible_text(page)
-        assert "Data last refreshed" in vis, path
+        man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+        from datetime import date as date_cls
+        day = date_cls.fromisoformat(man["data_date"])
+        display = f"{day.day} {day.strftime('%B %Y')}"
+        assert f"Data date: {display}" in vis, path
+        assert "Data last refreshed" not in vis, path
+        block = re.search(r'<p class="health-line"[^>]*>.*?</p>', page, flags=re.I | re.S)
+        assert block, path
+        time_tag = re.search(
+            r'<time\b([^>]*)>(.*?)</time>', block.group(0), flags=re.I | re.S
+        )
+        assert time_tag, path
+        attr = time_tag.group(1)
+        dt = re.search(r'datetime="([^"]+)"', attr, flags=re.I)
+        assert dt and re.fullmatch(r"\d{4}-\d{2}-\d{2}", dt.group(1)), (path, attr)
+        assert dt.group(1) == man["data_date"], path
+        stamp = html.unescape(re.sub(r"<[^>]+>", "", time_tag.group(2))).strip()
+        assert stamp == display, (path, stamp)
+        vis_block = visible_text(block.group(0))
+        assert "00:00" not in vis_block
+        assert "SAST" not in stamp
+        assert f"{display}, 00:00 SAST" not in vis_block
         times = re.findall(r"<time\b[^>]*>(.*?)</time>", page, flags=re.I | re.S)
         assert times, path
-        for stamp in times:
-            stamp = html.unescape(re.sub(r"<[^>]+>", "", stamp)).strip()
-            assert stamp, path
-            if "SAST" in stamp:
-                assert stamp in vis, (path, stamp)
+        for other in times:
+            other = html.unescape(re.sub(r"<[^>]+>", "", other)).strip()
+            assert other, path
+            if "SAST" in other:
+                assert other in vis, (path, other)
     css = (out / "assets" / "style.css").read_text(encoding="utf-8")
     assert re.search(r"\.health-line\s*\{[^}]*display\s*:\s*none", css) is None
