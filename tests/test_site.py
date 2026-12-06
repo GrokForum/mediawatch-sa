@@ -143,7 +143,7 @@ def test_noindex_everywhere(site):
 
 
 CSP_META = (
-    """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none'">"""
+    """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none'">"""
 )
 
 
@@ -220,7 +220,9 @@ def test_no_external_assets_or_scripts(site):
     home = (out / "index.html").resolve()
     for p in pages(out):
         h = text_of(p)
-        assert "<script" not in h.lower(), p
+        assert h.lower().count("<script") == 1, p
+        assert "health-line.js" in h, p
+        assert 'class="health-line"' in h, p
         assert "count.js" not in h, p
         assert "gc.zgo.at" not in h, p
         for m in re.finditer(r'<(?:link|img|iframe)[^>]+(?:href|src)="([^"]+)"', h):
@@ -242,7 +244,8 @@ def test_goatcounter_pixel_and_badge_home_only(site):
     assert f'src="{GC_BADGE}" alt="Views for this page"' in home
     assert "count.js" not in home
     assert "gc.zgo.at" not in home
-    assert "<script" not in home.lower()
+    assert home.lower().count("<script") == 1
+    assert "health-line.js" in home
     for p in pages(out):
         if p.resolve() == (out / "index.html").resolve():
             continue
@@ -261,6 +264,9 @@ def test_privacy_page_describes_home_page_counter(site):
     assert "The visible badge is fetched from GoatCounter on each home-page view" in vis
     assert "home page only" in vis
     assert "no cookies" in vis.lower()
+    assert "one self-hosted script that only shows how fresh the page is; it makes no network calls and sets no cookies or storage; the date shows without it." in vis
+    assert "without it.." not in vis
+    assert "no scripts" not in vis.lower()
     assert "privacy@grokforum.site" in h
     assert '<meta name="robots" content="noindex, nofollow">' in h
 
@@ -661,6 +667,25 @@ def test_manifest_json_present_and_valid(site):
         assert item["sha256"] == expected
 
 
+def test_health_line_uses_data_date_not_build_clock(site):
+    import json
+    out, _ = site
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert man["data_refreshed_sast"].startswith(man["data_date"])
+    assert man["data_cadence"] == "unset"
+    assert man["data_refreshed_sast"] != man["built_at_sast"]
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert f'data-refreshed="{man["data_refreshed_sast"]}"' in home
+    assert 'data-cadence="unset"' in home
+    assert "Pilot data; no published refresh cadence yet." in home
+    from datetime import date as date_cls
+    day = date_cls.fromisoformat(man["data_date"])
+    display = f"{day.day} {day.strftime('%B %Y')}"
+    assert f"Data date: {display}" in visible_text(home)
+    assert "Data last refreshed" not in home
+    assert f'<time datetime="{man["data_date"]}">' in home
+    assert f"{display}, 00:00 SAST" not in home
+
 def test_only_allowed_file_types_including_manifest(site):
     out, _ = site
     unexpected = []
@@ -668,7 +693,7 @@ def test_only_allowed_file_types_including_manifest(site):
         if p.is_dir():
             continue
         rel = p.relative_to(out)
-        if p.suffix in {".html", ".css"} or str(rel) in {"robots.txt", "manifest.json"}:
+        if p.suffix in {".html", ".css", ".js"} or str(rel) in {"robots.txt", "manifest.json"}:
             continue
         unexpected.append(str(rel))
     assert unexpected == []
@@ -688,10 +713,78 @@ def test_footer_build_stamp_and_manifest_link(site):
         assert '<meta name="robots" content="noindex, nofollow">' in h
 
 
+def _workflow_allows(rel: str) -> bool:
+    """Mirror the Pages workflow allowlist: html, css, robots.txt, manifest.json, assets/health-line.js."""
+    if rel.endswith(".html") or rel.endswith(".css"):
+        return True
+    return rel in {"robots.txt", "manifest.json", "assets/health-line.js"}
+
+
+def _pages_allowlist_find_cmd() -> str:
+    """The find used by the Pages 'Check only allowed file types' step."""
+    raw = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    m = re.search(r"bad=\$\((find _site ! -type d .*)\)", raw)
+    assert m, "Pages allowlist find command not found in pages.yml"
+    return m.group(1)
+
+
 def test_workflow_allows_exactly_manifest_json():
     raw = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
     assert "! -path '_site/manifest.json'" in raw
     assert "! -name '*.json'" not in raw
+    assert "! -path '_site/assets/health-line.js'" in raw
+    assert "! -path '_site/assets/*.js'" not in raw
+
+
+def test_built_site_matches_pages_workflow_allowlist(site):
+    raw = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    assert "! -path '_site/assets/health-line.js'" in raw
+    assert "! -path '_site/assets/*.js'" not in raw
+    assert "! -path '_site/manifest.json'" in raw
+    out, _ = site
+    unexpected = [
+        p.relative_to(out).as_posix()
+        for p in out.rglob("*")
+        if p.is_file() and not _workflow_allows(p.relative_to(out).as_posix())
+    ]
+    assert unexpected == []
+    assert (out / "assets" / "health-line.js").is_file()
+    assert _workflow_allows("assets/health-line.js")
+    assert not _workflow_allows("health-line.js")
+    assert not _workflow_allows("assets/nested/extra.js")
+    assert not _workflow_allows("assets/.hid.js")
+    assert not _workflow_allows("assets/other.js")
+
+
+def test_pages_allowlist_find_rejects_nested_or_hidden_js(tmp_path):
+    """The workflow find, not the Python mirror, must reject nested and hidden .js files."""
+    cmd = _pages_allowlist_find_cmd()
+    assert "! -path '_site/assets/health-line.js'" in cmd
+    assert "*.js" not in cmd
+    site = tmp_path / "_site"
+    (site / "assets" / "n" / "m").mkdir(parents=True)
+    (site / "index.html").write_text("<html></html>", encoding="utf-8")
+    (site / "assets" / "style.css").write_text("/* ok */", encoding="utf-8")
+    (site / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    (site / "manifest.json").write_text("{}", encoding="utf-8")
+    (site / "assets" / "health-line.js").write_text("ok", encoding="utf-8")
+
+    def run_find() -> str:
+        proc = subprocess.run(
+            ["bash", "-c", cmd],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return proc.stdout.strip()
+
+    assert run_find() == ""
+    (site / "assets" / "n" / "m" / "y.js").write_text("bad", encoding="utf-8")
+    (site / "assets" / ".hid.js").write_text("bad", encoding="utf-8")
+    text = run_find()
+    assert "_site/assets/n/m/y.js" in text
+    assert "_site/assets/.hid.js" in text
 
 
 # ------------------------------------------------------------------ source links (standing owner rule)
@@ -1112,3 +1205,68 @@ def test_rfc_009_actor_counts_match_site_rollup():
     assert "Solidarity n=5 provisional" in rfc
     assert "DA n=3 findings-only" in rfc
     assert "Cyril Ramaphosa n=2 findings-only" in rfc
+
+
+HEALTH_LINE_JS_SHA256 = "13b0de885e0c6d225c07789da19987e960b9334fb62203344ffebf167d85c7e4"
+
+LIMITED_JS_BAN = (
+    "fetch(",
+    "XMLHttpRequest",
+    "WebSocket",
+    "sendBeacon",
+    "localStorage",
+    "sessionStorage",
+    "indexedDB",
+    "document.cookie",
+    "cookieStore",
+    "import(",
+)
+
+
+def test_health_line_js_is_limited(site):
+    """Exactly one self-hosted JS file; no network, cookies or storage; date visible with JS off."""
+    out, _ = site
+    js_files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.js") if p.is_file())
+    assert js_files == ["assets/health-line.js"]
+    js_bytes = (out / "assets" / "health-line.js").read_bytes()
+    assert hashlib.sha256(js_bytes).hexdigest() == HEALTH_LINE_JS_SHA256
+    js = js_bytes.decode("utf-8")
+    for token in LIMITED_JS_BAN:
+        assert token not in js, token
+    assert "https://" not in js
+    for path in pages(out):
+        page = text_of(path)
+        assert page.lower().count("<script") == 1, path
+        assert "health-line.js" in page
+        vis = visible_text(page)
+        man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+        from datetime import date as date_cls
+        day = date_cls.fromisoformat(man["data_date"])
+        display = f"{day.day} {day.strftime('%B %Y')}"
+        assert f"Data date: {display}" in vis, path
+        assert "Data last refreshed" not in vis, path
+        block = re.search(r'<p class="health-line"[^>]*>.*?</p>', page, flags=re.I | re.S)
+        assert block, path
+        time_tag = re.search(
+            r'<time\b([^>]*)>(.*?)</time>', block.group(0), flags=re.I | re.S
+        )
+        assert time_tag, path
+        attr = time_tag.group(1)
+        dt = re.search(r'datetime="([^"]+)"', attr, flags=re.I)
+        assert dt and re.fullmatch(r"\d{4}-\d{2}-\d{2}", dt.group(1)), (path, attr)
+        assert dt.group(1) == man["data_date"], path
+        stamp = html.unescape(re.sub(r"<[^>]+>", "", time_tag.group(2))).strip()
+        assert stamp == display, (path, stamp)
+        vis_block = visible_text(block.group(0))
+        assert "00:00" not in vis_block
+        assert "SAST" not in stamp
+        assert f"{display}, 00:00 SAST" not in vis_block
+        times = re.findall(r"<time\b[^>]*>(.*?)</time>", page, flags=re.I | re.S)
+        assert times, path
+        for other in times:
+            other = html.unescape(re.sub(r"<[^>]+>", "", other)).strip()
+            assert other, path
+            if "SAST" in other:
+                assert other in vis, (path, other)
+    css = (out / "assets" / "style.css").read_text(encoding="utf-8")
+    assert re.search(r"\.health-line\s*\{[^}]*display\s*:\s*none", css) is None
