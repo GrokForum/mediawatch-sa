@@ -13,11 +13,11 @@ Rollback is git: close the pull request, or check out the pre-change SHA. Nothin
 
 ## Goal
 
-MediaWatch scores outlets by what they publish. To grow toward a complete record it also needs, from outside the scoring, who owns and funds each outlet, how many people each outlet reaches, an independent count to check the sampling frame, and a way to keep quoted evidence checkable. This RFC proposes five such sources. None changes a score.
+MediaWatch scores outlets by what they publish. To grow toward a complete record it also needs, from outside the scoring, who owns and funds each outlet, how many people each outlet reaches, an independent count to check the sampling frame, and a way to keep quoted evidence checkable. This RFC proposes five such sources. None of them changes a score; any later use of reach figures to weight a score would be a separate RFC.
 
 ## Scope rule: bots only, no manual steps
 
-This is not a manual-intervention exercise. A source is in scope only if a bot can reach it publicly, with verified TLS, inside `robots.txt` and the published terms. This RFC proposes **no** data-sharing request, permission email, clean-copy request, manual export, manual drop, manual lookup or hand-typed value in the published data for any source (the typed expected-value files named below are test gates compared against the bot's extraction; they are not published data). Where a bot cannot reach a source, the RFC does not try to fix that: it records the reason, shows it on the DRAFT site, and re-checks it on every run. Verified TLS is never relaxed, and no refusal, challenge or block is bypassed.
+This is not a manual-intervention exercise. A source is in scope only if a bot can reach it publicly, with verified TLS, inside `robots.txt` and the published terms. This RFC proposes **no** data-sharing request, permission email, clean-copy request, manual export, manual drop, manual lookup or hand-typed value in the published data for any source (typed expected-value files named in this RFC are test fixtures only: the bot extracts the values and the fixture is compared with that extraction; no person types a published value). Where a bot cannot reach a source, the RFC does not try to fix that: it records the reason, shows it on the DRAFT site, and re-checks it on every run. Verified TLS is never relaxed, and no refusal, challenge or block is bypassed.
 
 ## Source order and why
 
@@ -33,7 +33,7 @@ The order is chosen by five tests, applied in this sequence: (1) a bot can reach
 
 ## Bot-access notices on the DRAFT site
 
-Each source gets a `bot_access` record in the portal's source register, rewritten on every scheduled run by the bot itself: `source_id`, `url`, `state`, `http_status` (or `null`), `detail`, `checked_at` (ISO 8601 with the +02:00 offset). `state` is one of `reachable`, `refused` (an HTTP 4xx or a script challenge), `tls_failed` (verified TLS could not be established), `server_error` (an HTTP 5xx), `no_file_links` (page reachable, but it exposes no file link to a script) or `terms_restricted` (terms require permission). The DRAFT site renders a `Source availability` panel from these records. Any state other than `reachable` renders a visible note with the status code or failure, the date checked and the reason, in the wording below, and the data that source would have supplied is shown as `not available to the bot`, never as zero. Failing gate: the build fails if a proposed source has no `bot_access` record dated within 7 days, if a note is missing for a non-reachable state, or if any published figure traces to a source whose state is not `reachable`. A change of state is recorded automatically; going from `refused` to `reachable` does not connect the source, which still needs its own reviewed change.
+Each URL that this RFC uses gets a `bot_access` record in the portal's source register, rewritten on every scheduled run by the bot itself: `source_id`, `url`, `state`, `http_status` (or `null`), `detail`, `checked_at` (ISO 8601 with the +02:00 offset). A source may have more than one URL and more than one state: for Stats SA, the PDF release file is `reachable` and the HTML pages are `refused`, and those are separate records. `state` is one of `reachable`, `refused` (an HTTP 4xx or a script challenge), `tls_failed` (verified TLS could not be established), `server_error` (an HTTP 5xx), `robots_disallowed` (the host's `robots.txt` returns a 5xx, or a redirect that ends in a 5xx, and is treated as a full disallow under RFC 9309), `no_file_links` (page reachable, but it exposes no file link to a script) or `terms_restricted` (terms require permission). The DRAFT site renders a `Source availability` panel from these records. Notice and refusal texts on that panel are written by the bot from the current records on each run; they are not shipped as fixed copy in this RFC. The probe results quoted here were taken from one network on the dates given; a later run, or a run from another network, may differ, and the site shows the latest record. Any state other than `reachable` renders a visible note with the status code or failure, the date checked and the reason, and the data that URL would have supplied is shown as `not available to the bot`, never as zero. Failing gate: the build fails if a URL used by a proposed source has no `bot_access` record dated within 7 days, if a note is missing for a non-reachable URL, or if any published figure traces to a URL whose state is not `reachable`. A refused HTML page on the same host does not fail a figure taken from a reachable file at a different URL. A change of state is recorded automatically; going from `refused` to `reachable` does not connect the source, which still needs its own reviewed change.
 
 | Source | State | Checked | Note shown on the DRAFT site |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Each source gets a `bot_access` record in the portal's source register, rewritte
 
 ## How to read the cards
 
-Probe method for every card: HTTPS with TLS verification on, one request per URL, an identifying User-Agent (project name, site URL, privacy contact), `robots.txt` read for the host before any further request, no login, no paywall bypass, no header spoofing. Checked 5 Dec 2026, Africa/Johannesburg; the bot-access states in the notices table, the UNODC terms and every refusal were re-checked on 6 Dec 2026 (Africa/Johannesburg). Nothing was downloaded into this repository.
+Probe method for every card: HTTPS with TLS verification on, one request per URL, an identifying User-Agent (project name, site URL, privacy contact), `robots.txt` read for the host before any further request, no login, no paywall bypass, no header spoofing. Checked 5 Dec 2026, Africa/Johannesburg; the bot-access states in the notices table and every refusal were re-checked on 6 Dec 2026 (Africa/Johannesburg). All probes in this RFC were made from one network. Nothing was downloaded into this repository.
 
 Status vocabulary: `Proposed` (reachable by a bot; nothing wired); `Not bot-available` (a bot cannot reach it today: the card gives the exact state and the site shows it; the card is kept only so the gap is visible, and no step is proposed to get past it); `Terms-restricted` (reachable, but its terms require permission, so data stays masked). A card never states a licence it did not read: where a terms page was not readable, the card says so and the bot fetches and stores the terms text itself in Phase 1 (URL, date, hash).
 
@@ -60,7 +60,7 @@ Status vocabulary: `Proposed` (reachable by a bot; nothing wired); `Not bot-avai
 | MW-N1 | Competition Commission, Media and Digital Platforms Market Inquiry (MDPMI) final report | Official findings on news-media economics, ownership and platform payments | PDF | S | Low |
 | MW-N2 | MDDA, Media Development and Diversity Agency annual reports and grant lists | Public funding of community and small commercial media, by outlet | PDF (links to confirm) | M | Medium |
 | MW-N3 | GDELT DOC 2.0 API, article metadata for South African news domains | An independent count of coverage, to test MediaWatch's sampling frame | API (metadata) | S | Medium |
-| MW-N4 | Reuters Institute Digital News Report, South Africa page | Annual audience reach and trust by brand, to weight outlets | HTML and PDF | S | Low to medium |
+| MW-N4 | Reuters Institute Digital News Report, South Africa page | Annual audience reach and trust by brand, shown as context only | HTML and PDF | S | Low to medium |
 | MW-N5 | Internet Archive Wayback Machine, snapshots for quoted articles | Stable evidence copy so quoted lines survive edits and takedowns | Unverified | S | Not bot-available today |
 
 ## Source cards
@@ -77,7 +77,7 @@ Status vocabulary: `Proposed` (reachable by a bot; nothing wired); `Not bot-avai
 | Bot access on the DRAFT site (6 Dec 2026) | `reachable`: HTTP 200, TLS verified, `robots.txt` allows the path (checked 5 Dec 2026; the bot re-checks on every run and rewrites the record). |
 | Refresh cadence | One-off report plus later implementation updates. Check monthly. |
 | POPIA exposure | Companies and public bodies. The report names executives in some places; none is extracted. Cite by page. |
-| Effort | S to M (read and cite; a typed outlet-ownership table checked against the annexures). |
+| Effort | S to M (the bot extracts the outlet-ownership table from the annexures; typed expected values are test fixtures only and are compared with that extraction; no person types a published value). |
 | Risk | Low. Findings are the Commission's; MediaWatch records them as `Established` only for what the report states, never as a MediaWatch finding. |
 | Status | Proposed (RFC only; not ingested; needs source-reviewer approval and an owner GO per phase) |
 
@@ -118,7 +118,7 @@ Status vocabulary: `Proposed` (reachable by a bot; nothing wired); `Not bot-avai
 | Field | Value |
 |---|---|
 | URL | https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/south-africa (HTTP 200, 90,484 bytes) |
-| What it adds | Survey-based reach, source of news and trust by brand for South Africa, annual. Lets MediaWatch show how many people a scored outlet reaches (a weight for influence), from an independent research source. |
+| What it adds | Survey-based reach, source of news and trust by brand for South Africa, annual. Lets MediaWatch show how many people a scored outlet reaches, from an independent research source, as context only. Using those figures to weight a score is not part of this RFC and would need a later RFC. |
 | Licence / terms of reuse | Not read in this round. The Reuters Institute states its own reuse terms on the report pages; fetched by the bot in Phase 0. Until then cite and link; no chart is reproduced. |
 | Access method | HTML page and the full report PDF. No API. |
 | robots.txt and terms checked (5 Dec 2026) | `reutersinstitute.politics.ox.ac.uk/robots.txt` HTTP 200, `User-agent: *`, Disallow framework, admin and README paths only. The report page is allowed. |
@@ -135,7 +135,7 @@ Status vocabulary: `Proposed` (reachable by a bot; nothing wired); `Not bot-avai
 |---|---|
 | URL | https://web.archive.org/ (no TLS handshake from this network on 5 Dec 2026) |
 | What it adds | MediaWatch records the exact line quoted from an article. If the outlet edits, corrects or removes the article, the quote cannot be re-checked. A reference to an existing archive snapshot (not a new capture) would keep the evidence checkable. |
-| Licence / terms of reuse | Not read; terms and the availability API were not reachable. Archived copies remain the publisher's copyright; only the snapshot link and date would be stored, never the content. |
+| Licence / terms of reuse | Not read; terms and the availability API were not reachable. Archived copies remain the publisher's copyright; only a snapshot reference and date would be stored, never the content. If this card is later wired, the bot stores a non-identifying archive identifier, or the build fails if the snapshot path or query identifies a private person. |
 | Access method | Lookup of an existing snapshot only, and only if the host becomes reachable with verified TLS. No capture and no Save-Page-Now request is ever made by this project. |
 | robots.txt and terms checked (5 Dec 2026) | Not read: connection failed at the TLS handshake (`unexpected eof`). |
 | Bot access on the DRAFT site (6 Dec 2026) | `tls_failed`: the TLS handshake ended with `unexpected eof while reading` (OpenSSL), checked 6 Dec 2026 03:57 (Africa/Johannesburg). Shown on the site; certificate checks are not disabled. |
@@ -161,8 +161,8 @@ Across the RFC: every figure cites the exact page or request URL, and a source's
 
 ## POPIA
 
-No source here holds a private person's personal information as designed. MW-N3 and MW-N5 touch article titles and URLs, which may name private people: the plan keeps counts and snapshot links only, with no title or text stored. MW-N2 masks one-person beneficiaries. Journalists' own public posts remain governed by the existing rules of this portal. **POPIA verdict for this RFC text: PASS (no personal information in the file).** The POPIA reviewer's review is requested for MW-N2, MW-N3 and MW-N5 before implementation.
-
+No source here holds a private person's personal information as designed. MW-N3 stores only the domain, date, language and a count; no title, URL or text is kept. If MW-N5 is later wired, a failing gate rejects a published snapshot reference whose path or query identifies a private person (a non-identifying archive identifier is stored instead). MW-N2 masks one-person beneficiaries. Journalists' own public posts remain governed by the existing rules of this portal. **POPIA verdict for this RFC text: PASS (no personal information in the file).** The POPIA reviewer's review is requested for MW-N2, MW-N3 and MW-N5 before implementation.
+ New pages built from these sources inherit the existing site-wide POPIA footers (errors and omissions excepted, a link to the method page, the address `privacy@grokforum.site`, and the promise that confirmed errors will be retracted). An unmasking, or a name published in error, is a confirmed error and is retracted through that address. This RFC does not rely on section 7(2) of POPIA. An implementing pull request must state a lawful basis other than section 7(2) and must not rely on section 7(2). Public office-bearers and official aggregate statistics may be processed, with the masking and minimisation in the cards, on the basis that the source itself made the public-role information public.
 ## Considered, not proposed
 
 - **Press Council of South Africa site**: `presscouncil.org.za` and its `robots.txt` answer HTTP 403 to a scripted request with an identifying agent (5 Dec 2026, re-checked 6 Dec 2026). No workaround was attempted. Press Council rulings are marked unavailable on the site with that 403 (see the notices table). RFC-CHG-MW-012, which needs ruling pages, gets nothing from this source until the state becomes `reachable` on its own.
@@ -188,6 +188,7 @@ No source here holds a private person's personal information as designed. MW-N3 
 - The completeness section names a universe and a count for every proposed source.
 - No file other than this RFC and one STATUS row changes.
 - No step in any phase needs a person to send, ask, request, export, drop or type a value.
+- Typed expected-value files are test fixtures only, compared with values the bot extracted; no person types a published value.
 
 ## Decisions applied and what is still open
 
