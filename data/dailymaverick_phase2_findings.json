@@ -349,7 +349,7 @@
       "publication_id": "daily_maverick",
       "person_id": null,
       "byline": "Bongane Motaung",
-      "headline": "Promising 10-year-old golfer needs help",
+      "headline": "A child aged 10 needs help.",
       "url": "https://www.dailymaverick.co.za/article/2026-07-03-ten-year-old-golfer-needs-help-as-he-targets-continental-success/",
       "published_at": "2026-07-03T14:44:49+02:00",
       "published_at_sast": "2026-07-03T14:44:49+02:00",
@@ -360,7 +360,8 @@
       "v1_draw": true,
       "algorithm_id": "neutral_random_v1",
       "iso_week": "2026-W27",
-      "draw_index": 1
+      "draw_index": 1,
+      "anonymised": true
     },
     {
       "id": "A-DM-NRV1-2026W27-2",

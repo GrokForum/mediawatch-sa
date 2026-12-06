@@ -1,0 +1,5 @@
+# Explicit allowlist of article ids that may keep a child-identifying slug as a source-link href.
+# Default: flagged child items are attribution only (see RFC-CHG-MW-022 and
+# changes/CHG-MW-022-owner-accepted-risk-2026-12-06.md). This file holds only one id,
+# by owner ruling of 6 Dec 2026. Adding any other id fails the test until a new owner ruling.
+A-N24-NRV1-2026W32-1
