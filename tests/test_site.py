@@ -265,6 +265,7 @@ def test_privacy_page_describes_home_page_counter(site):
     assert "home page only" in vis
     assert "no cookies" in vis.lower()
     assert "one self-hosted script that only shows how fresh the page is; it makes no network calls and sets no cookies or storage; the date shows without it." in vis
+    assert "without it.." not in vis
     assert "no scripts" not in vis.lower()
     assert "privacy@grokforum.site" in h
     assert '<meta name="robots" content="noindex, nofollow">' in h
