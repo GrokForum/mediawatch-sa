@@ -17,6 +17,9 @@ Files changed:
 
 - `COMMERCIAL.md`
 - `changes/RFC-CHG-MW-025.md`
+- `docs/STATUS.md`
+
+A change-log row for CHG-MW-025 is added to `docs/STATUS.md`.
 
 `COMMERCIAL.md` now says:
 
