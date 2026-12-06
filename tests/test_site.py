@@ -1160,6 +1160,8 @@ def test_rfc_009_actor_counts_match_site_rollup():
     assert "Cyril Ramaphosa n=2 findings-only" in rfc
 
 
+HEALTH_LINE_JS_SHA256 = "13b0de885e0c6d225c07789da19987e960b9334fb62203344ffebf167d85c7e4"
+
 LIMITED_JS_BAN = (
     "fetch(",
     "XMLHttpRequest",
@@ -1179,7 +1181,9 @@ def test_health_line_js_is_limited(site):
     out, _ = site
     js_files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.js") if p.is_file())
     assert js_files == ["assets/health-line.js"]
-    js = (out / "assets" / "health-line.js").read_text(encoding="utf-8")
+    js_bytes = (out / "assets" / "health-line.js").read_bytes()
+    assert hashlib.sha256(js_bytes).hexdigest() == HEALTH_LINE_JS_SHA256
+    js = js_bytes.decode("utf-8")
     for token in LIMITED_JS_BAN:
         assert token not in js, token
     assert "https://" not in js
@@ -1193,6 +1197,7 @@ def test_health_line_js_is_limited(site):
         assert times, path
         for stamp in times:
             stamp = html.unescape(re.sub(r"<[^>]+>", "", stamp)).strip()
+            assert stamp, path
             if "SAST" in stamp:
                 assert stamp in vis, (path, stamp)
     css = (out / "assets" / "style.css").read_text(encoding="utf-8")

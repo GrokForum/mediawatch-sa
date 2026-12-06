@@ -18,7 +18,7 @@ Add a health line to every page of the *generated* draft site (`scripts/build_si
 
 There is no published register yet (the live domain still shows the coming-soon placeholder) and no scheduled refresh routine for the public site. Some MediaWatch watches are event-based. This RFC therefore does **not** invent a daily or nightly cadence. The line shows the latest data date (midnight SAST on that calendar date) and the text "Pilot data; no published refresh cadence yet." The script does not mark the line amber while `data-cadence` is `unset`. A later change can set a cadence when the register is published.
 
-The live placeholder `index.html` is left unchanged: it has no register data to date.
+The repo-root placeholder `index.html` is left unchanged in this PR: it has no register data to date. Merging this branch to `main` triggers the Pages workflow, which builds `_site` and deploys it to the live host, so the live placeholder would be replaced by the generated site.
 
 ## Exact files
 
@@ -32,7 +32,7 @@ A publish, if one is later approved, must leave `changes/` in place on this repo
 
 ## What stays
 
-- No merge, no deploy, no change to the placeholder home page, CNAME, or robots. Indexing stays off.
+- Merging to `main` triggers the Pages deploy of the generated site. This PR does not edit the placeholder home page file, CNAME, or robots. Indexing stays off.
 - No new tracker. GoatCounter remains the existing home-page pixel and badge only.
 
 ## Success
@@ -57,3 +57,8 @@ Owner ruling: leave the health-line script for now if use stays limited. Visitor
 ## Follow-up (6 Dec 2026, wording typo)
 
 The privacy sentence had a double period after "without it". It now uses a single period. Tests fail if the typo returns.
+
+## Follow-up (6 Dec 2026, script pin)
+
+Tests now pin the sha256 of `health-line.js` (`13b0de885e0c6d225c07789da19987e960b9334fb62203344ffebf167d85c7e4`) so any change to the script fails the tests.
+The RFC now states that merging to `main` triggers the Pages deploy of the generated site.
