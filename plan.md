@@ -153,6 +153,8 @@ Schema files: `data/schema.sql`, `data/schema.json`.
 
 Bios on X name News24 (Proven, X API 5 Nov 2026).
 
+**Update, 9 Dec 2026 (reworded 10 Dec 2026, owner input):** The account @AdriaanBasson is no longer on X as of 9 Dec 2026. X shows it as not existing rather than suspended, which points to the account holder closing it (Established). Why it was closed is Not established. Sources: a public X post by a public figure, 9 Dec 2026 13:24 SAST, [link](https://x.com/ErnstRoets/status/2130624601445081330) ("closed his account"; its screenshot shows X's "does not exist" page, not "Account suspended"), and the register's X API check of 9 Dec 2026 (user id 189506833 no longer resolves, so not a handle change). Closing an account is the holder's right and is not itself evidence of anything. The posts below stay quoted from the register's own record of 5 Nov 2026 (full text, timestamp and metrics; no raw API capture or screenshot is held, and no third-party archive copy was found).
+
 ### Post A — Basson, "AfriMAGA cheerleaders" (taunt tied to US results)
 
 - **URL:** https://x.com/AdriaanBasson/status/2117849021675139317  

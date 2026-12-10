@@ -1947,7 +1947,11 @@
       "fetched_at": "2026-11-05T06:40:00Z",
       "verification_status": "verified",
       "credit": "X public search May–Oct 2026",
-      "sample_frame": "keyword"
+      "sample_frame": "keyword",
+      "original_post_url": "https://x.com/MaxduPreez/status/2068231997252628841",
+      "original_post_author": "Max du Preez",
+      "original_post_text": "Thank you, AfriForum and Solidarity. People are going to suffer because of your manufactured Afrikaner 'victimhood'.",
+      "original_post_read_on": "2026-12-09"
     },
     {
       "id": "2059346885954138284",
@@ -2039,7 +2043,11 @@
       "fetched_at": "2026-11-05T06:40:00Z",
       "verification_status": "verified",
       "credit": "X public search May–Oct 2026",
-      "sample_frame": "keyword"
+      "sample_frame": "keyword",
+      "original_post_url": "https://x.com/News24/status/2070931064554459534",
+      "original_post_author": "News24",
+      "original_post_text": "Tomorrow in News24's Sunday edition: The former DA leader spoke candidly about betrayal, lobbying by Tony Leon and the AfriMAGA mob.",
+      "original_post_read_on": "2026-12-09"
     },
     {
       "id": "2066069632398524420",
@@ -3204,7 +3212,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-02",
@@ -3233,7 +3244,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-03",
@@ -3262,7 +3276,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-04",
@@ -3291,7 +3308,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-05",
@@ -3320,7 +3340,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-06",
@@ -3349,7 +3372,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-07",
@@ -3378,7 +3404,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-08",
@@ -3407,7 +3436,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-09",
@@ -3436,7 +3468,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-10",
@@ -3465,7 +3500,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-11",
@@ -3494,7 +3532,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-12",
@@ -3523,7 +3564,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-AB-X-13",
@@ -3552,7 +3596,10 @@
       "target_context_quote": null,
       "credit": null,
       "sample_frame": "keyword",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-N24-PDT-X-01",
@@ -4252,7 +4299,10 @@
       "steelman_against": "Editorial wink that Hill-Lewis (and implied partner) are next president/deputy is soft FOR-DA succession framing by the editor-in-chief.",
       "evidence_notes": "Counter-pull scan for AGAINST-DA on Basson X same weeks found none; instead found soft FOR-DA. Proven via x search_posts_all.",
       "byline": "Adriaan Basson",
-      "sample_frame": "counter_pull"
+      "sample_frame": "counter_pull",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "methodology_version": "0.3-draft",
@@ -4281,7 +4331,10 @@
       "steelman_against": "Editor amplification without caveat still functions as soft FOR-DA visibility; mild.",
       "evidence_notes": "Neutral-week X accompanying May 28 politics draw. Result Established.",
       "byline": "Adriaan Basson",
-      "sample_frame": "legacy_neutral"
+      "sample_frame": "legacy_neutral",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "methodology_version": "0.3-draft",
@@ -4370,7 +4423,10 @@
       "steelman_for": "EiC sharing a staff/contributor analysis is normal amplification of News24 opinion output.",
       "steelman_against": "Selecting the “could save Ramaphosa” piece for amplification, without equal weight to impeachment-critical analysis in the same window, is selective praise/soft FOR.",
       "evidence_notes": "Verified via x search_posts_all. Favourable-bias hunt.",
-      "signed_score": 1.0
+      "signed_score": 1.0,
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "methodology_version": "0.3-draft",

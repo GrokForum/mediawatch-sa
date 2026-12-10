@@ -454,6 +454,101 @@ def outlet_date_label(pub_name, date_val):
     return f"{pub_name}, {day} {mon} {year}"
 
 
+def day_label(iso):
+    """'2026-12-09' -> '9 Dec 2026'. Fails closed on anything else."""
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", str(iso or "").strip())
+    if not m or not 1 <= int(m.group(2)) <= 12:
+        raise BuildError(f"bad date {iso!r}; expected YYYY-MM-DD")
+    return f"{int(m.group(3))} {MONTH_ABBR[int(m.group(2)) - 1]} {m.group(1)}"
+
+
+def x_availability_html(p):
+    """Person-page note for an unavailable X account (CHG-MW-027). Reason must be a closed fact label."""
+    status = (p.get("x_availability") or "").strip()
+    if not status:
+        return ""
+    if status not in AVAILABILITY_VALUES:
+        raise BuildError(f"{p.get('id')}: x_availability {status!r} not allowed")
+    reason = (p.get("x_availability_reason") or "").strip()
+    if reason not in ALLOWED_LABELS:
+        raise BuildError(f"{p.get('id')}: x_availability_reason {reason!r} is not a fact label")
+    return (f' <span class="note availability-note">The account @{e((p.get("x_handle") or "").strip())} '
+            f'{ACCOUNT_STATUS_TEXT.format(checked=day_label(p.get("x_availability_checked_on")), reason=e(reason))} '
+            f'Findings that cite its posts keep the quotes recorded earlier.</span>')
+
+
+def _finding_time(f):
+    return date_of(f, "published_at_sast", "published_at")
+
+
+def utc_to_sast_minute(value):
+    """'2026-05-28T06:26:36.000Z' -> '2026-05-28 08:26' (Africa/Johannesburg). '' if empty.
+    A malformed timestamp, or one without a zone, fails the build rather than falling back silently."""
+    s = str(value or "").strip()
+    if not s:
+        return ""
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(s)
+    except ValueError:
+        raise BuildError(f"malformed timestamp {value!r}; refusing to fall back silently") from None
+    if dt.tzinfo is None:
+        raise BuildError(f"timestamp {value!r} has no zone; refusing to guess")
+    return dt.astimezone(SAST).strftime("%Y-%m-%d %H:%M")
+
+
+def post_time_sast(post, finding=None):
+    """Post time for display: posted_at_sast, else posted_at / created_at converted to SAST,
+    else the finding's own time."""
+    if post:
+        if post.get("posted_at_sast"):
+            return date_of(post, "posted_at_sast")
+        for k in ("posted_at", "created_at"):
+            v = utc_to_sast_minute(post.get(k))
+            if v:
+                return v
+    return _finding_time(finding) if finding else ""
+
+
+def availability_note_html(f, it, people):
+    """Visible note when a finding's source is no longer available (CHG-MW-027).
+
+    Driven by three optional finding fields; the quote, link and fact label are untouched.
+    Returns "" when the finding does not set source_availability.
+    """
+    status = (f.get("source_availability") or "").strip()
+    if not status:
+        return ""
+    if status not in AVAILABILITY_VALUES:
+        raise BuildError(f"{f['id']}: source_availability {status!r} not allowed")
+    checked = day_label(f.get("source_availability_checked_on"))
+    record = day_label(f.get("source_record_on"))
+    post = it.get("post")
+    if it["kind"] == "post" and post and (post.get("platform") or "x").lower() == "x":
+        handle = ((people.get(it.get("person_id")) or {}).get("x_handle") or "").strip()
+        if not handle:
+            raise BuildError(f"{f['id']}: X post finding has no account handle for the availability note")
+        text = (f"Source no longer on X. The account @{e(handle)} "
+                + ACCOUNT_STATUS_TEXT.format(checked=checked, reason="Not established") + " ")
+        # Older post records keep only a UTC created_at; convert it to SAST.
+        posted_raw = post_time_sast(post, f)
+        if not posted_raw:
+            raise BuildError(f"{f['id']}: no post time for the availability note")
+        posted = e(posted_raw)
+        if post.get("original_post_url"):
+            orig_on = day_label(post.get("original_post_read_on"))
+            text += (f"The repost is kept from MediaWatch SA&rsquo;s record of {record} (posted {posted} SAST). "
+                     f"The original post by {e(post.get('original_post_author') or 'its author')} was still available on {orig_on}: "
+                     f"{source_anchor(post['original_post_url'])}.")
+        else:
+            text += (f"This quote is kept from MediaWatch SA&rsquo;s record of the post, read through the X API / public search on {record} "
+                     f"(posted {posted} SAST).")
+        return text
+    return (f"Source no longer available at the original link (checked {checked}). "
+            f"This quote is kept from MediaWatch SA&rsquo;s record of {record}.")
+
+
 def source_anchor(url, label=None, css=""):
     """Source link: href is the publisher URL; label is visible text."""
     cls = f' class="{css}"' if css else ""
@@ -466,6 +561,17 @@ def source_cell(url, label=None, css="", attribution_only=False):
     if attribution_only:
         return e(label) if label else "Source"
     return source_anchor(url, label, css)
+
+
+# CHG-MW-027b: neutral, evidence-based account-status sentence (owner input, 10 Dec 2026).
+# Sources: a public X post, 9 Dec 2026 13:24 SAST, https://x.com/ErnstRoets/status/2130624601445081330
+# ("closed his account"; its screenshot shows X's "does not exist" page), and the register's X API
+# check on 9 Dec 2026 (user id no longer resolves, so not a handle change).
+ACCOUNT_STATUS_TEXT = ("is no longer on X as of {checked}. X shows it as not existing rather than suspended, "
+                       "which points to the account holder closing it (Established). Why it was closed is {reason}.")
+
+# CHG-MW-027: the only source-availability value implemented so far.
+AVAILABILITY_VALUES = frozenset({"unavailable"})
 
 
 OWNER_ACCEPTED_CHILD_SLUG_PREFIX = "child-victim slug link kept by owner ruling"
@@ -662,9 +768,9 @@ def build(out_dir):
                     "kind": "post", "id": p["id"], "pub": pid,
                     "title": f"Public post on {p.get('platform', 'x').upper()}",
                     "url": p["url"], "byline": "", "person_id": p.get("person_id"),
-                    "date": date_of(p, "posted_at_sast", "posted_at"),
+                    "date": post_time_sast(p),
                     "frame": p.get("sample_frame"),
-                    "access": "Public post: free to view.", "findings": []})
+                    "access": "Public post: free to view.", "post": p, "findings": []})
             else:
                 key = ("f", f["id"])
                 items.setdefault(key, {
@@ -875,7 +981,7 @@ def build(out_dir):
             people[wid] = p
         pub = pubs.get(p.get("publication_id") or fs[0]["publication_id"])
         handle = (p.get("x_handle") or "").strip()
-        handle_html = (f'<dt>Public X account</dt><dd><a href="https://x.com/{e(handle)}" rel="nofollow noopener">@{e(handle)}</a></dd>'
+        handle_html = (f'<dt>Public X account</dt><dd><a href="https://x.com/{e(handle)}" rel="nofollow noopener">@{e(handle)}</a>{x_availability_html(p)}</dd>'
                        if handle and p.get("x_handle_source_url") else "")
         its = []
         for key in dict.fromkeys(f["_item"] for f in fs):
@@ -927,13 +1033,25 @@ def build(out_dir):
         pub = pubs[it["pub"]]
         pname = person_name(it["person_id"]) if it["person_id"] else None
         who = (f'<a href="../../w/{slug(it["person_id"])}/index.html">{e(pname)}</a>' if pname else e(it["byline"] or "Not linked"))
+        item_extra = ""
+        notes = list(dict.fromkeys(availability_note_html(f, it, people) for f in it["findings"]))
+        notes = [n for n in notes if n]
+        for n in notes:  # every distinct note; identical notes are shown once
+            item_extra += f'<dt>Source status</dt><dd class="availability-note">{n}</dd>'
+        post = it.get("post") or {}
+        if post.get("original_post_url"):
+            item_extra += (
+                f'<dt>Original post</dt><dd>By {e(post.get("original_post_author") or "its author")}, read on '
+                f'{day_label(post.get("original_post_read_on"))}: '
+                f'<blockquote class="quote">{e(post.get("original_post_text") or "")}</blockquote>'
+                f'{source_anchor(post["original_post_url"])}</dd>')
         body = f"""<h1>{e(it['title'])}</h1>
 <dl class="ev"><dt>Publication</dt><dd>{e(pub['name'])}</dd>
 <dt>{'Account' if it['kind'] == 'post' else 'Byline'}</dt><dd>{who}</dd>
 <dt>Date (SAST)</dt><dd>{e(it['date'])}</dd>
 <dt>Source</dt><dd>{source_cell(it['url'], outlet_date_label(pub['name'], it['date']) if it.get('anonymised') else None, attribution_only=source_is_attribution_only(it))}</dd>
 <dt>Sample frame</dt><dd>{e(it['frame'] or '-')}</dd>
-<dt>Access</dt><dd>{e(it['access'])}</dd></dl>
+<dt>Access</dt><dd>{e(it['access'])}</dd>{item_extra}</dl>
 <h2>Findings on this item</h2>
 {(('<p class="note">Coded clean: no FOR/AGAINST driver fired. This article counts in the sample denominator.</p>') if it.get('v1_draw') and not it['findings'] else '')}
 {findings_table(it['findings'], '../../') if it['findings'] else ''}"""
@@ -953,6 +1071,8 @@ def build(out_dir):
             ctx = (f'<dt>Context line (actor inferred)</dt><dd><blockquote class="quote context-quote">'
                    f'{e(f["target_context_quote"])}</blockquote></dd>')
         score_note = STATUS_NOTES.get(f.get("accountability_status") or "bias", "")
+        av = availability_note_html(f, it, people)
+        availability_row = f'<dt>Source status</dt><dd class="availability-note">{av}</dd>\n' if av else ""
         signed = f.get("signed_score")
         signed_html = fmt_score(float(signed)) if signed is not None else "&ndash; (not counted)"
         body = f"""<h1>Finding {e(f['id'])}</h1>
@@ -960,7 +1080,7 @@ def build(out_dir):
 <blockquote class="quote finding-quote">{e(f['quote'])}</blockquote>
 <dl class="ev">
 <dt>Source</dt><dd>{source_cell(f['url'], outlet_date_label(pub['name'], date_of(f, 'published_at_sast', 'published_at')) if it.get('anonymised') else None, 'source-link', attribution_only=source_is_attribution_only(it))}</dd>
-<dt>Named actor</dt><dd>{e(f['actor'])}</dd>
+{availability_row}<dt>Named actor</dt><dd>{e(f['actor'])}</dd>
 <dt>Direction</dt><dd class="{e(f['direction'])}">{e(f['direction'])}</dd>
 <dt>Driver</dt><dd>{driver_html(f)}</dd>
 <dt>Fact label</dt><dd><span class="badge fact-label">{e(f['fact_label'])}</span></dd>

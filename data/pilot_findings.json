@@ -75,7 +75,11 @@
       "quoted_post_url": null,
       "fetched_at": "2026-11-05T06:34:00Z",
       "verification_status": "verified",
-      "credit": "AGOA SA casebook, Case 1 (Basson repost ~10:59 SAST); X API confirms 08:59:57 UTC"
+      "credit": "AGOA SA casebook, Case 1 (Basson repost ~10:59 SAST); X API confirms 08:59:57 UTC",
+      "original_post_url": "https://x.com/PieterDuToit/status/2117876437977841977",
+      "original_post_author": "Pieter du Toit",
+      "original_post_text": "AfriMAGA made a bet on Trump, prostrated themselves in front of him, and agitated for their separatist plans in the WH. They thought it wise to expose this country to the vagaries and impulses of an unstable president. And they must own the damage Trump did to SA.",
+      "original_post_read_on": "2026-12-09"
     },
     {
       "id": "2118018275506532498",
@@ -126,7 +130,10 @@
       "credit": "AGOA SA casebook, Case 1 (label context); post re-verified X API",
       "created_at": "2026-11-05T08:45:00+02:00",
       "target_inferred": false,
-      "target_context_quote": null
+      "target_context_quote": null,
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-2026-11-04-AB-02",
@@ -152,7 +159,10 @@
       "credit": null,
       "created_at": "2026-11-05T08:45:00+02:00",
       "target_inferred": false,
-      "target_context_quote": null
+      "target_context_quote": null,
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-2026-11-04-PDT-01",
@@ -282,7 +292,10 @@
       "credit": "AGOA SA casebook, Case 1",
       "created_at": "2026-11-05T08:45:00+02:00",
       "target_inferred": true,
-      "target_context_quote": "agitated for their separatist plans in the WH"
+      "target_context_quote": "agitated for their separatist plans in the WH",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-2026-11-04-AB-03",
@@ -308,7 +321,10 @@
       "credit": null,
       "created_at": "2026-11-05T08:45:00+02:00",
       "target_inferred": false,
-      "target_context_quote": null
+      "target_context_quote": null,
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     },
     {
       "id": "F-2026-11-04-AB-RT-02",
@@ -334,7 +350,10 @@
       "methodology_version": "0.2-draft",
       "coder": "mediawatch-sa-foundation",
       "credit": "AGOA SA casebook, Case 1",
-      "created_at": "2026-11-05T08:42:55+02:00"
+      "created_at": "2026-11-05T08:42:55+02:00",
+      "source_availability": "unavailable",
+      "source_availability_checked_on": "2026-12-09",
+      "source_record_on": "2026-11-05"
     }
   ],
   "agoa_sa_seed_leads": [
