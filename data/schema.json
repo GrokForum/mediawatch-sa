@@ -123,6 +123,39 @@
           },
           "notes": {
             "type": "string"
+          },
+          "x_availability": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unavailable",
+              null
+            ],
+            "description": "Set only when the X account is no longer reachable. CHG-MW-027."
+          },
+          "x_availability_checked_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date (YYYY-MM-DD) the unavailability was checked."
+          },
+          "x_availability_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "Proven",
+              "Established",
+              "Alleged",
+              "Disputed",
+              "Not established",
+              null
+            ],
+            "description": "Fact label for the reason the account is unavailable."
           }
         }
       }
@@ -258,6 +291,34 @@
           },
           "credit": {
             "type": "string"
+          },
+          "original_post_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URL of the original post when this record is a repost."
+          },
+          "original_post_author": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Public name of the original post's author, in their public role."
+          },
+          "original_post_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Full text of the original post, read on original_post_read_on (link shortener URLs removed)."
+          },
+          "original_post_read_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date (YYYY-MM-DD) the original post was read."
           }
         }
       }
@@ -432,6 +493,31 @@
               null
             ],
             "description": "Precision of published_at. 'date' = calendar date only (no reliable time)."
+          },
+          "source_availability": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unavailable",
+              null
+            ],
+            "description": "Pilot of the CHG-MW-027 source-availability field; only 'unavailable' is implemented, for the Basson X findings."
+          },
+          "source_availability_checked_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date (YYYY-MM-DD) the source was last checked."
+          },
+          "source_record_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date (YYYY-MM-DD) of the register's own record of the source that the quote is kept from."
           }
         }
       }
