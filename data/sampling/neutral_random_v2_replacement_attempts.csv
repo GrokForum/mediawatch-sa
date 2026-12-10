@@ -1,0 +1,90 @@
+algorithm_id,outlet_id,iso_week,draw_index,attempt_index,url,outcome,reason,replacement_depth_final
+neutral_random_v2,citizen,2026-W47,1,0,https://www.citizen.co.za/news/south-africa/crime/gauteng-cops-face-corruption-probe-after-video-allegedly-shows-cash-handover/,accepted,full_text_curl,0
+neutral_random_v2,citizen,2026-W47,2,0,https://www.citizen.co.za/news/south-africa/mlambo-ngcuka-receive-state-funeral-sa-mourns-former-deputy-president/,accepted,full_text_curl,0
+neutral_random_v2,citizen,2026-W48,1,0,https://www.citizen.co.za/news/south-africa/crime/crime-rates-drive-more-ordinary-south-africans-to-getting-bodyguards/,accepted,full_text_curl,0
+neutral_random_v2,citizen,2026-W48,2,0,https://www.citizen.co.za/news/vavi-calls-on-taxi-industry-to-protect-uber-and-bolt-drivers-from-shesha-drivers/,accepted,full_text_curl,0
+neutral_random_v2,citizen,2026-W49,1,0,https://www.citizen.co.za/news/citizen-man-wins-big-at-inaugural-sino-sa-journalism-awards/,accepted,full_text_curl,0
+neutral_random_v2,citizen,2026-W49,2,0,https://www.citizen.co.za/motoring/hotter-manual-shifting-vw-golf-gti-1976-only-for-the-select-few/,accepted,full_text_curl,0
+neutral_random_v2,citizen,2026-W50,1,0,https://www.citizen.co.za/,rejected,"site home page, not an article",1
+neutral_random_v2,citizen,2026-W50,1,1,https://www.citizen.co.za/news/prasa-clears-the-air-over-city-of-cape-town-walling-up-langa/,accepted,full_text_curl,1
+neutral_random_v2,citizen,2026-W50,2,0,https://www.citizen.co.za/news/south-africa/eastern-cape-initiation-deaths-rise-to-12-as-committee-calls-for-action/,accepted,full_text_curl,0
+neutral_random_v2,daily_investor,2026-W47,1,0,https://dailyinvestor.com/business/165820/the-south-african-woman-who-was-rejected-as-a-flight-attendant-and-then-started-her-own-airline-with-vip-charters-and-specialised-helicopters/,accepted,full_text_curl,0
+neutral_random_v2,daily_investor,2026-W47,2,0,https://dailyinvestor.com/property/165773/popular-shopping-mall-in-a-south-african-coastal-town-getting-a-makeover-after-it-was-destroyed-by-a-fire/,accepted,full_text_curl,0
+neutral_random_v2,daily_investor,2026-W48,1,0,https://dailyinvestor.com/energy/166740/one-south-african-municipality-with-98387-residents-owes-eskom-r2-2-billion/,accepted,full_text_curl,0
+neutral_random_v2,daily_investor,2026-W48,2,0,https://dailyinvestor.com/investing/166373/minister-tau-rejects-calls-to-scrap-bee-and-nvidia-adds-2-trillion-on-ceo-return/,accepted,full_text_curl,0
+neutral_random_v2,daily_investor,2026-W49,1,0,https://dailyinvestor.com/south-africa/168039/the-government-made-r50196-for-each-of-the-340-commercial-farms-it-leased-to-new-farmers-over-the-past-five-years/,accepted,full_text_curl,0
+neutral_random_v2,daily_investor,2026-W49,2,0,https://dailyinvestor.com/investing/167556/clicks-ceo-kisses-a-bonus-goodbye-and-louis-vuitton-gets-a-new-boss/,accepted,full_text_curl,0
+neutral_random_v2,daily_investor,2026-W50,1,0,https://dailyinvestor.com/finance/168182/edward-kieswetter-explains-how-sars-went-from-zero-to-hero/,accepted,full_text_curl,0
+neutral_random_v2,daily_investor,2026-W50,2,0,https://dailyinvestor.com/business/169365/south-africa-is-getting-a-new-medical-scheme-for-the-first-time-in-20-years/,accepted,full_text_curl,0
+neutral_random_v2,daily_maverick,2026-W47,1,0,https://www.dailymaverick.co.za/article/2026-11-22-crossed-wires-glp-1s-the-tangled-world-of-weight-loss-stigma-addiction-and-money/,accepted,full_text_curl,0
+neutral_random_v2,daily_maverick,2026-W47,2,0,https://www.dailymaverick.co.za/article/2026-11-22-diepsloot-residents-turn-to-boiling-and-bleach-after-water-warning/,accepted,full_text_curl,0
+neutral_random_v2,daily_maverick,2026-W48,1,0,https://www.dailymaverick.co.za/article/2026-11-23-longest-ever-un-climate-talks-collapse-over-fossil-fuels-and-funding/,accepted,full_text_curl,0
+neutral_random_v2,daily_maverick,2026-W48,2,0,https://www.dailymaverick.co.za/article/2026-11-27-italy-weighs-biggest-hunting-expansion-in-years-alarming-wildlife-groups/,accepted,full_text_curl,0
+neutral_random_v2,daily_maverick,2026-W49,1,0,https://www.dailymaverick.co.za/article/2026-12-06-gambias-barrow-holds-off-six-challengers-to-win-third-term-as-president/,accepted,full_text_curl,0
+neutral_random_v2,daily_maverick,2026-W49,2,0,https://www.dailymaverick.co.za/article/2026-11-30-more-than-institutions-democracy-needs-leaders-of-integrity-and-restraint/,accepted,full_text_curl,0
+neutral_random_v2,daily_maverick,2026-W50,1,0,https://www.dailymaverick.co.za/article/2026-12-07-what-the-easyequities-breach-exposes-about-building-at-ai-speed/,accepted,full_text_curl,0
+neutral_random_v2,daily_maverick,2026-W50,2,0,https://www.dailymaverick.co.za/article/2026-12-08-when-peak-season-hits-who-has-your-back/,accepted,full_text_curl,0
+neutral_random_v2,groundup,2026-W47,1,0,https://groundup.org.za/article/bail-fund-launches-to-keep-people-out-of-jail-simply-for-being-poor/,accepted,full_text_curl,0
+neutral_random_v2,groundup,2026-W47,2,0,https://groundup.org.za/article/mps-demand-answers-over-delayed-prasa-corruption-report/,accepted,full_text_curl,0
+neutral_random_v2,groundup,2026-W48,1,0,https://groundup.org.za/article/gauteng-speaker-must-pay-media24-punitive-costs/,accepted,full_text_curl,0
+neutral_random_v2,groundup,2026-W48,2,0,https://groundup.org.za/article/funding-delay-puts-salt-river-social-housing-at-risk/,accepted,full_text_curl,0
+neutral_random_v2,groundup,2026-W49,1,0,https://groundup.org.za/article/flower-growers-beside-the-m3-may-have-to-leave/,accepted,full_text_curl,0
+neutral_random_v2,groundup,2026-W49,2,0,https://groundup.org.za/article/radio-presenter-in-prison-for-calling-lesotho-pm-a-liar/,accepted,full_text_curl,0
+neutral_random_v2,groundup,2026-W50,1,0,https://groundup.org.za/article/reader-in-germany-helps-fund-eastern-cape-soup-kitchen/,accepted,full_text_curl,0
+neutral_random_v2,groundup,2026-W50,2,0,https://groundup.org.za/article/groundup-takes-police-to-court/,accepted,full_text_curl,0
+neutral_random_v2,news24,2026-W47,1,0,https://www.news24.com/world/africa/africa-cannot-afford-to-delay-regulating-autonomous-weapons-20261120-0698/,accepted,full_text_curl,0
+neutral_random_v2,news24,2026-W47,2,0,https://www.news24.com/business/companies/lotto-linked-goldrush-buys-casino-in-mthatha-20261120-0904/,rejected,page data paywall_access=locked,3
+neutral_random_v2,news24,2026-W47,2,1,https://www.news24.com/business/companies/durban-crisis-delays-mr-prices-festive-season-stock-20261120-0971/,rejected,page data paywall_access=locked,3
+neutral_random_v2,news24,2026-W47,2,2,https://www.news24.com/business/companies/first-banxso-now-afrimarkets-another-trading-platform-liquidated-20261120-0971/,rejected,page data paywall_access=locked,3
+neutral_random_v2,news24,2026-W47,2,3,https://www.news24.com/business/companies/fuel-station-food-wars-woolworths-takes-on-pick-n-pay-with-new-joburg-bp-deal-20261120-1044/,accepted,full_text_curl,3
+neutral_random_v2,news24,2026-W48,1,0,https://www.news24.com/southafrica/crime-and-courts/louis-liebenberg-wants-zuma-mkhwanazi-and-sibiya-to-testify-in-his-defence-20261125-0610/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,1,1,https://www.news24.com/business/companies/coke-bottler-fails-to-pop-on-jse-analysts-say-it-may-take-time-to-gain-traction-20261123-1063/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,1,2,https://www.news24.com/business/companies/netcare-sees-intelligent-consumer-as-pill-for-medical-scheme-pain-20261123-1021/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,1,3,https://www.news24.com/business/companies/webuycars-founder-says-it-can-corner-25-of-used-car-market-but-analyst-isnt-convinced-20261123-1019/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,1,4,https://www.news24.com/business/consumer-lookout/wendy-knowler-pharmadiv-clients-pay-wait-months-and-some-still-have-no-refund-20261123-1016/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,1,5,https://www.news24.com/business/opinion/chris-yelland-eskom-green-tender-locks-out-local-renewable-energy-developers-20261123-0697/,accepted,full_text_curl,5
+neutral_random_v2,news24,2026-W48,2,0,https://www.news24.com/business/companies/tiger-brands-pounces-on-the-gap-pronutro-left-in-sa-breakfast-bowls-20261126-0709/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,2,1,https://www.news24.com/opinions/columnists/adriaan-basson-how-mashaba-and-auctionsa-betrayed-their-gatvol-voters-20261123-1128/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,2,2,https://www.news24.com/opinions/columnists/mbhazima-shilowa-phumzile-mlambo-ngcuka-the-closest-we-came-to-a-female-president-20261123-1172/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,2,3,https://www.news24.com/opinions/columnists/opinion-fix-sas-failing-sewage-plants-before-more-people-get-sick-20261123-1117/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,2,4,https://www.news24.com/politics/anc-hands-coalition-decision-to-provincial-and-regional-party-structures-20261123-1277/,rejected,page data paywall_access=locked,5
+neutral_random_v2,news24,2026-W48,2,5,https://www.news24.com/politics/live-city-of-joburg-holds-first-council-meeting-after-local-government-elections-20261123-0640/,accepted,full_text_curl,5
+neutral_random_v2,news24,2026-W49,1,0,https://www.news24.com/business/companies/gold-fields-sweetens-offer-but-northern-star-still-set-to-reject-r485bn-bid-20261202-0913/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,1,https://www.news24.com/business/companies/how-vukile-bagged-old-mutuals-r16bn-mall-portfolio-which-wasnt-for-sale-20261130-1111/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,2,https://www.news24.com/business/companies/idc-counts-on-cheaper-power-import-curbs-to-turn-amsa-around-20261130-1081/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,3,https://www.news24.com/business/economy/joburg-credit-rating-downgraded-political-turmoil-may-bring-more-pain-20261130-1140/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,4,https://www.news24.com/opinions/columnists/adriaan-basson-how-democracies-die-the-week-our-centre-didnt-hold-20261130-1098/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,5,https://www.news24.com/opinions/columnists/mbhazima-shilowa-being-in-the-opposition-is-also-part-of-democracy-accept-it-20261130-1140/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,6,https://www.news24.com/politics/ten-seats-four-parties-one-dark-cloud-ethekwinis-new-exco-20261130-1262/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,7,https://www.news24.com/southafrica/crime-and-courts/fighting-for-justice-for-drug-dealers-cop-of-the-years-bizarre-corruption-defence-20261130-1226/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,8,https://www.news24.com/southafrica/crime-and-courts/nearly-4-000-demand-no-bail-for-men-accused-of-killing-artist-tamlin-blake-20261130-1131/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,9,https://www.news24.com/southafrica/education/cash-strapped-nsfas-faces-r20bn-debt-crisis-with-only-r380m-left-in-kitty-20261130-1318/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W49,1,10,https://www.news24.com/southafrica/good-news/good-news-gives-back-vote-now-for-your-story-of-the-year-and-win-cash-20261130-0918/,accepted,full_text_curl,10
+neutral_random_v2,news24,2026-W49,2,0,https://www.news24.com/southafrica/news/how-influencer-businesswoman-maja-janeska-befriended-a-deputy-minister-in-her-last-months-20261205-0822/,rejected,page data paywall_access=locked,3
+neutral_random_v2,news24,2026-W49,2,1,https://www.news24.com/southafrica/news/mashaba-names-7-of-10-mmcs-but-the-anc-still-cant-decide-who-fills-its-three-positions-20261130-1300/,rejected,page data paywall_access=locked,3
+neutral_random_v2,news24,2026-W49,2,2,https://www.news24.com/southafrica/news/sjoe-check-that-long-tong-how-the-donkey-long-tong-made-us-happy-to-wait-for-the-braai-coals-to-cool-20261130-0979/,rejected,page data paywall_access=locked,3
+neutral_random_v2,news24,2026-W49,2,3,https://www.news24.com/business/opinion/busisiwe-mavuso-sp-upgrade-shows-reform-is-working-durban-shows-how-fragile-it-is-20261130-0361/,accepted,full_text_curl,3
+neutral_random_v2,news24,2026-W50,1,0,https://www.news24.com/business/tech/africas-biggest-fund-manager-has-a-view-on-which-jobs-ai-will-hit-hardest-in-sa-20261209/,rejected,page data paywall_access=locked,4
+neutral_random_v2,news24,2026-W50,1,1,https://www.news24.com/business/companies/global-chaos-puts-glencore-on-track-for-one-of-its-best-years-ever-20261207-1062/,rejected,page data paywall_access=locked,4
+neutral_random_v2,news24,2026-W50,1,2,https://www.news24.com/business/companies/truckers-protest-delays-at-lebombo-border-as-transport-companies-drop-like-flies-20261207-1006/,rejected,page data paywall_access=locked,4
+neutral_random_v2,news24,2026-W50,1,3,https://www.news24.com/business/economy/greylisting-review-treasury-gives-grim-rating-of-sa-crime-fighters-20261207-0861/,rejected,page data paywall_access=locked,4
+neutral_random_v2,news24,2026-W50,1,4,https://www.news24.com/business/opinion/paul-gering-similar-facts-differing-dividend-tax-rates-which-is-correct-20261207-0766/,accepted,full_text_curl,4
+neutral_random_v2,news24,2026-W50,2,0,https://www.news24.com/southafrica/crime-and-courts/funeral-fraud-cape-town-family-fear-dad-was-never-cremated-want-ashes-tested-20261207-1170/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,1,https://www.news24.com/opinions/analysis/analysis-the-cultural-beliefs-driving-gbv-in-south-africa-20261207-1180/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,2,https://www.news24.com/opinions/columnists/adriaan-basson-the-anc-and-south-africa-is-up-for-the-taking-20261207-1142/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,3,https://www.news24.com/opinions/columnists/mbhazima-shilowa-dont-elect-reflect-the-anc-needs-a-consultative-conference-first-20261207-1175/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,4,https://www.news24.com/politics/gauteng-metro-coalition-talks-drag-on-as-lesufi-fights-anc-region-over-exec-appointments-20261207-1259/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,5,https://www.news24.com/southafrica/crime-and-courts/he-called-his-daughter-to-say-he-loved-her-final-hours-of-sa-hostage-killed-in-pakistan-20261207-1191/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,6,https://www.news24.com/southafrica/education/matric-pupil-gave-birth-during-exam-returned-to-finish-her-remaining-papers-20261207-1228/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,7,https://www.news24.com/southafrica/news/baloyis-honest-diagnosis-of-johannesburg-water-crisis-its-worse-than-he-imagined-20261207-1177/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,8,https://www.news24.com/southafrica/news/life-coach-pippa-shapers-devastating-tale-of-loss-after-loss-and-how-she-still-finds-joy-despite-all-the-tragedy-20261207-0813/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,9,https://www.news24.com/southafrica/news/priced-out-of-paradise-cape-towns-property-boom-is-a-rich-buyers-game-20261207-1200/,rejected,page data paywall_access=locked,10
+neutral_random_v2,news24,2026-W50,2,10,https://www.news24.com/business/opinion/busisiwe-mavuso-weak-confidence-is-not-a-verdict-on-reform-20261207-0353/,accepted,full_text_curl,10
+neutral_random_v2,newsday,2026-W47,1,0,https://newsday.co.za/south-africa/34982/the-small-town-in-the-great-karoo-that-was-named-one-of-the-best-places-to-live-in-south-africa/,accepted,full_text_curl,0
+neutral_random_v2,newsday,2026-W47,2,0,https://newsday.co.za/south-africa/32997/the-eastern-cape-private-school-that-lost-half-its-campus-to-wildfires-and-rebuilt-in-under-10-years/,accepted,full_text_curl,0
+neutral_random_v2,newsday,2026-W48,1,0,https://newsday.co.za/south-africa/43816/da-offers-new-deal-to-anc-giving-it-the-mayoral-position-in-ethekwini/,accepted,full_text_curl,0
+neutral_random_v2,newsday,2026-W48,2,0,https://newsday.co.za/business/43060/naspers-reports-strong-financial-results/,accepted,full_text_curl,0
+neutral_random_v2,newsday,2026-W49,1,0,https://newsday.co.za/south-africa/45656/unity-among-black-parties-to-never-allow-whites-to-be-in-government-in-south-africa-again/,accepted,full_text_curl,0
+neutral_random_v2,newsday,2026-W49,2,0,https://newsday.co.za/south-africa/44813/only-481-of-2287-south-african-schools-that-need-urgent-sanitation-fixes-received-approval-for-repairs/,accepted,full_text_curl,0
+neutral_random_v2,newsday,2026-W50,1,0,https://newsday.co.za/south-africa/46243/panyaza-lesufi-will-destroy-the-anc-and-preside-over-its-funeral-solly-msimanga/,accepted,full_text_curl,0
+neutral_random_v2,newsday,2026-W50,2,0,https://newsday.co.za/industry-news/47622/you-cannot-digitise-the-customer-journey-while-ignoring-the-employee-journey/,accepted,full_text_curl,0

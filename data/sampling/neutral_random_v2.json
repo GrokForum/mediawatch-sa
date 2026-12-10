@@ -20,7 +20,7 @@
     "newsday"
   ],
   "candidates_sha256": "9915a6c53b55a0e8d9c0666b36ba2d29ca055374a41e9ab3c2118b78146096df",
-  "draw_sha256": "",
+  "draw_sha256": "987dbab4621bdc3d0f8792b64006334f90b283d27d4b502745a7dc65801c1f42",
   "candidate_counts": {
     "citizen": 1703,
     "daily_investor": 196,

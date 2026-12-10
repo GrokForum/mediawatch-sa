@@ -631,3 +631,25 @@ def test_fetch_draw_main_returns_1_when_errors_logged(tmp_path, monkeypatch):
     assert rc == 1
     assert out.is_file()  # still wrote; exit is non-zero
 
+
+
+def test_arc_paywall_access_locked_is_paywalled():
+    """CHG-MW-030: News24 Arc pages flag premium pieces with paywall_access=locked in page data."""
+    body = "teaser and page chrome " * 120
+    html = '<html><script>var d={"paywall_access":"locked","paywall_template":"news24-locked"};</script>%s</html>' % body
+    access, reason = fetch_draw.is_free_access(html, body, "https://www.news24.com/business/companies/example-20261126-0709/")
+    assert access == "paywalled"
+    assert "paywall_access=locked" in reason
+
+
+def test_arc_paywall_access_full_is_not_paywalled_by_that_flag():
+    body = "free text " * 400
+    html = '<html><script>var d={"paywall_access":"full"};</script>%s</html>' % body
+    access, _ = fetch_draw.is_free_access(html, body, "https://www.news24.com/world/africa/example-20261120-0698/")
+    assert access == "full_text_curl"
+
+
+def test_home_page_is_not_an_article():
+    body = "headline " * 400
+    access, reason = fetch_draw.is_free_access("<html>%s</html>" % body, body, "https://www.citizen.co.za/")
+    assert access == "not_article"

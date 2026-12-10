@@ -27,7 +27,7 @@ import collect
 import sample_neutral_random as sampler
 
 UA = collect.DEFAULT_UA
-FETCHED = DATA / "fetched_articles" / "neutral_random_v1"
+FETCHED = DATA / "fetched_articles" / "neutral_random_v1"  # v1 default; main() uses the rule's algorithm_id
 # 010 phase-2 trio status; a bare run must not overwrite the 009 pilot table.
 DEFAULT_OUT = DATA / "sampling" / "neutral_random_v1_fetch_status_phase2.csv"
 
@@ -172,6 +172,8 @@ def is_free_access(html: str, body: str, final_url: str) -> tuple[str, str]:
     path = (urlparse(final_url).path or "").lower()
     if any(s in path for s in ("/tag/", "/author/", "/category/", "/page/", "/shop/", "/product")):
         return "not_article", "path looks like a taxonomy or shop page"
+    if path.strip("/") == "":
+        return "not_article", "site home page, not an article"
     ld = jsonld_articles(html)
     free_flags = []
     ld_body = 0
@@ -190,6 +192,10 @@ def is_free_access(html: str, body: str, final_url: str) -> tuple[str, str]:
         return "paywalled", "JSON-LD isAccessibleForFree=false"
     if re.search(r'isAccessibleForFree["\s:=]+false', html, re.I) and not any(free_flags):
         return "paywalled", "isAccessibleForFree token is false"
+    # News24 (Arc, from late 2026) marks premium pages in its page data with
+    # "paywall_access":"locked"; the served HTML then holds only a teaser and page chrome.
+    if re.search(r'"paywall_access"\s*:\s*"locked"', html):
+        return "paywalled", "page data paywall_access=locked"
     text_len = max(len(body), ld_body)
     low = html.lower()
     if text_len < 500 and any(
@@ -319,7 +325,9 @@ def main(argv=None) -> int:
         errors,
         delay_s=args.delay,
     )
-    FETCHED.mkdir(parents=True, exist_ok=True)
+    # Bodies go under the rule's algorithm id (gitignored), so v2 bodies do not mix with v1.
+    fetched_root = DATA / "fetched_articles" / rule["algorithm_id"]
+    fetched_root.mkdir(parents=True, exist_ok=True)
 
     status_rows = []
     used_extra: set[str] = set()
@@ -421,7 +429,7 @@ def main(argv=None) -> int:
             })
         rel = ""
         if fr["status"] == "fetched" and fr["body"]:
-            out_dir = FETCHED / oid
+            out_dir = fetched_root / oid
             out_dir.mkdir(parents=True, exist_ok=True)
             name = f"{week}_{idx}_{slug_id(url)}"
             (out_dir / f"{name}.txt").write_text(
