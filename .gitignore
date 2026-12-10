@@ -6,3 +6,8 @@ __pycache__/
 .pytest_cache/
 tests/private_names.local.txt
 tests/*.local.txt
+*.local.*
+# RFC-CHG-MW-030 (owner, 10 Dec 2026, option A): sampling candidate and replacement tables are
+# private/local only. The public rule files keep their sha256 pins; the drawn picks stay public.
+data/sampling/*candidates*
+data/sampling/*replacement_attempts*

@@ -256,6 +256,17 @@ def test_private_name_terms_are_dropped_from_the_draw(tmp_path):
     assert [r["url"] for r in drawn] == ["https://newsday.co.za/south-africa/1/ordinary-story/"]
 
 
+PRIVATE_TABLE_REASON = ("private sampling table not present: candidate and replacement-attempt tables are local-only "
+                        "(RFC-CHG-MW-030, owner decision of 10 Dec 2026); their sha256 pins stay in the public rule files")
+
+
+def require_local_table(path):
+    """Skip cleanly where a local-only sampling table is absent (CI and fresh clones)."""
+    if not Path(path).is_file():
+        pytest.skip(PRIVATE_TABLE_REASON + f": {Path(path).name}")
+    return Path(path)
+
+
 def test_committed_sample_has_no_local_denylist_terms():
     path = ROOT / "tests" / "private_names.local.txt"
     if not path.is_file():
@@ -266,6 +277,8 @@ def test_committed_sample_has_no_local_denylist_terms():
         "data/sampling/neutral_random_candidates_v1.csv",
         "data/sampling/neutral_random_draw_v1.csv",
     ):
+        if not (ROOT / rel).is_file():
+            continue  # local-only candidates table absent (RFC-CHG-MW-030)
         text = (ROOT / rel).read_text(encoding="utf-8").lower()
         for term in terms:
             assert term.lower() not in text, rel
@@ -276,8 +289,9 @@ def test_locked_candidates_and_draw_hashes_match_the_lock():
     rule = json.loads((ROOT / "data" / "sampling" / "neutral_random_v1.json").read_text(encoding="utf-8"))
     cand = ROOT / "data" / "sampling" / "neutral_random_candidates_v1.csv"
     draw = ROOT / "data" / "sampling" / "neutral_random_draw_v1.csv"
-    assert hashlib.sha256(cand.read_bytes()).hexdigest() == rule["candidates_sha256"]
     assert hashlib.sha256(draw.read_bytes()).hexdigest() == rule["draw_sha256"]
+    require_local_table(cand)
+    assert hashlib.sha256(cand.read_bytes()).hexdigest() == rule["candidates_sha256"]
     counts = {}
     for r in csv.DictReader(cand.open(encoding="utf-8")):
         counts[r["outlet_id"]] = counts.get(r["outlet_id"], 0) + 1
@@ -299,7 +313,7 @@ def test_main_refuses_to_overwrite_locked_candidates(tmp_path):
     # Point config at nothing we will actually fetch: refuse happens before or after
     # collect; we pass --out to the locked path and no overwrite flag.
     import hashlib
-    locked = ROOT / "data" / "sampling" / "neutral_random_candidates_v1.csv"
+    locked = require_local_table(ROOT / "data" / "sampling" / "neutral_random_candidates_v1.csv")
     before = locked.read_bytes()
     digest = hashlib.sha256(before).hexdigest()
     rc = collect.main([
@@ -468,7 +482,7 @@ def test_sampler_main_does_not_write_when_candidates_hash_mismatches(tmp_path):
     rule_path = tmp_path / "rule.json"
     rule_path.write_text(json.dumps(rule), encoding="utf-8")
     out = tmp_path / "draw.csv"
-    cand = ROOT / "data" / "sampling" / "neutral_random_candidates_v1.csv"
+    cand = require_local_table(ROOT / "data" / "sampling" / "neutral_random_candidates_v1.csv")
     rc = sampler.main([
         "--rule", str(rule_path),
         "--candidates", str(cand),
@@ -480,6 +494,7 @@ def test_sampler_main_does_not_write_when_candidates_hash_mismatches(tmp_path):
 
 
 def test_sampler_refuses_locked_draw_write_on_draw_hash_mismatch(tmp_path, monkeypatch):
+    require_local_table(ROOT / "data" / "sampling" / "neutral_random_candidates_v1.csv")
     rule = json.loads((ROOT / "data" / "sampling" / "neutral_random_v1.json").read_text(encoding="utf-8"))
     # Candidates hash is valid; pretend the would-be draw does not match the pin.
     locked = tmp_path / "neutral_random_draw_v1.csv"
@@ -556,7 +571,7 @@ def test_article_locked_css_alone_is_not_a_paywall():
 
 
 def test_replacement_attempts_file_replays_pop0_chain():
-    path = ROOT / "data" / "sampling" / "neutral_random_v1_replacement_attempts.csv"
+    path = require_local_table(ROOT / "data" / "sampling" / "neutral_random_v1_replacement_attempts.csv")
     rows = list(csv.DictReader(path.open(encoding="utf-8")))
     assert rows
     assert sum(1 for r in rows if r["outcome"] == "rejected") == 119
@@ -619,6 +634,7 @@ def test_fetch_draw_main_returns_1_when_errors_logged(tmp_path, monkeypatch):
         "load_private_name_terms",
         lambda path=None: real_terms(SYNTHETIC_NAMES),
     )
+    require_local_table(ROOT / "data" / "sampling" / "neutral_random_candidates_v1.csv")
     out = tmp_path / "neutral_random_v1_fetch_status_phase2.csv"
     err = tmp_path / "collector_errors.csv"
     rc = fetch_draw.main([
@@ -631,3 +647,98 @@ def test_fetch_draw_main_returns_1_when_errors_logged(tmp_path, monkeypatch):
     assert rc == 1
     assert out.is_file()  # still wrote; exit is non-zero
 
+
+
+def test_arc_paywall_access_locked_is_paywalled():
+    """CHG-MW-030: News24 Arc pages flag premium pieces with paywall_access=locked in page data."""
+    body = "teaser and page chrome " * 120
+    html = '<html><script>var d={"paywall_access":"locked","paywall_template":"news24-locked"};</script>%s</html>' % body
+    access, reason = fetch_draw.is_free_access(html, body, "https://www.news24.com/business/companies/example-20261126-0709/")
+    assert access == "paywalled"
+    assert "paywall_access=locked" in reason
+
+
+def test_arc_paywall_access_full_is_not_paywalled_by_that_flag():
+    body = "free text " * 400
+    html = '<html><script>var d={"paywall_access":"full"};</script>%s</html>' % body
+    access, _ = fetch_draw.is_free_access(html, body, "https://www.news24.com/world/africa/example-20261120-0698/")
+    assert access == "full_text_curl"
+
+
+def test_home_page_is_not_an_article():
+    body = "headline " * 400
+    access, reason = fetch_draw.is_free_access("<html>%s</html>" % body, body, "https://www.citizen.co.za/")
+    assert access == "not_article"
+
+
+# ---- CHG-MW-030 r2: owner rule of 10 Dec 2026 (code what a non-subscriber sees) ----
+LOCKED_ARC_HTML = """<html><head><title>X | Headline – news24</title>
+<meta name="description" content="Herman Mashaba chose revenge politics over putting the wishes of voters first, writes a columnist."/>
+<meta property="og:image:alt" content="A leader is sworn in at the first council meeting."/>
+<script>Fusion.globalContent={"paywall_access":"locked","content_elements":[{"type":"text","content":"HIDDEN BODY MUST NEVER BE READ"}]};</script>
+<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false,"articleBody":"HIDDEN LD BODY MUST NEVER BE READ"}</script>
+</head><body><h1 class="b-headline">A | Visible headline</h1>
+<figure><figcaption>A visible caption about the council meeting.</figcaption></figure>
+<article class="b-article-body"></article><div class="b-paywall-block">Subscribe</div></body></html>"""
+
+
+def test_visible_portion_reads_only_what_a_non_subscriber_sees():
+    p = fetch_draw.visible_portion(LOCKED_ARC_HTML)
+    assert p["headline"] == "A | Visible headline"
+    assert p["standfirst"].startswith("Herman Mashaba chose revenge politics")
+    assert "A visible caption about the council meeting." in p["captions"]
+    assert p["free_paragraphs"] == []
+    blob = repr(p)
+    assert "HIDDEN" not in blob
+    assert fetch_draw.portion_is_readable(p)
+
+
+def test_visible_portion_picks_up_free_teaser_paragraphs():
+    html = LOCKED_ARC_HTML.replace('<article class="b-article-body"></article>',
+                                   '<article class="b-article-body"><p>First free teaser paragraph that is long enough to count.</p></article>')
+    assert fetch_draw.visible_portion(html)["free_paragraphs"] == ["First free teaser paragraph that is long enough to count."]
+
+
+def test_locked_page_with_nothing_visible_is_not_readable():
+    html = '<html><script>x={"paywall_access":"locked"};</script><h1>T</h1><article class="b-article-body"></article></html>'
+    assert not fetch_draw.portion_is_readable(fetch_draw.visible_portion(html))
+
+
+def test_locked_page_is_still_classified_as_locked_and_home_page_still_rejected():
+    access, _ = fetch_draw.is_free_access(LOCKED_ARC_HTML, "", "https://www.news24.com/opinions/x-20261123-1128/")
+    assert access == "paywalled"
+    access, _ = fetch_draw.is_free_access("<html></html>", "x" * 900, "https://www.citizen.co.za/")
+    assert access == "not_article"
+
+
+def test_fetch_draw_paywall_mode_defaults_to_free_portion():
+    import inspect
+    src = inspect.getsource(fetch_draw.main)
+    assert '"--paywall-mode"' in src and 'default="free_portion"' in src
+
+
+def test_private_candidate_tables_are_not_tracked_and_pins_are_recorded():
+    """RFC-CHG-MW-030 (owner, 10 Dec 2026, option A): no candidate or replacement-attempt table is tracked."""
+    import subprocess
+    try:
+        files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip("not a git checkout")
+    assert not [f for f in files if f.startswith("data/sampling/") and ("candidates" in f or "replacement_attempts" in f)]
+    v1 = json.loads((ROOT / "data" / "sampling" / "neutral_random_v1.json").read_text(encoding="utf-8"))
+    assert v1["candidates_sha256"].startswith("132469fa")
+    assert len(v1["candidates_full_urls_local_sha256"]) == 64
+
+
+def test_local_full_url_v1_candidates_copy_matches_its_pin():
+    import hashlib
+    path = require_local_table(ROOT / "data" / "sampling" / "neutral_random_candidates_v1.full_urls.local.csv")
+    v1 = json.loads((ROOT / "data" / "sampling" / "neutral_random_v1.json").read_text(encoding="utf-8"))
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == v1["candidates_full_urls_local_sha256"]
+
+
+def test_local_v2_candidates_match_the_v2_pin():
+    import hashlib
+    path = require_local_table(ROOT / "data" / "sampling" / "neutral_random_candidates_v2.csv")
+    v2 = json.loads((ROOT / "data" / "sampling" / "neutral_random_v2.json").read_text(encoding="utf-8"))
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == v2["candidates_sha256"]

@@ -1,0 +1,38 @@
+{
+  "algorithm_id": "neutral_random_v2",
+  "registered_at_sast": "2026-12-10",
+  "timezone": "Africa/Johannesburg",
+  "seed": 20261210,
+  "window_start": "2026-11-20",
+  "window_end": "2026-12-10",
+  "k_per_outlet_week": 2,
+  "description": "Same procedure as neutral_random_v1 (collect, path filters, drop known paywall URLs and private-names denylist hits, ISO week strata in Africa/Johannesburg sorted by (published_at, url), random.Random(seed) iterating outlets then weeks, k=2 without replacement, replacement = unused[0] of the same stratum). New algorithm_id because the window is new (v1 states a later end date is a new algorithm version). The window overlaps v1 on 20 Nov 2026 only; any URL already in the v1 draw or v1 fetch-status tables is dropped from the v2 pool before the draw so no article is sampled twice.",
+  "paywall_rule": "Known rows in data/paywall_exclusions.csv and data/paywall_register.csv are excluded from the candidate pool before the draw. No paywalled body is fetched, spoofed, or scored.",
+  "tls_rule": "Collectors never disable TLS verification. Certificate, TLS, and other fetch errors are logged to data/collector_errors.csv and the run continues to the next URL; the process exits non-zero if any error was logged. The locked candidates file is not overwritten unless --overwrite-locked-candidates is set. Response bodies are capped.",
+  "private_names_rule": "tests/private_names.local.txt is required. A candidate whose URL or title contains a denylist term (case-insensitive) is dropped before the draw, the same way known-paywall URLs are dropped. The run fails if the denylist file is missing. The denylist file is gitignored and is never committed. The committed candidate and draw lists must already have this filter applied.",
+  "headline_rule": "Committed v2 candidate, draw and fetch-status tables carry no headline or title text (column kept, value blank). Headlines are reviewed only on coded article rows under the CHG-MW-022 headline privacy tests.",
+  "outlets": [
+    "citizen",
+    "daily_investor",
+    "daily_maverick",
+    "groundup",
+    "news24",
+    "newsday"
+  ],
+  "candidates_sha256": "9915a6c53b55a0e8d9c0666b36ba2d29ca055374a41e9ab3c2118b78146096df",
+  "draw_sha256": "987dbab4621bdc3d0f8792b64006334f90b283d27d4b502745a7dc65801c1f42",
+  "candidates_tables_private": "RFC-CHG-MW-030, owner decision of 10 Dec 2026 (option A): neutral_random_candidates_v2.csv and neutral_random_v2_replacement_attempts.csv are not tracked in the public repository; they are kept locally and in a private backup with full URLs, as drawn. candidates_sha256 pins that table; the drawn picks and fetch status stay public.",
+  "candidate_counts": {
+    "citizen": 1703,
+    "daily_investor": 196,
+    "daily_maverick": 742,
+    "groundup": 68,
+    "news24": 966,
+    "newsday": 203
+  },
+  "collection_runs": [
+    "collect-030-2026-12-10 (citizen, daily_investor, daily_maverick, groundup, newsday; news24 returned 0 under the v1 dated pattern)",
+    "collect-030-news24-2026-12-10 (news24, Arc dated sitemaps)"
+  ],
+  "pre_draw_filters": "Rows were de-duplicated by normalised URL; 3 rows matching the local private-names denylist and 6 URLs already in the v1 draw, fetch-status or replacement tables were dropped; title text was blanked before hashing."
+}

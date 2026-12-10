@@ -11,6 +11,7 @@ output is a fetch-status table without article bodies.
 from __future__ import annotations
 
 import argparse
+import html as html_lib
 import csv
 import json
 import re
@@ -27,7 +28,7 @@ import collect
 import sample_neutral_random as sampler
 
 UA = collect.DEFAULT_UA
-FETCHED = DATA / "fetched_articles" / "neutral_random_v1"
+FETCHED = DATA / "fetched_articles" / "neutral_random_v1"  # v1 default; main() uses the rule's algorithm_id
 # 010 phase-2 trio status; a bare run must not overwrite the 009 pilot table.
 DEFAULT_OUT = DATA / "sampling" / "neutral_random_v1_fetch_status_phase2.csv"
 
@@ -172,6 +173,8 @@ def is_free_access(html: str, body: str, final_url: str) -> tuple[str, str]:
     path = (urlparse(final_url).path or "").lower()
     if any(s in path for s in ("/tag/", "/author/", "/category/", "/page/", "/shop/", "/product")):
         return "not_article", "path looks like a taxonomy or shop page"
+    if path.strip("/") == "":
+        return "not_article", "site home page, not an article"
     ld = jsonld_articles(html)
     free_flags = []
     ld_body = 0
@@ -190,6 +193,10 @@ def is_free_access(html: str, body: str, final_url: str) -> tuple[str, str]:
         return "paywalled", "JSON-LD isAccessibleForFree=false"
     if re.search(r'isAccessibleForFree["\s:=]+false', html, re.I) and not any(free_flags):
         return "paywalled", "isAccessibleForFree token is false"
+    # News24 (Arc, from late 2026) marks premium pages in its page data with
+    # "paywall_access":"locked"; the served HTML then holds only a teaser and page chrome.
+    if re.search(r'"paywall_access"\s*:\s*"locked"', html):
+        return "paywalled", "page data paywall_access=locked"
     text_len = max(len(body), ld_body)
     low = html.lower()
     if text_len < 500 and any(
@@ -206,6 +213,52 @@ def is_free_access(html: str, body: str, final_url: str) -> tuple[str, str]:
     if text_len < 400:
         return "too_short", f"extracted body only {text_len} characters"
     return "full_text_curl", f"extracted {text_len} characters"
+
+
+def _clean(text: str) -> str:
+    return " ".join(html_lib.unescape(re.sub(r"<[^>]+>", " ", text or "")).split())
+
+
+def visible_portion(html: str) -> dict:
+    """What a non-subscriber sees on a locked page without logging in (owner rule, 10 Dec 2026).
+
+    Only text the served page shows or publishes to the public: the headline (h1), the free
+    summary (meta / social-card description), visible image captions and alt text, and any
+    free teaser paragraphs rendered in the article body element. Hidden page data, JSON-LD
+    articleBody, caches and archives are never read. Returns empty strings when nothing is shown.
+    """
+    stripped = re.sub(r"<(script|style|noscript|template)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    h1 = re.search(r"<h1\b[^>]*>(.*?)</h1>", stripped, re.S | re.I)
+    headline = _clean(h1.group(1)) if h1 else ""
+    og = {}
+    for m in re.finditer(r"<meta\b[^>]*>", html, re.I):
+        tag = m.group(0)
+        key = re.search(r'(?:property|name)=["\']([^"\']+)["\']', tag, re.I)
+        val = re.search(r'content=["\']([^"\']*)["\']', tag, re.I)
+        if key and val:
+            og.setdefault(key.group(1).lower(), html_lib.unescape(val.group(1)).strip())
+    standfirst = og.get("og:description") or og.get("description") or og.get("twitter:description") or ""
+    captions = []
+    for m in re.finditer(r"<figcaption\b[^>]*>(.*?)</figcaption>", stripped, re.S | re.I):
+        c = _clean(m.group(1))
+        if c and c not in captions:
+            captions.append(c)
+    alt = og.get("og:image:alt") or og.get("twitter:image:alt") or ""
+    if alt and alt not in captions:
+        captions.append(alt)
+    paras = []
+    for m in re.finditer(r'<article\b[^>]*class="[^"]*b-article-body[^"]*"[^>]*>(.*?)</article>', stripped, re.S | re.I):
+        for pm in re.finditer(r"<p\b[^>]*>(.*?)</p>", m.group(1), re.S | re.I):
+            t = _clean(pm.group(1))
+            if t:
+                paras.append(t)
+    return {"headline": headline or og.get("og:title", ""), "standfirst": standfirst,
+            "captions": captions, "free_paragraphs": paras}
+
+
+def portion_is_readable(portion: dict) -> bool:
+    """A locked page is codable only if the free summary or free paragraphs say something."""
+    return len(portion.get("standfirst", "")) >= 40 or sum(len(p) for p in portion.get("free_paragraphs", [])) >= 40
 
 
 def headline_of(html: str, title: str, og: dict, fallback: str = "") -> str:
@@ -300,6 +353,13 @@ def main(argv=None) -> int:
     parser.add_argument("--run-id", default="")
     parser.add_argument("--delay", type=float, default=0.2)
     parser.add_argument("--max-replacements", type=int, default=15)
+    parser.add_argument(
+        "--paywall-mode",
+        choices=("free_portion", "replace"),
+        default="free_portion",
+        help="free_portion (owner rule, 10 Dec 2026): a locked page is kept and only its free portion is captured. "
+             "replace (the 17 Nov rule, used for neutral_random_v1): a locked page is replaced by the next URL in its stratum.",
+    )
     args = parser.parse_args(argv)
 
     rule = json.loads(Path(args.rule).read_text(encoding="utf-8"))
@@ -319,7 +379,9 @@ def main(argv=None) -> int:
         errors,
         delay_s=args.delay,
     )
-    FETCHED.mkdir(parents=True, exist_ok=True)
+    # Bodies go under the rule's algorithm id (gitignored), so v2 bodies do not mix with v1.
+    fetched_root = DATA / "fetched_articles" / rule["algorithm_id"]
+    fetched_root.mkdir(parents=True, exist_ok=True)
 
     status_rows = []
     used_extra: set[str] = set()
@@ -368,8 +430,20 @@ def main(argv=None) -> int:
         if access == "full_text_curl":
             result["status"] = "fetched"
         elif access == "paywalled":
-            result["status"] = "paywalled"
-            result["fetch_error"] = reason
+            portion = visible_portion(html)
+            if portion_is_readable(portion):
+                # Owner rule, 10 Dec 2026: code what a non-subscriber sees. Never the hidden body.
+                result["access"] = "free_portion"
+                result["status"] = "free_portion"
+                result["fetch_error"] = reason
+                result["portion"] = portion
+                result["headline"] = portion["headline"] or result["headline"]
+                result["body"] = "\n".join(
+                    [portion["headline"], portion["standfirst"], *portion["captions"], *portion["free_paragraphs"]])
+                result["body_chars"] = len(result["body"])
+            else:
+                result["status"] = "paywalled"
+                result["fetch_error"] = reason + "; no readable free portion"
         else:
             result["status"] = access
             result["fetch_error"] = reason
@@ -385,7 +459,7 @@ def main(argv=None) -> int:
         while True:
             fr = fetch_one(current, oid)
             attempted.append((current, fr["status"], fr.get("fetch_error") or ""))
-            if fr["status"] == "fetched":
+            if fr["status"] == "fetched" or (args.paywall_mode == "free_portion" and fr["status"] == "free_portion"):
                 chosen = (current, fr, depth)
                 break
             # replace
@@ -407,7 +481,8 @@ def main(argv=None) -> int:
             depth += 1
         url, fr, depth = chosen
         for attempt_index, (aurl, astatus, aerr) in enumerate(attempted):
-            accepted = aurl == url and astatus == "fetched"
+            accepted = aurl == url and astatus in ("fetched", "free_portion") and (
+                astatus == "fetched" or args.paywall_mode == "free_portion")
             all_attempts.append({
                 "algorithm_id": rule["algorithm_id"],
                 "outlet_id": oid,
@@ -420,8 +495,8 @@ def main(argv=None) -> int:
                 "replacement_depth_final": depth,
             })
         rel = ""
-        if fr["status"] == "fetched" and fr["body"]:
-            out_dir = FETCHED / oid
+        if fr["status"] in ("fetched", "free_portion") and fr["body"]:
+            out_dir = fetched_root / oid
             out_dir.mkdir(parents=True, exist_ok=True)
             name = f"{week}_{idx}_{slug_id(url)}"
             (out_dir / f"{name}.txt").write_text(
@@ -468,8 +543,9 @@ def main(argv=None) -> int:
         w.writeheader()
         w.writerows(status_rows)
     ok = sum(1 for r in status_rows if r["status"] == "fetched")
+    fp = sum(1 for r in status_rows if r["status"] == "free_portion")
     pw = sum(1 for r in status_rows if r["status"] == "paywalled")
-    print(f"wrote {len(status_rows)} rows ({ok} fetched, {pw} still paywalled) to {out_path}", file=sys.stderr)
+    print(f"wrote {len(status_rows)} rows ({ok} fetched, {fp} free portion only, {pw} unreadable) to {out_path}", file=sys.stderr)
     attempts_path = Path(args.out).with_name(Path(args.out).stem.replace("_fetch_status", "") + "_replacement_attempts.csv")
     if "fetch_status" in Path(args.out).name:
         attempts_path = Path(args.out).with_name(Path(args.out).name.replace("fetch_status", "replacement_attempts"))

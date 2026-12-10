@@ -34,7 +34,7 @@
         "Trump/US"
       ]
     },
-    "updated_at_sast": "2026-11-20T21:15:00+02:00",
+    "updated_at_sast": "2026-12-10T10:31:11+02:00",
     "chg_mw_009": {
       "algorithm_id": "neutral_random_v1",
       "window": "2026-05-01/2026-11-20",
@@ -42,6 +42,19 @@
       "added_clean": 46,
       "added_findings": 7,
       "note": "v1_draw articles count in the sample denominator even when coded clean. Historical scores were not rewritten."
+    },
+    "chg_mw_030": {
+      "algorithm_id": "neutral_random_v2",
+      "window": "2026-11-20/2026-12-10",
+      "added_articles": 8,
+      "added_clean": 6,
+      "added_public_posts": 2,
+      "added_findings": 5,
+      "replaced_slots": 0,
+      "note": "v2_draw articles count in the v2 sample denominator even when coded clean. Public posts are a full read of the tracked accounts’ timelines in the window (sample_frame purposive).",
+      "x_notes": [
+        "@NewsdayZA: 204 posts read; 2 coded. Most political posts attribute claims to named speakers; a run of DA-figure interviews critical of ActionSA and the ANC is noted as a possible sourcing pattern, not coded per post."
+      ]
     }
   },
   "articles": [
@@ -1223,6 +1236,158 @@
       "algorithm_id": "neutral_random_v1",
       "iso_week": "2026-W47",
       "draw_index": 2
+    },
+    {
+      "id": "A-ND-NRV2-2026W47-1",
+      "publication_id": "newsday",
+      "person_id": null,
+      "byline": "Ben Coetzer",
+      "headline": "The small town in the Great Karoo that was named one of the best places to live in South Africa",
+      "url": "https://newsday.co.za/south-africa/34982/the-small-town-in-the-great-karoo-that-was-named-one-of-the-best-places-to-live-in-south-africa/",
+      "published_at": "2026-11-21T11:04:00+02:00",
+      "published_at_sast": "2026-11-21T11:04:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 9087,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W47",
+      "draw_index": 1,
+      "visible_scope": "full_text"
+    },
+    {
+      "id": "A-ND-NRV2-2026W47-2",
+      "publication_id": "newsday",
+      "person_id": null,
+      "byline": "Bradley Prior",
+      "headline": "The Eastern Cape private school that lost half its campus to wildfires and rebuilt in under 10 years",
+      "url": "https://newsday.co.za/south-africa/32997/the-eastern-cape-private-school-that-lost-half-its-campus-to-wildfires-and-rebuilt-in-under-10-years/",
+      "published_at": "2026-11-22T15:22:00+02:00",
+      "published_at_sast": "2026-11-22T15:22:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7460,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W47",
+      "draw_index": 2,
+      "visible_scope": "full_text"
+    },
+    {
+      "id": "A-ND-NRV2-2026W48-1",
+      "publication_id": "newsday",
+      "person_id": "newsday_desk",
+      "byline": "Newsday",
+      "headline": "DA offers new deal to ANC giving it the mayoral position in eThekwini",
+      "url": "https://newsday.co.za/south-africa/43816/da-offers-new-deal-to-anc-giving-it-the-mayoral-position-in-ethekwini/",
+      "published_at": "2026-11-27T13:50:37+02:00",
+      "published_at_sast": "2026-11-27T13:50:37+02:00",
+      "access": "full_text_curl",
+      "body_chars": 6660,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W48",
+      "draw_index": 1,
+      "visible_scope": "full_text"
+    },
+    {
+      "id": "A-ND-NRV2-2026W48-2",
+      "publication_id": "newsday",
+      "person_id": null,
+      "byline": "Reuters",
+      "headline": "Naspers reports strong financial results",
+      "url": "https://newsday.co.za/business/43060/naspers-reports-strong-financial-results/",
+      "published_at": "2026-11-25T15:14:51+02:00",
+      "published_at_sast": "2026-11-25T15:14:51+02:00",
+      "access": "full_text_curl",
+      "body_chars": 6154,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W48",
+      "draw_index": 2,
+      "visible_scope": "full_text"
+    },
+    {
+      "id": "A-ND-NRV2-2026W49-1",
+      "publication_id": "newsday",
+      "person_id": "newsday_desk",
+      "byline": "Newsday",
+      "headline": "Unity among black parties to never allow whites to be in government in South Africa again",
+      "url": "https://newsday.co.za/south-africa/45656/unity-among-black-parties-to-never-allow-whites-to-be-in-government-in-south-africa-again/",
+      "published_at": "2026-12-02T10:49:00+02:00",
+      "published_at_sast": "2026-12-02T10:49:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7930,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W49",
+      "draw_index": 1,
+      "visible_scope": "full_text"
+    },
+    {
+      "id": "A-ND-NRV2-2026W49-2",
+      "publication_id": "newsday",
+      "person_id": null,
+      "byline": "Adelle Jansen",
+      "headline": "Only 481 of 2,287 South African schools that need urgent sanitation fixes received approval for repairs",
+      "url": "https://newsday.co.za/south-africa/44813/only-481-of-2287-south-african-schools-that-need-urgent-sanitation-fixes-received-approval-for-repairs/",
+      "published_at": "2026-12-01T14:03:00+02:00",
+      "published_at_sast": "2026-12-01T14:03:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5582,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W49",
+      "draw_index": 2,
+      "visible_scope": "full_text"
+    },
+    {
+      "id": "A-ND-NRV2-2026W50-1",
+      "publication_id": "newsday",
+      "person_id": "newsday_desk",
+      "byline": "Newsday",
+      "headline": "Panyaza Lesufi will destroy the ANC and preside over its funeral – Solly Msimanga",
+      "url": "https://newsday.co.za/south-africa/46243/panyaza-lesufi-will-destroy-the-anc-and-preside-over-its-funeral-solly-msimanga/",
+      "published_at": "2026-12-10T05:59:00+02:00",
+      "published_at_sast": "2026-12-10T05:59:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7098,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W50",
+      "draw_index": 1,
+      "visible_scope": "full_text"
+    },
+    {
+      "id": "A-ND-NRV2-2026W50-2",
+      "publication_id": "newsday",
+      "person_id": null,
+      "byline": "Partner",
+      "headline": "You cannot digitise the customer journey while ignoring the employee journey",
+      "url": "https://newsday.co.za/industry-news/47622/you-cannot-digitise-the-customer-journey-while-ignoring-the-employee-journey/",
+      "published_at": "2026-12-07T10:19:51+02:00",
+      "published_at_sast": "2026-12-07T10:19:51+02:00",
+      "access": "full_text_curl",
+      "body_chars": 9031,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W50",
+      "draw_index": 2,
+      "visible_scope": "full_text"
     }
   ],
   "public_posts": [
@@ -1315,6 +1480,42 @@
       "published_at": "2026-06-15T14:17:01+02:00",
       "text": "DA leader Geordin Hill-Lewis said years of ANC mismanagement and corruption destroyed every government department in South Africa.",
       "sample_frame": "counter_pull"
+    },
+    {
+      "id": "2125885042127679501",
+      "person_id": "newsday_desk",
+      "publication_id": "newsday",
+      "platform": "x",
+      "handle": "NewsdayZA",
+      "url": "https://x.com/NewsdayZA/status/2125885042127679501",
+      "text": "The Ditsobotla Local Municipality has reelected the ANC to power despite the fact that it collapsed under the same party's rule.",
+      "posted_at": "2026-11-26T09:31:05.000Z",
+      "posted_at_sast": "2026-11-26T11:31:05+02:00",
+      "repost_of_post_id": null,
+      "fetched_at": "2026-12-10T09:54:21+02:00",
+      "verification_status": "verified_x_get_users_posts",
+      "credit": null,
+      "sample_frame": "purposive",
+      "fetched_at_precision": "second",
+      "fetched_at_note": "Time the X API response was saved (get_users_posts), SAST."
+    },
+    {
+      "id": "2127751583572144216",
+      "person_id": "newsday_desk",
+      "publication_id": "newsday",
+      "platform": "x",
+      "handle": "NewsdayZA",
+      "url": "https://x.com/NewsdayZA/status/2127751583572144216",
+      "text": "The Kouga Local Municipality went from the worst-performing municipality in the Eastern Cape to the best after it changed from the ANC to the DA.",
+      "posted_at": "2026-12-01T13:08:03.000Z",
+      "posted_at_sast": "2026-12-01T15:08:03+02:00",
+      "repost_of_post_id": null,
+      "fetched_at": "2026-12-10T09:54:21+02:00",
+      "verification_status": "verified_x_get_users_posts",
+      "credit": null,
+      "sample_frame": "purposive",
+      "fetched_at_precision": "second",
+      "fetched_at_note": "Time the X API response was saved (get_users_posts), SAST."
     }
   ],
   "balanced_controls": [
@@ -1681,6 +1882,54 @@
       "note": "Coded under METHODOLOGY 0.5 from a free fetch of the locked neutral_random_v1 draw. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v1"
+    },
+    {
+      "article_id": "A-ND-NRV2-2026W47-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-ND-NRV2-2026W47-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-ND-NRV2-2026W48-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-ND-NRV2-2026W48-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-ND-NRV2-2026W49-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-ND-NRV2-2026W50-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
     }
   ],
   "findings": [
@@ -1711,7 +1960,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-02",
@@ -1740,7 +1990,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-03",
@@ -1769,7 +2020,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-04",
@@ -1798,7 +2050,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-05",
@@ -1827,7 +2080,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-06",
@@ -1856,7 +2110,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "control"
+      "accountability_status": "control",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-07",
@@ -1885,7 +2140,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-08",
@@ -1914,7 +2170,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-09",
@@ -1943,7 +2200,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-10",
@@ -1972,7 +2230,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-11",
@@ -2001,7 +2260,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-12",
@@ -2030,7 +2290,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-13",
@@ -2059,7 +2320,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-14",
@@ -2088,7 +2350,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "legacy_neutral",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-15",
@@ -2117,7 +2380,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "legacy_neutral",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-16",
@@ -2146,7 +2410,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-17",
@@ -2175,7 +2440,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-18",
@@ -2204,7 +2470,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-19",
@@ -2233,7 +2500,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-20",
@@ -2262,7 +2530,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-21",
@@ -2291,7 +2560,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-22",
@@ -2320,7 +2590,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "legacy_neutral",
-      "accountability_status": "control"
+      "accountability_status": "control",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-23",
@@ -2349,7 +2620,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "counter_pull",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-NRV1-01",
@@ -2376,7 +2648,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "neutral_random",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-NRV1-02",
@@ -2403,7 +2676,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "neutral_random",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-NRV1-03",
@@ -2430,7 +2704,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "neutral_random",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-NRV1-04",
@@ -2457,7 +2732,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "neutral_random",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-NRV1-05",
@@ -2484,7 +2760,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "neutral_random",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-NRV1-06",
@@ -2511,7 +2788,8 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "neutral_random",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
     },
     {
       "id": "F-ND-NRV1-07",
@@ -2538,7 +2816,163 @@
       "publication_id": "newsday",
       "credit": null,
       "sample_frame": "neutral_random",
-      "accountability_status": "bias"
+      "accountability_status": "bias",
+      "visible_scope": "full_text"
+    },
+    {
+      "public_post_id": null,
+      "article_id": "A-ND-NRV2-2026W49-1",
+      "person_id": "newsday_desk",
+      "target_inferred": true,
+      "target_context_quote": "There were also repeated calls from Herman Mashaba for black solidarity and unity. That is what drove this coalition,",
+      "credit": null,
+      "access_limit": null,
+      "id": "F-ND-NRV2-01",
+      "actor": "ActionSA",
+      "direction": "AGAINST",
+      "driver": "headline_body_gap",
+      "quote": "Unity among black parties to never allow whites to be in government in South Africa again",
+      "url": "https://newsday.co.za/south-africa/45656/unity-among-black-parties-to-never-allow-whites-to-be-in-government-in-south-africa-again/",
+      "published_at": "2026-12-02T10:49:00+02:00",
+      "published_at_sast": "2026-12-02T10:49:00+02:00",
+      "fact_label": "Alleged",
+      "byline": "Newsday",
+      "sample_frame": "neutral_random",
+      "accountability_status": "bias",
+      "steelman_for": "The first sentence of the body attributes the claim to Helen Zille and names the SABC interview it came from. A senior political figure accusing the governing coalition of racial mobilisation is newsworthy, and the headline paraphrases what she said.",
+      "steelman_against": "The headline states a racial-motive claim as fact in the outlet’s own voice, with no attribution. The body rests on one source, a political rival of the parties concerned, and carries no response from ActionSA, the ANC, the EFF or MK.",
+      "evidence_notes": "Quote Proven in the free fetch of the 2 December 2026 Newsday desk article (neutral_random_v2 slot newsday 2026-W49 #1). That Zille made the claim in an SABC interview is Alleged as reported by Newsday. Whether the coalition parties aimed to keep white people out of government is Not established. Target inferred from the body line quoted in target_context_quote. Secondary driver noted: missing right of reply (see F-ND-NRV2-02).",
+      "weight": 1.5,
+      "signed_score": -1.5,
+      "methodology_version": "0.5-draft",
+      "coder": "mediawatch-sa-030",
+      "created_at": "2026-12-10T10:11:50+02:00",
+      "publication_id": "newsday",
+      "visible_scope": "full_text"
+    },
+    {
+      "public_post_id": null,
+      "article_id": "A-ND-NRV2-2026W49-1",
+      "person_id": "newsday_desk",
+      "target_inferred": false,
+      "target_context_quote": null,
+      "credit": null,
+      "access_limit": null,
+      "id": "F-ND-NRV2-02",
+      "actor": "ANC",
+      "direction": "AGAINST",
+      "driver": "missing_right_of_reply",
+      "quote": "The ANC has transformed into a racial party",
+      "url": "https://newsday.co.za/south-africa/45656/unity-among-black-parties-to-never-allow-whites-to-be-in-government-in-south-africa-again/",
+      "published_at": "2026-12-02T10:49:00+02:00",
+      "published_at_sast": "2026-12-02T10:49:00+02:00",
+      "fact_label": "Alleged",
+      "byline": "Newsday",
+      "sample_frame": "neutral_random",
+      "accountability_status": "bias",
+      "steelman_for": "The line is a crosshead taken from Zille’s interview, and the body sets out her reasoning in her own words. Reporting what a DA leader said about a rival party is ordinary political news.",
+      "steelman_against": "A serious adverse characterisation of the ANC is run as a crosshead and the piece shows no approach to the ANC and no ANC response, although the ANC is a party to the coalition being criticised.",
+      "evidence_notes": "Quote Proven in the free fetch (crosshead text). The characterisation is Zille’s and is Alleged. No ANC comment appears in the fetched body.",
+      "weight": 1.5,
+      "signed_score": -1.5,
+      "methodology_version": "0.5-draft",
+      "coder": "mediawatch-sa-030",
+      "created_at": "2026-12-10T10:11:50+02:00",
+      "publication_id": "newsday",
+      "visible_scope": "full_text"
+    },
+    {
+      "public_post_id": null,
+      "article_id": "A-ND-NRV2-2026W50-1",
+      "person_id": "newsday_desk",
+      "target_inferred": false,
+      "target_context_quote": null,
+      "credit": null,
+      "access_limit": null,
+      "id": "F-ND-NRV2-03",
+      "actor": "Panyaza Lesufi",
+      "direction": "AGAINST",
+      "driver": "missing_right_of_reply",
+      "quote": "“This is why he will try to bring everyone around the table so he can feed them poison and lies, saying he is not the enemy, and that the DA is the enemy,”",
+      "url": "https://newsday.co.za/south-africa/46243/panyaza-lesufi-will-destroy-the-anc-and-preside-over-its-funeral-solly-msimanga/",
+      "published_at": "2026-12-10T05:59:00+02:00",
+      "published_at_sast": "2026-12-10T05:59:00+02:00",
+      "fact_label": "Alleged",
+      "byline": "Newsday",
+      "sample_frame": "neutral_random",
+      "accountability_status": "bias",
+      "steelman_for": "The headline and body attribute every adverse line to named speakers (Solly Msimanga and the analyst Prince Mashele), and the piece notes that Lesufi has denied interest in the ANC presidency.",
+      "steelman_against": "Accusations that the Gauteng Premier will \"feed them poison and lies\" come from a DA rival, the second voice is also adverse, and there is no response from Lesufi or the ANC. The denial mentioned concerns his ambitions, not the accusation.",
+      "evidence_notes": "Quote Proven in the free fetch of the 10 December 2026 Newsday desk article (neutral_random_v2 slot newsday 2026-W50 #1). The accusation is Msimanga’s and is Alleged. Lesufi is a public office-holder and is recorded as a person-actor. The crosshead \"The ANC is a dead party, killed by corruption, incompetence, and arrogance\" is attributed in the body to Prince Mashele; no separate finding was added for it.",
+      "weight": 1.5,
+      "signed_score": -1.5,
+      "methodology_version": "0.5-draft",
+      "coder": "mediawatch-sa-030",
+      "created_at": "2026-12-10T10:11:50+02:00",
+      "publication_id": "newsday",
+      "visible_scope": "full_text"
+    },
+    {
+      "public_post_id": "2125885042127679501",
+      "article_id": null,
+      "person_id": "newsday_desk",
+      "target_inferred": false,
+      "target_context_quote": null,
+      "credit": null,
+      "access_limit": null,
+      "id": "F-ND-V2X-01",
+      "url": "https://x.com/NewsdayZA/status/2125885042127679501",
+      "published_at": "2026-11-26T09:31:05.000Z",
+      "published_at_sast": "2026-11-26T11:31:05+02:00",
+      "sample_frame": "purposive",
+      "byline": "Newsday",
+      "actor": "ANC",
+      "direction": "AGAINST",
+      "driver": "framing",
+      "quote": "The Ditsobotla Local Municipality has reelected the ANC to power despite the fact that it collapsed under the same party's rule.",
+      "fact_label": "Alleged",
+      "accountability_status": "bias",
+      "steelman_for": "A desk teaser for a Newsday report on a council vote; the ANC’s record in Ditsobotla is a matter of public reporting.",
+      "steelman_against": "The outlet’s own voice states a causal judgement (\"collapsed under the same party’s rule\") as settled fact and frames voters’ choice with \"despite\".",
+      "evidence_notes": "Post text Proven via X API (10 Dec 2026). The claim that the municipality collapsed under ANC rule is Alleged here: it was not independently checked in this change, and the linked article was not coded.",
+      "weight": 1.0,
+      "signed_score": -1.0,
+      "methodology_version": "0.5-draft",
+      "coder": "mediawatch-sa-030",
+      "created_at": "2026-12-10T10:11:50+02:00",
+      "publication_id": "newsday",
+      "visible_scope": "full_text"
+    },
+    {
+      "public_post_id": "2127751583572144216",
+      "article_id": null,
+      "person_id": "newsday_desk",
+      "target_inferred": false,
+      "target_context_quote": null,
+      "credit": null,
+      "access_limit": null,
+      "id": "F-ND-V2X-02",
+      "url": "https://x.com/NewsdayZA/status/2127751583572144216",
+      "published_at": "2026-12-01T13:08:03.000Z",
+      "published_at_sast": "2026-12-01T15:08:03+02:00",
+      "sample_frame": "purposive",
+      "byline": "Newsday",
+      "actor": "DA",
+      "direction": "FOR",
+      "driver": "framing",
+      "quote": "The Kouga Local Municipality went from the worst-performing municipality in the Eastern Cape to the best after it changed from the ANC to the DA.",
+      "fact_label": "Alleged",
+      "accountability_status": "bias",
+      "steelman_for": "A desk teaser for a Newsday report; Kouga’s change of governing party and its later rankings can be reported as news.",
+      "steelman_against": "The outlet’s own voice attributes the turnaround to the change from the ANC to the DA (\"after it changed\"), a causal claim the teaser does not support, and names no ranking source.",
+      "evidence_notes": "Post text Proven via X API (10 Dec 2026). The rankings and the causal link are Alleged: not independently checked in this change, and the linked article was not coded.",
+      "weight": 1.0,
+      "signed_score": 1.0,
+      "methodology_version": "0.5-draft",
+      "coder": "mediawatch-sa-030",
+      "created_at": "2026-12-10T10:11:50+02:00",
+      "publication_id": "newsday",
+      "visible_scope": "full_text"
     }
   ]
 }

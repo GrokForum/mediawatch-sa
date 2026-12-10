@@ -1,3 +1,28 @@
 logged_at_sast,host,url,error_type,error,outlet_id,run_id
 2026-11-20T20:33:34+0200,www.saps.gov.za,https://www.saps.gov.za/services/crimestats.php,tls,URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)>,saps,collect-2026-11-20T2022+0200
 2026-11-20T20:33:34+0200,feeds.24.com,https://feeds.24.com/articles/news24/topstories/rss,tls,URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>,news24,collect-2026-11-20T2022+0200
+2026-12-10T09:50:56+0200,www.saps.gov.za,https://www.saps.gov.za/services/crimestats.php,tls,URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1029)>,saps,collect-030-2026-12-10
+2026-12-10T09:50:56+0200,feeds.24.com,https://feeds.24.com/articles/news24/topstories/rss,tls,URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)>,news24,collect-030-2026-12-10
+2026-12-10T09:52:01+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/20,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:02+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/21,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:04+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/22,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:05+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/23,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:06+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/24,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:08+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/25,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:09+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/26,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:10+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/27,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:11+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/28,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:12+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/29,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:13+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/11/30,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:14+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/1,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:15+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/2,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:17+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/3,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:18+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/4,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:19+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/5,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:21+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/6,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:22+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/7,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:23+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/8,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:24+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/9,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:52:24+0200,www.news24.com,https://www.news24.com/news24/sitemapindex/0/2026/12/10,HTTPError,HTTPError: HTTP Error 404: Not Found,news24,collect-030-2026-12-10
+2026-12-10T09:53:16+0200,www.saps.gov.za,https://www.saps.gov.za/services/crimestats.php,tls,URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1029)>,saps,collect-030-news24-2026-12-10
+2026-12-10T09:53:16+0200,feeds.24.com,https://feeds.24.com/articles/news24/topstories/rss,tls,URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)>,news24,collect-030-news24-2026-12-10
