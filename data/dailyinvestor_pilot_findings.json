@@ -35,7 +35,7 @@
         "Trump/US"
       ]
     },
-    "updated_at_sast": "2026-11-20T21:15:00+02:00",
+    "updated_at_sast": "2026-12-10T12:00:00+02:00",
     "chg_mw_009": {
       "algorithm_id": "neutral_random_v1",
       "window": "2026-05-01/2026-11-20",
@@ -43,6 +43,19 @@
       "added_clean": 58,
       "added_findings": 1,
       "note": "v1_draw articles count in the sample denominator even when coded clean. Historical scores were not rewritten."
+    },
+    "chg_mw_030": {
+      "algorithm_id": "neutral_random_v2",
+      "window": "2026-11-20/2026-12-10",
+      "added_articles": 8,
+      "added_clean": 8,
+      "added_public_posts": 0,
+      "added_findings": 0,
+      "replaced_slots": 0,
+      "note": "v2_draw articles count in the v2 sample denominator even when coded clean. Public posts are a full read of the tracked accounts’ timelines in the window (sample_frame purposive).",
+      "x_notes": [
+        "@BiankeNeethling and @alishiaseckam: 0 posts in the window. @DailyInvestorSA: 278 posts read; no driver fired in the outlet’s own voice."
+      ]
     }
   },
   "articles": [
@@ -1347,6 +1360,150 @@
       "algorithm_id": "neutral_random_v1",
       "iso_week": "2026-W47",
       "draw_index": 2
+    },
+    {
+      "id": "A-DI-NRV2-2026W47-1",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Kirsten Minnaar",
+      "headline": "The South African woman who was rejected as a flight attendant and then started her own airline with VIP charters and specialised helicopters",
+      "url": "https://dailyinvestor.com/business/165820/the-south-african-woman-who-was-rejected-as-a-flight-attendant-and-then-started-her-own-airline-with-vip-charters-and-specialised-helicopters/",
+      "published_at": "2026-11-22T07:00:00+02:00",
+      "published_at_sast": "2026-11-22T07:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 6520,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W47",
+      "draw_index": 1
+    },
+    {
+      "id": "A-DI-NRV2-2026W47-2",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Kirsten Minnaar",
+      "headline": "Popular shopping mall in a South African coastal town getting a makeover after it was destroyed by a fire",
+      "url": "https://dailyinvestor.com/property/165773/popular-shopping-mall-in-a-south-african-coastal-town-getting-a-makeover-after-it-was-destroyed-by-a-fire/",
+      "published_at": "2026-11-21T11:00:00+02:00",
+      "published_at_sast": "2026-11-21T11:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5762,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W47",
+      "draw_index": 2
+    },
+    {
+      "id": "A-DI-NRV2-2026W48-1",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Bianke Neethling",
+      "headline": "One South African municipality with 98,387 residents owes Eskom R2.2 billion",
+      "url": "https://dailyinvestor.com/energy/166740/one-south-african-municipality-with-98387-residents-owes-eskom-r2-2-billion/",
+      "published_at": "2026-11-26T08:01:32+02:00",
+      "published_at_sast": "2026-11-26T08:01:32+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7124,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W48",
+      "draw_index": 1
+    },
+    {
+      "id": "A-DI-NRV2-2026W48-2",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Staff Writer",
+      "headline": "Minister Tau rejects calls to scrap BEE, and Nvidia adds $2 trillion on CEO return",
+      "url": "https://dailyinvestor.com/investing/166373/minister-tau-rejects-calls-to-scrap-bee-and-nvidia-adds-2-trillion-on-ceo-return/",
+      "published_at": "2026-11-24T09:15:00+02:00",
+      "published_at_sast": "2026-11-24T09:15:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5263,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W48",
+      "draw_index": 2
+    },
+    {
+      "id": "A-DI-NRV2-2026W49-1",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Bianke Neethling",
+      "headline": "The government made R50,196 for each of the 340 commercial farms it leased to new farmers over the past five years",
+      "url": "https://dailyinvestor.com/south-africa/168039/the-government-made-r50196-for-each-of-the-340-commercial-farms-it-leased-to-new-farmers-over-the-past-five-years/",
+      "published_at": "2026-12-04T06:00:00+02:00",
+      "published_at_sast": "2026-12-04T06:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7007,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W49",
+      "draw_index": 1
+    },
+    {
+      "id": "A-DI-NRV2-2026W49-2",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Staff Writer",
+      "headline": "Clicks CEO kisses a bonus goodbye, and Louis Vuitton gets a new boss",
+      "url": "https://dailyinvestor.com/investing/167556/clicks-ceo-kisses-a-bonus-goodbye-and-louis-vuitton-gets-a-new-boss/",
+      "published_at": "2026-12-01T09:30:00+02:00",
+      "published_at_sast": "2026-12-01T09:30:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5339,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W49",
+      "draw_index": 2
+    },
+    {
+      "id": "A-DI-NRV2-2026W50-1",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Shaun Jacobs",
+      "headline": "Edward Kieswetter explains how SARS went from zero to hero",
+      "url": "https://dailyinvestor.com/finance/168182/edward-kieswetter-explains-how-sars-went-from-zero-to-hero/",
+      "published_at": "2026-12-07T18:00:00+02:00",
+      "published_at_sast": "2026-12-07T18:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7478,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W50",
+      "draw_index": 1
+    },
+    {
+      "id": "A-DI-NRV2-2026W50-2",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Bianke Neethling",
+      "headline": "South Africa is getting a new medical scheme for the first time in 20 years",
+      "url": "https://dailyinvestor.com/business/169365/south-africa-is-getting-a-new-medical-scheme-for-the-first-time-in-20-years/",
+      "published_at": "2026-12-09T15:58:11+02:00",
+      "published_at_sast": "2026-12-09T15:58:11+02:00",
+      "access": "full_text_curl",
+      "body_chars": 4062,
+      "note": "Coded in CHG-MW-030 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw (algorithm_id neutral_random_v2).",
+      "sample_frame": "neutral_random",
+      "v2_draw": true,
+      "algorithm_id": "neutral_random_v2",
+      "iso_week": "2026-W50",
+      "draw_index": 2
     }
   ],
   "public_posts": [
@@ -1852,6 +2009,62 @@
       "note": "Coded under METHODOLOGY 0.5 from a free fetch of the locked neutral_random_v1 draw. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v1"
+    },
+    {
+      "article_id": "A-DI-NRV2-2026W47-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2"
+    },
+    {
+      "article_id": "A-DI-NRV2-2026W47-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2"
+    },
+    {
+      "article_id": "A-DI-NRV2-2026W48-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2"
+    },
+    {
+      "article_id": "A-DI-NRV2-2026W48-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2"
+    },
+    {
+      "article_id": "A-DI-NRV2-2026W49-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2"
+    },
+    {
+      "article_id": "A-DI-NRV2-2026W49-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2"
+    },
+    {
+      "article_id": "A-DI-NRV2-2026W50-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2"
+    },
+    {
+      "article_id": "A-DI-NRV2-2026W50-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v2"
     }
   ],
   "findings": [
