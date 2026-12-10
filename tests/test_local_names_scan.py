@@ -69,3 +69,30 @@ def test_view_scan_ignores_hrefs_but_not_link_text():
     assert vps.ATTR_RE.sub(" ", '<a href="https://x.example/zzqtestname-story/">Outlet, 1 Dec 2026</a>').count("zzqtestname") == 0
     assert m.count_lines(vps.ATTR_RE.sub(" ", '<a href="https://x.example/a/">zzqtestname story</a>')) == 1
     assert vps.is_locator("https://x.example/zzqtestname/") and not vps.is_locator("zzqtestname said")
+
+
+def test_locator_is_only_a_whole_url_or_path(tmp_path):
+    """Privacy review of 48f2dc1, concern 2: a cell that starts with a URL but goes on is our own text."""
+    assert vps.is_locator("https://x.example/a")
+    assert vps.is_locator("  http://x.example/a  ")
+    assert vps.is_locator("fetched_articles/neutral_random_v1/a.txt")
+    assert not vps.is_locator("https://x.example/a zzqtestname said")
+    assert not vps.is_locator("see https://x.example/a")
+    assert not vps.is_locator("")
+
+    m = name_match.Matcher(["zzqtestname"])
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "t.json").write_text(json.dumps({
+        "articles": [
+            {"url": "https://x.example/zzqtestname-only-in-url/"},
+            {"note": "https://x.example/a zzqtestname said"},
+        ]
+    }), encoding="utf-8")
+    (tmp_path / "data" / "t.csv").write_text(
+        'url,note\nhttps://x.example/zzqtestname-only-in-url/,"https://x.example/b zzqtestname said"\n',
+        encoding="utf-8")
+    import subprocess
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "data"], cwd=tmp_path, check=True)
+    hits = vps.own_text_hits(m, tmp_path)
+    assert hits == {"data/t.csv": 1, "data/t.json": 1}, hits

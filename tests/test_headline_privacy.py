@@ -103,7 +103,12 @@ def data_values():
         else:
             continue
         for v in vals:
-            if v and not v.startswith(("http", "fetched_articles/")) and len(v) < 3000:
+            if not v:
+                continue
+            # Owner rule of 10 Dec 2026 (rule 2): a source URL is kept, so URLs inside a cell are
+            # removed before the scan; text before or after a URL in the same cell is still scanned.
+            v = strip_urls(v)
+            if v.strip() and not is_stored_path(v) and len(v) < 3000:
                 yield p.name, v
 
 
@@ -274,11 +279,26 @@ def test_every_anonymised_article_has_a_register_row():
 
 
 URL_FIELDS = frozenset({"url", "source_url", "original_url", "final_url", "text_relpath"})
+URL_IN_TEXT_RE = re.compile(r"https?://\S+")
+STORED_PATH_RE = re.compile(r"fetched_articles/\S+")
+
+
+def strip_urls(text):
+    """Remove http(s) URLs so a slug inside a source URL is not treated as our own text (rule 2)."""
+    return URL_IN_TEXT_RE.sub(" ", text)
+
+
+def is_stored_path(value):
+    return STORED_PATH_RE.fullmatch(value.strip()) is not None
 
 
 def _is_locator(field, value):
+    """URL cells and stored-text paths keep the full source (rule 2). Only a cell that is wholly a
+    URL or path is a locator; a cell that starts with a URL and goes on is scanned after stripping."""
     v = value.strip()
-    return field in URL_FIELDS or v.startswith(("http://", "https://", "fetched_articles/"))
+    if STORED_PATH_RE.fullmatch(v) or URL_IN_TEXT_RE.fullmatch(v):
+        return True
+    return field in URL_FIELDS and not re.search(r"\s", v)
 
 
 def test_withheld_slugs_only_in_url_cells_and_hrefs(site):
@@ -304,8 +324,9 @@ def test_withheld_slugs_only_in_url_cells_and_hrefs(site):
             bad += [(rel, "(file text)", i) for i, slug in slugs.items() if slug in text]
             continue
         for field, value in cells:
+            own = value if _is_locator(field, value) else strip_urls(value)
             for i, slug in slugs.items():
-                if slug in value and not _is_locator(field, value):
+                if slug in own and not _is_locator(field, value):
                     bad.append((rel, field, i))
     for p in site.rglob("*"):
         if p.is_file():

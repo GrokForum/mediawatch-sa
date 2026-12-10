@@ -171,14 +171,15 @@ def detect_paywalled(doc, register_urls):
         reasons = []
         if f.get("access_limit"):
             reasons.append(f"finding access_limit={f['access_limit']}")
-        if f.get("visible_scope") == "free_portion" and not f.get("access_limit"):
-            # Owner rule, 10 Dec 2026: coded from the free portion a non-subscriber sees; in scope.
-            continue
+        # Owner rule, 10 Dec 2026: a finding coded from the free portion a non-subscriber sees is in
+        # scope, so its article's access label "free_portion" is not a paywall reason. Every other
+        # check still runs for it, including the paywall register (CHG-MW-030c, review finding 11).
+        free_portion = f.get("visible_scope") == "free_portion" and not f.get("access_limit")
         a = arts.get(f.get("article_id"))
         if a:
             acc, note = a.get("access"), (a.get("access_note") or "")
             free_note = "isaccessibleforfree=true" in note.lower()
-            if acc and acc not in FREE_ACCESS and not free_note:
+            if acc and acc not in FREE_ACCESS and not free_note and not (free_portion and acc == "free_portion"):
                 reasons.append(f"article access={acc}")
             if "paywall" in note.lower():
                 reasons.append("article access_note mentions paywall")
@@ -186,6 +187,12 @@ def detect_paywalled(doc, register_urls):
                 reasons.append("article listed in paywall_register.csv")
         if norm_url(f.get("url")) in register_urls and f.get("article_id"):
             reasons.append("finding URL listed in paywall_register.csv")
+        if free_portion and any("paywall_register.csv" in r for r in reasons):
+            # Ambiguous: the finding says free portion, the register says paywalled. Fail the build
+            # instead of silently including or excluding it; an owner decision resolves it.
+            raise BuildError(
+                f"{f['id']}: visible_scope=free_portion but listed in paywall_register.csv; needs an owner decision"
+            )
         if reasons:
             out[f["id"]] = "; ".join(dict.fromkeys(reasons))
     return out

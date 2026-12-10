@@ -69,9 +69,13 @@ def list_hmac(terms: list[str], salt: str) -> str:
     return hmac.new(salt.encode(), "\n".join(keys).encode(), hashlib.sha256).hexdigest()[:32]
 
 
+LOCATOR_RE = re.compile(r"(?:https?://\S+|fetched_articles/\S+)")
+
+
 def is_locator(value: str) -> bool:
-    v = value.strip()
-    return v.startswith(("http://", "https://", "fetched_articles/"))
+    """True only when the whole value is one URL or stored-text path. A value that starts with a URL
+    and continues with other text is our own text and is scanned (after the URL is stripped)."""
+    return LOCATOR_RE.fullmatch(value.strip()) is not None
 
 
 def _json_strings(o):

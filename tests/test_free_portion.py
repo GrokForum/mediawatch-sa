@@ -110,3 +110,31 @@ def test_free_portion_pages_say_so(tmp_path):
 def test_schema_declares_visible_scope():
     s = json.loads((DATA / "schema.json").read_text(encoding="utf-8"))
     assert s["properties"]["findings"]["items"]["properties"]["visible_scope"]["enum"] == ["full_text", "free_portion"]
+
+
+def _fp_doc(register_hit=False, access="free_portion", access_note=None):
+    art = {"id": "A-X", "url": "https://example.test/locked-piece", "access": access}
+    if access_note:
+        art["access_note"] = access_note
+    doc = {
+        "articles": [art],
+        "findings": [{"id": "F-X", "article_id": "A-X", "url": art["url"], "visible_scope": "free_portion"}],
+    }
+    reg = {build_site.norm_url(art["url"])} if register_hit else set()
+    return doc, reg
+
+
+def test_free_portion_finding_is_in_scope_but_still_checked_against_the_register():
+    doc, reg = _fp_doc()
+    assert build_site.detect_paywalled(doc, reg) == {}  # owner rule: free portion is in scope
+
+
+def test_free_portion_finding_listed_in_paywall_register_fails_loudly():
+    doc, reg = _fp_doc(register_hit=True)
+    with pytest.raises(build_site.BuildError, match="paywall_register"):
+        build_site.detect_paywalled(doc, reg)
+
+
+def test_free_portion_finding_with_paywall_note_is_still_detected():
+    doc, reg = _fp_doc(access_note="paywalled body")
+    assert "F-X" in build_site.detect_paywalled(doc, reg)

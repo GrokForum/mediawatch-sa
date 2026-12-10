@@ -30,7 +30,7 @@ def test_v2_articles_match_fetch_status():
         assert len(v2) == 8, pid
         for a in v2:
             assert a["algorithm_id"] == "neutral_random_v2"
-            assert a["sample_frame"] == "neutral_random"
+            assert a["sample_frame"] in ("neutral_random", "replacement_after_locked")
             assert not a.get("v1_draw")
             assert a["access"] == "full_text_curl"
             got.add((pid, a["url"]))

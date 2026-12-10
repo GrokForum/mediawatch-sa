@@ -43,7 +43,7 @@ The v1 dated sitemap pattern (`/news24/sitemapindex/0/{y}/{m}/{d}`) now redirect
 | Outlet | Candidates in window | Slots | URLs tried | Locked at source (first pass) | Skipped as not an article | Coded |
 |---|---|---|---|---|---|---|
 | The Citizen | 1,703 | 8 | 9 | 0 | 1 (site home page) | 8 |
-| News24 | 966 | 8 | 48 | 40 (`paywall_access` locked; coded from the free portion in revision 2) | 0 | 8 free text + 40 free portion (7 in draw slots, 33 `replacement_after_locked`) |
+| News24 | 966 | 8 | 48 | 40 (`paywall_access` locked; coded from the free portion in revision 2) | 0 | 8 free text + 40 free portion (8 in the `neutral_random` frame, one per slot: 1 free drawn + 7 locked drawn; 40 `replacement_after_locked`: 33 locked tries + 7 free-text replacement picks, see the second-review fix) |
 | Daily Maverick | 742 | 8 | 8 | 0 | 0 | 8 |
 | Newsday | 203 | 8 | 8 | 0 | 0 | 8 |
 | Daily Investor | 196 | 8 | 8 | 0 | 0 | 8 |
@@ -211,7 +211,45 @@ Also: places stay at town or police-station level, convicted people may be named
   - `source_cell` always links.
 - **Unchanged.** The staged-denylist check (private-names list) and the kit are unchanged.
 
-**Relation to CHG-MW-032.** That change scrubs v1 slugs with salted tokens. Under this rule the v1 candidates table is private instead. Its token version is the one pinned at 132469fa, so its re-pin is kept, but its tracked-file attestation and scrub tooling are not carried here. When both land, its attestation file and scan script need to be reconciled with `scripts/view_privacy_scan.py`.
+**Relation to CHG-MW-032.** That change scrubs v1 slugs with salted tokens. Under this rule the v1 candidates table is private instead. Its token version is the one pinned at 132469fa, so its re-pin is kept, but its tracked-file attestation and scrub tooling are not carried here.
+
+**CHG-MW-032 is dropped and will not be merged.** This change therefore owns the v1 pin: `candidates_sha256` stays at `132469facd6fc6bf520300a1ff7d97c2286d43297bfec296a9b421edfe6d515f`, verified against the local copy of that table. There is no reconciliation with 032's attestation or scrub tooling to do.
+
+**CHG-MW-029b will be rebuilt on top of this change.** Its fixes to `tests/test_free_portion.py` (lines 41, 45 and 65) and COL-02's `visible_portion`/sha belong in that rebuild, not here. This change does not touch them.
+
+## CHG-MW-030c: second-review fix (forward commit on `48f2dc1`)
+
+**Finding 3: replacement picks tagged `neutral_random`.** Of the 8 free-text News24 v2 articles, 7 are replacement picks (depths 3, 5, 5, 10, 3, 4 and 10), and only `A-N24-NRV2-2026W47-1` is an original drawn pick. In each of those 7 slots the original drawn pick was locked and is also coded, from its free portion (`A-N24-NRV2L-…-0`, `neutral_random`). So News24 showed 15 `neutral_random` v2 article rows for 8 slots. The 7 free-text replacement picks and their 7 coded-clean controls are now `replacement_after_locked`.
+
+| News24 v2 coded pages (48) | `neutral_random` | `replacement_after_locked` |
+|---|---|---|
+| Free text (8) | 1 (original drawn pick) | 7 (replacement picks) |
+| Free portion, locked tries (40) | 7 (original drawn picks) | 33 (replacement-sequence tries) |
+| **Total** | **8 (one per slot)** | **40** |
+
+- **Findings: no change.** The 7 retagged articles are all coded clean. No finding row, quote, label or score changes. The 3 Basson findings stay `replacement_after_locked`.
+- **Controls:** 7 coded-clean controls move from `neutral_random` to `replacement_after_locked`.
+- **Other outlets:** one Citizen v2 slot (`A-CIT-NRV2-2026W50-1`, depth 1) is also a replacement pick, but its original drawn pick was the outlet's home page and is not coded. The replacement fills the slot under the v1 replacement rule, so it stays `neutral_random`. The v1 replacements (38 articles) also stay `neutral_random`.
+- The slot of each coded v2 page is read from public files only: the v2 draw for original picks and the v2 fetch-status table for the slot of free-text picks; locked tries carry the slot in their id.
+
+**Finding 8: semantic CI tests.** New `tests/test_semantic_ci.py`, which runs without local files and reads only tracked files:
+- a v2 replacement pick re-tagged as `neutral_random` fails;
+- a v2 draw row edited fails against the committed `draw_sha256` in `neutral_random_v2.json` (the public draw output's pin; the private tables are not used);
+- `F-N24-V2X-PDT-04` with `target_inferred` reverted fails;
+- `quote_attribution` removed from a Basson free-portion finding fails.
+
+**Finding 11: `detect_paywalled`.** Before, a `free_portion` finding with no `access_limit` skipped every later check. Now only the article access label `free_portion` is not treated as a paywall reason (owner rule: free portion is in scope). The paywall-register and access-note checks still run. If such a finding is listed in `data/paywall_register.csv`, the build raises `BuildError` instead of silently including or excluding it. Tests cover the in-scope case, the register conflict (fails loudly) and a paywall access note. None of the 3 current free-portion findings is in the register, so the built site is unchanged.
+
+**Finding 4: averaging the score over free text plus free portion.** §5a.5 says free-text and free-portion **counts** are "never blended". It does not say whether a publication×actor **score** may average both. The site shows one score per row today, so it does average both. It cannot be told from §5a.5 whether that is intended; it is owner question 11. No score behaviour is changed.
+
+**Privacy review of `48f2dc1` (PASS_WITH_CONCERNS), folded into the same forward commit.**
+
+- **Locator test (concern 2).** `is_locator()` in `scripts/view_privacy_scan.py` skipped any data cell that *started* with `http`, so a listed name after a leading URL was never scanned. It now uses `fullmatch`: only a cell that is wholly one URL or one `fetched_articles/` path is a locator. `test_locator_is_only_a_whole_url_or_path` builds a throwaway git tree with such cells in JSON and CSV and checks they are scanned, while URL-only cells are not. Mutation (old `startswith` restored): that test fails.
+- **CI names check (concern 1).** Plainly: the CI names check is only a freshness fingerprint. The attestation is a plain hash over the tracked files. The reviewer added a listed name to `docs/STATUS.md`, recomputed the fingerprint by hand and wrote it into the attestation, and the CI view still passed. CI catches an honest forgotten re-scan, not a dishonest or careless one. The real names gate is the local run with both lists present. Moving the lists into a repository secret is a settings change and needs the owner; it is not done here.
+- **Slug tests and URLs (concern 4).** `test_withheld_text_absent_from_data` skipped a whole cell that started with `http`, and the slug test treated such a cell as a locator; both failed when a locked item's full URL sat in the middle of a text cell, which rule 2 allows. Now both remove http(s) URLs from a cell and scan the rest. A URL cell or stored-text path that is wholly a locator is still allowed. Mutation (locked item's full URL in the middle of a finding note): both tests pass. Mutation (leading URL followed by the slug words in a note): both tests fail.
+- **Public role of the person in the older commission row (concern, audit).** The older v1 row `A-DM-NRV1-2026W24-2` (Daily Maverick, 11 Jun 2026) names in its headline and slug a former senior police officer, a Major General who was deputy head of SAPS Crime Intelligence, in connection with the Madlanga Commission of Inquiry. Sources: the commission's own witness page, which lists that office, and the Wikipedia article on the officer. This is a public role, so our text is left as is. Two caveats for the owner: the officer has since been dismissed and is charged in court (not convicted), and the owner rule says accused people get initials in our text. The row is unchanged from `origin/main` and is outside this diff. Owner question 12 asks whether the rule on accused people applies to a former senior public official.
+- **Restored candidate rows: 28 or 27 (concern 9).** Both counts are right against different 030b commits. The 030b rebuild (`42c87d4`) replaced 27 v2 candidate URLs (its commit message says "27 v2 URLs"). The 030b fix commit (`e819224`) then switched to `withheld-<16 hex>` tokens and withheld 28 candidate rows (its message says "28 rows withheld"). The local restored candidates table is identical to the pre-withholding table (`eba39ea`). Compared with `42c87d4` it differs in 27 rows; compared with `e819224` it differs in 28. The "28" in this RFC and STATUS counts against the final 030b state (`e819224`). The other restored counts (3 draw, 3 fetch-status, 8 replacement-attempt rows, 8 article records) are unchanged.
+- **Kit.** The kit run recorded for this commit uses both local name lists, `--site-dir` and `--scan-tree` (file `CHG-MW-030c-kit-r2.txt`).
 
 ## Questions for the owner
 
@@ -225,6 +263,8 @@ Also: places stay at town or police-station level, convicted people may be named
 8. **Superseded (CHG-MW-030c):** under the owner rule of 10 Dec 2026, full URLs are kept and only our link text is masked. The candidate and replacement tables are private.
 9. News24 ANC is at *n*=8 (provisional; free text 6, free portion 2, and both free-portion findings are `replacement_after_locked`). Two more ANC findings would make it a scored figure. No finding was added to move a threshold. Is that acceptable to publish?
 10. Should a free summary that says the State, police or prison service "failed" in a crime case be coded FOR/AGAINST those institutions, or stay accountability reporting? It was left clean here, with no private names stored.
+11. **Open (CHG-MW-030c, second review):** under §5a.5, may a publication×actor score average free-text and free-portion findings together, or should scores be split by `visible_scope` as the counts are? The site shows one score per row today. §5a.5 does not settle it.
+12. **Open (privacy review of `48f2dc1`):** the older v1 row `A-DM-NRV1-2026W24-2` names a former senior police officer (former deputy head of SAPS Crime Intelligence) who is now charged. He held a public role, but the rule says accused people get initials. Does that rule apply to former senior public officials? Left as is until you decide.
 
 ## Rollback
 
