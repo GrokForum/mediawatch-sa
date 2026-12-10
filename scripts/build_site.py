@@ -10,8 +10,10 @@ static drill-down site into _site/ (gitignored):
 Hard rules enforced here (and re-checked by tests/test_site.py):
   * Primary meter only: FOR/AGAINST named actors. The secondary left/right
     meter is never read or rendered (hidden until the owner's GO).
-  * No paywalled content: findings tied to a paywalled piece are excluded from
-    pages and scores (owner rule, 17 Nov 2026). See data/paywall_exclusions.csv.
+  * Paywalled pieces are judged on what a non-subscriber sees (owner rule, 10 Dec 2026,
+    superseding the 17 Nov no-paywall rule). A finding coded from a free portion carries
+    visible_scope=free_portion and says so on its page. Findings listed in
+    data/paywall_exclusions.csv (coded under the old rule) stay excluded until an owner decision.
   * Fact labels only: Proven, Established, Alleged, Disputed, Not established.
   * Thresholds: score only when n >= 10; 5-9 provisional; under 5 findings only.
   * noindex on every page plus robots.txt Disallow: / (until a separate GO).
@@ -44,14 +46,13 @@ DATA = ROOT / "data"
 SITE_SRC = ROOT / "site"
 
 # RFC-CHG-MW-022: headlines that identify a private person or a minor are replaced at
-# the source (data/*) with a short anonymous summary. The publisher's article URL stays
-# as the source-link href, except where a child-identifying URL path would appear on the
-# page (owner decision, 5 Dec 2026, 23:59 SAST): use a headline-free publisher URL if one
-# is shown to resolve to the same article, otherwise attribution only (outlet and date,
-# no link). An item flagged child_identifying_slug may keep the publisher href only when
-# its id is on CHILD_SLUG_HREF_ALLOWLIST and it carries an owner_accepted_risk record
-# (owner ruling, 6 Dec 2026, 00:55 and 00:57 SAST). Visible link text for anonymised
-# items is the outlet name and the date.
+# the source (data/*) with a short anonymous summary.
+# RFC-CHG-MW-030 (owner privacy rule of 10 Dec 2026, replacing the 5 Dec child-victim rule):
+# privacy applies to what this site shows in its own words. The publisher's full article URL
+# always stays as the source-link href. Where the URL slug or headline would show a dead child
+# victim's name or school, or a private living person (an unconvicted accused, a complainant,
+# a living victim or a child), the visible link text is masked to "Outlet, D Mon YYYY"
+# (link_text_is_masked). There is no attribution-only (unlinked) source any more.
 WITHHELD_PREFIX = "[Headline withheld:"  # retired in page text; kept so tests can reject it
 
 
@@ -91,6 +92,8 @@ FRAME_NOTES = {
     "counter_pull": "deliberate search for the opposite direction",
     "external_seed": "re-verified outside seed",
     "purposive": "judgement sample, no pre-registered random rule (frame pending owner acceptance)",
+    "replacement_after_locked": ("News24 v2 replacement tries after a locked draw: the earliest-sorted unused "
+                                 "page of the week, not a random pick (CHG-MW-030b); kept out of neutral_random"),
 }
 # METHODOLOGY 8a option (b): weight locked neutral_random highest.
 # legacy_neutral is not treated as the locked v1 frame.
@@ -101,12 +104,19 @@ ROLLUP_B_WEIGHTS = {
     "purposive": 1.0,
     "external_seed": 1.0,
     "legacy_neutral": 1.0,
+    "replacement_after_locked": 1.0,
 }
 ACCESS_NOTES = {
     "full_text_webfetch": "Free to read: full text was publicly available when coded.",
     "full_text_curl": "Free to read: full text was publicly available when coded (no login).",
     "partner_content_meta": "Labelled partner/brand content; not behind a reader paywall.",
+    "free_portion": ("Locked at source: only the free portion was coded. That is the headline, standfirst, "
+                     "social-card summary and captions that a non-subscriber sees without logging in. "
+                     "The full article may differ."),
 }
+FREE_PORTION_NOTE = ("Free portion only. This finding is coded from what a non-subscriber sees without logging in "
+                     "(headline, standfirst, social-card summary, captions). The quote is visible text. "
+                     "The full article may differ: it may add evidence, context or a reply the free portion does not show.")
 STATUS_NOTES = {
     "bias": "Bias finding; counts in the score.",
     "borderline": "Borderline bias finding (close to the accountability gate); counts in the score.",
@@ -161,11 +171,15 @@ def detect_paywalled(doc, register_urls):
         reasons = []
         if f.get("access_limit"):
             reasons.append(f"finding access_limit={f['access_limit']}")
+        # Owner rule, 10 Dec 2026: a finding coded from the free portion a non-subscriber sees is in
+        # scope, so its article's access label "free_portion" is not a paywall reason. Every other
+        # check still runs for it, including the paywall register (CHG-MW-030c, review finding 11).
+        free_portion = f.get("visible_scope") == "free_portion" and not f.get("access_limit")
         a = arts.get(f.get("article_id"))
         if a:
             acc, note = a.get("access"), (a.get("access_note") or "")
             free_note = "isaccessibleforfree=true" in note.lower()
-            if acc and acc not in FREE_ACCESS and not free_note:
+            if acc and acc not in FREE_ACCESS and not free_note and not (free_portion and acc == "free_portion"):
                 reasons.append(f"article access={acc}")
             if "paywall" in note.lower():
                 reasons.append("article access_note mentions paywall")
@@ -173,6 +187,12 @@ def detect_paywalled(doc, register_urls):
                 reasons.append("article listed in paywall_register.csv")
         if norm_url(f.get("url")) in register_urls and f.get("article_id"):
             reasons.append("finding URL listed in paywall_register.csv")
+        if free_portion and any("paywall_register.csv" in r for r in reasons):
+            # Ambiguous: the finding says free portion, the register says paywalled. Fail the build
+            # instead of silently including or excluding it; an owner decision resolves it.
+            raise BuildError(
+                f"{f['id']}: visible_scope=free_portion but listed in paywall_register.csv; needs an owner decision"
+            )
         if reasons:
             out[f["id"]] = "; ".join(dict.fromkeys(reasons))
     return out
@@ -250,6 +270,8 @@ def scorecards(findings, person_level=False, rollup="unweighted"):
                 else:
                     mean = sum(float(f["signed_score"]) for f in counted) / n
         frames = Counter(f.get("sample_frame") or "unrecorded" for f in counted)
+        # METHODOLOGY 5a.5: free-text and free-portion counts are reported separately, never blended.
+        free_portion = sum(1 for f in counted if f.get("visible_scope") == "free_portion")
         suppressed = None
         if person_level and counted and set(frames) <= {"keyword"}:
             suppressed = "keyword-only sample (METHODOLOGY 8a rule 2)"
@@ -265,6 +287,8 @@ def scorecards(findings, person_level=False, rollup="unweighted"):
             "score": shown,
             "suppressed": suppressed,
             "frames": frames,
+            "free_text_n": n - free_portion,
+            "free_portion_n": free_portion,
             "pending_drivers": sum(1 for f in fs if f.get("_driver_pending")),
         })
     rows.sort(key=lambda r: (-r["n"], r["actor"].lower()))
@@ -334,7 +358,7 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
 {crumb_html}
 {body}
 </main>
-<footer><div class="wrap">MediaWatch SA: bias FOR or AGAINST named actors, with the exact line, the source link and both sides' strongest case for every finding. Only free public content is judged; paywalled pieces are never scored.{stamp}
+<footer><div class="wrap">MediaWatch SA: bias FOR or AGAINST named actors, with the exact line, the source link and both sides' strongest case for every finding. Paywalled pieces are judged on the free portion a non-subscriber sees, and each such finding says so.{stamp}
 <p class="footer-nav"><a href="{up}privacy/index.html">Privacy</a></p>
 {gc}
 <p><a href="https://watch.grokforum.site/">Part of the Watch network — watch.grokforum.site</a></p>
@@ -373,7 +397,9 @@ def format_pilot_actor_rollup(docs, excluded):
             f["publication_id"] = f.get("publication_id") or pid
             fs.append(f)
         rows = sorted(scorecards(fs), key=lambda r: (flag_order[r["flag"]], -r["n"], r["actor"]))
-        parts = [f"{r['actor']} n={r['n']} {flag_label[r['flag']]}" for r in rows]
+        parts = [f"{r['actor']} n={r['n']} {flag_label[r['flag']]}"
+                 + (f" (free text {r['free_text_n']}, free portion {r['free_portion_n']})" if r["free_portion_n"] else "")
+                 for r in rows]
         lines.append(f"**{names[pid]}:** " + "; ".join(parts) + ".")
     return lines
 
@@ -382,7 +408,7 @@ def scorecard_table(rows, level):
     if not rows:
         return '<p class="note">No findings shown.</p>'
     out = ['<table class="scorecard"><thead><tr><th>Named actor</th><th class="num">FOR</th>'
-           '<th class="num">AGAINST</th><th class="num">n (counted)</th><th class="num">Score (&minus;2&hellip;+2)</th>'
+           '<th class="num">AGAINST</th><th class="num">n (counted)</th><th class="num">Free text / free portion</th><th class="num">Score (&minus;2&hellip;+2)</th>'
            '<th>Status</th><th>Sample frames</th></tr></thead><tbody>']
     for r in rows:
         score_cell = fmt_score(r["score"]) if r["score"] is not None else "&ndash;"
@@ -396,7 +422,8 @@ def scorecard_table(rows, level):
             f'<tr class="score-row" data-level="{level}" data-actor="{e(r["actor"])}" data-n="{r["n"]}" '
             f'data-flag="{r["flag"]}" data-score="{data_score}" data-suppressed="{1 if r["suppressed"] else 0}">'
             f'<td>{e(r["actor"])}</td><td class="num">{r["for"]}</td><td class="num">{r["against"]}</td>'
-            f'<td class="num">{r["n"]}</td><td class="num">{score_cell}</td><td>{status}</td>'
+            f'<td class="num">{r["n"]}</td><td class="num">{r.get("free_text_n", r["n"])} / {r.get("free_portion_n", 0)}</td>'
+            f'<td class="num">{score_cell}</td><td>{status}</td>'
             f'<td>{e(frames_text(r["frames"]))}</td></tr>')
     out.append("</tbody></table>")
     out.append('<p class="note">Score shown only when n &ge; 10; 5&ndash;9 is provisional; under 5 shows findings only. '
@@ -412,7 +439,8 @@ def driver_html(f):
 
 
 def finding_row(f, up):
-    return (f'<tr><td><a href="{up}f/{slug(f["id"])}/index.html">{e(f["id"])}</a></td>'
+    fp = ' <span class="badge free-portion">free portion</span>' if f.get("visible_scope") == "free_portion" else ""
+    return (f'<tr><td><a href="{up}f/{slug(f["id"])}/index.html">{e(f["id"])}</a>{fp}</td>'
             f'<td>{e(f["actor"])}</td><td class="{e(f["direction"])}">{e(f["direction"])}</td>'
             f'<td>{driver_html(f)}</td><td>{e(f["fact_label"])}</td>'
             f'<td>&ldquo;{e(trim(f["quote"], 140))}&rdquo;</td></tr>')
@@ -556,11 +584,18 @@ def source_anchor(url, label=None, css=""):
     return f'<a{cls} href="{e(url)}" rel="nofollow noopener">{text}</a>'
 
 
-def source_cell(url, label=None, css="", attribution_only=False):
-    """Source dd content. Attribution-only items (child-identifying URL) have no <a>."""
-    if attribution_only:
-        return e(label) if label else "Source"
+def source_cell(url, label=None, css=""):
+    """Source dd content: always a link to the full publisher URL (owner rule, 10 Dec 2026)."""
     return source_anchor(url, label, css)
+
+
+def link_text_is_masked(item):
+    """True when the visible source-link text must be 'Outlet, date' instead of the URL.
+
+    Anonymised items, items whose URL path identifies a child (child_identifying_slug) and items
+    flagged link_text_masked (slug names a private living person, or a dead child or their school).
+    """
+    return bool(item.get("anonymised") or item.get("child_identifying_slug") or item.get("link_text_masked"))
 
 
 # CHG-MW-027b: neutral, evidence-based account-status sentence (owner input, 10 Dec 2026).
@@ -572,37 +607,6 @@ ACCOUNT_STATUS_TEXT = ("is no longer on X as of {checked}. X shows it as not exi
 
 # CHG-MW-027: the only source-availability value implemented so far.
 AVAILABILITY_VALUES = frozenset({"unavailable"})
-
-
-OWNER_ACCEPTED_CHILD_SLUG_PREFIX = "child-victim slug link kept by owner ruling"
-# Explicit allowlist: only this id may keep a child-identifying slug href.
-# Tests fail if the set grows, or if any other flagged child item renders a slug href.
-CHILD_SLUG_HREF_ALLOWLIST = frozenset({"A-N24-NRV1-2026W32-1"})
-
-
-def child_slug_href_allowlist_from_file():
-    path = ROOT / "tests" / "child_slug_href_allowlist.txt"
-    ids = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line and not line.startswith("#"):
-            ids.append(line)
-    return frozenset(ids)
-
-
-def has_owner_accepted_child_slug_link(item):
-    """True when this item's id is on the child-slug href allowlist and the owner recorded the exception."""
-    rec = item.get("owner_accepted_risk")
-    return (
-        item.get("id") in CHILD_SLUG_HREF_ALLOWLIST
-        and isinstance(rec, str)
-        and rec.startswith(OWNER_ACCEPTED_CHILD_SLUG_PREFIX)
-    )
-
-
-def source_is_attribution_only(item):
-    """Child-identifying URL path: attribution only, unless the id is allowlisted and the owner accepted the risk."""
-    return bool(item.get("child_identifying_slug")) and not has_owner_accepted_child_slug_link(item)
 
 
 SAST = ZoneInfo("Africa/Johannesburg")
@@ -759,7 +763,7 @@ def build(out_dir):
                     "access": ACCESS_NOTES.get(a.get("access"), "Free to read when coded."),
                     "anonymised": bool(a.get("anonymised")),
                     "child_identifying_slug": bool(a.get("child_identifying_slug")),
-                    "owner_accepted_risk": a.get("owner_accepted_risk") or "",
+                    "link_text_masked": bool(a.get("link_text_masked")),
                     "findings": []})
             elif f.get("public_post_id") and f["public_post_id"] in posts:
                 p = posts[f["public_post_id"]]
@@ -777,7 +781,8 @@ def build(out_dir):
                     "kind": "item", "id": f["id"], "pub": pid, "title": "Source item",
                     "url": f["url"], "byline": f.get("byline") or "", "person_id": f.get("person_id"),
                     "date": date_of(f, "published_at_sast", "published_at"), "frame": f.get("sample_frame"),
-                    "access": "Free to read when coded.", "findings": []})
+                    "access": "Free to read when coded.",
+                    "link_text_masked": bool(f.get("link_text_masked")), "findings": []})
             f["_item"] = key
             f["_person"] = f.get("person_id") or items[key]["person_id"]
             items[key]["findings"].append(f)
@@ -798,14 +803,13 @@ def build(out_dir):
                 "access": ACCESS_NOTES.get(a.get("access"), "Free to read when coded."),
                 "anonymised": bool(a.get("anonymised")),
                 "child_identifying_slug": bool(a.get("child_identifying_slug")),
-                "owner_accepted_risk": a.get("owner_accepted_risk") or "",
+                "link_text_masked": bool(a.get("link_text_masked")),
                 "findings": []})
             items[key]["anonymised"] = items[key].get("anonymised") or bool(a.get("anonymised"))
             items[key]["child_identifying_slug"] = (
                 items[key].get("child_identifying_slug") or bool(a.get("child_identifying_slug"))
             )
-            if a.get("owner_accepted_risk"):
-                items[key]["owner_accepted_risk"] = a.get("owner_accepted_risk")
+            items[key]["link_text_masked"] = items[key].get("link_text_masked") or bool(a.get("link_text_masked"))
             items[key]["v1_draw"] = True
             items[key]["replaced"] = "Replacement depth" in (a.get("note") or "")
 
@@ -1049,7 +1053,7 @@ def build(out_dir):
 <dl class="ev"><dt>Publication</dt><dd>{e(pub['name'])}</dd>
 <dt>{'Account' if it['kind'] == 'post' else 'Byline'}</dt><dd>{who}</dd>
 <dt>Date (SAST)</dt><dd>{e(it['date'])}</dd>
-<dt>Source</dt><dd>{source_cell(it['url'], outlet_date_label(pub['name'], it['date']) if it.get('anonymised') else None, attribution_only=source_is_attribution_only(it))}</dd>
+<dt>Source</dt><dd>{source_cell(it['url'], outlet_date_label(pub['name'], it['date']) if link_text_is_masked(it) else None)}</dd>
 <dt>Sample frame</dt><dd>{e(it['frame'] or '-')}</dd>
 <dt>Access</dt><dd>{e(it['access'])}</dd>{item_extra}</dl>
 <h2>Findings on this item</h2>
@@ -1073,14 +1077,16 @@ def build(out_dir):
         score_note = STATUS_NOTES.get(f.get("accountability_status") or "bias", "")
         av = availability_note_html(f, it, people)
         availability_row = f'<dt>Source status</dt><dd class="availability-note">{av}</dd>\n' if av else ""
+        scope_row = (f'<dt>Visible scope</dt><dd class="free-portion-note"><span class="badge free-portion">free portion</span> '
+                     f'{e(FREE_PORTION_NOTE)}</dd>\n') if f.get("visible_scope") == "free_portion" else ""
         signed = f.get("signed_score")
         signed_html = fmt_score(float(signed)) if signed is not None else "&ndash; (not counted)"
         body = f"""<h1>Finding {e(f['id'])}</h1>
 <article class="finding" data-finding="{e(f['id'])}">
 <blockquote class="quote finding-quote">{e(f['quote'])}</blockquote>
 <dl class="ev">
-<dt>Source</dt><dd>{source_cell(f['url'], outlet_date_label(pub['name'], date_of(f, 'published_at_sast', 'published_at')) if it.get('anonymised') else None, 'source-link', attribution_only=source_is_attribution_only(it))}</dd>
-{availability_row}<dt>Named actor</dt><dd>{e(f['actor'])}</dd>
+<dt>Source</dt><dd>{source_cell(f['url'], outlet_date_label(pub['name'], date_of(f, 'published_at_sast', 'published_at')) if link_text_is_masked(it) else None, 'source-link')}</dd>
+{availability_row}{scope_row}<dt>Named actor</dt><dd>{e(f['actor'])}</dd>
 <dt>Direction</dt><dd class="{e(f['direction'])}">{e(f['direction'])}</dd>
 <dt>Driver</dt><dd>{driver_html(f)}</dd>
 <dt>Fact label</dt><dd><span class="badge fact-label">{e(f['fact_label'])}</span></dd>
@@ -1115,8 +1121,8 @@ def build(out_dir):
 <h2>Thresholds</h2>
 <p>A score is shown only when <em>n</em> &ge; 10 counted findings for that outlet or writer and actor. With 5&ndash;9 it is marked provisional. Under 5, only the findings are shown. Writer scores drawn only from keyword searches are suppressed.</p>
 <h2>Sample frames</h2><ul>{frames}</ul>
-<h2>No paywalled content</h2>
-<p>Bias is judged only on what the public can read free. Paywalled articles are out of the sample and never scored. A headline, standfirst or teaser never stands in for a paywalled body. No logins, subscriptions or paywall workarounds are used.</p>
+<h2>Paywalled content: what a reader sees</h2>
+<p>Most readers live with paywalls, so the view shown here is the view they have. For a paywalled piece we code only what a non-subscriber sees without logging in: the headline, the standfirst, any free paragraphs, and the free summary or social card. Such a finding is marked <em>free portion</em>, quotes only visible text, and says that the full article may differ. We never say that an article omits something, only that the visible portion does. No logins, subscriptions, user-agent spoofing, archive or cache workarounds or paywall bypasses are used, and TLS verification stays on. Findings recorded under the earlier 17 November no-paywall rule stay excluded until the owner decides otherwise.</p>
 <h2>Accountability reporting</h2>
 <p>Sourced accountability reporting on those in power, with fair right of reply and no loaded driver, is not counted as bias. Such findings stay visible for audit but do not count in the score.</p>
 <h2>Official wording vs media wording</h2>
@@ -1143,7 +1149,7 @@ def build(out_dir):
 <p>Journalists, editors and public figures are named only in their public or professional role (for example an editor-in-chief, a bylined journalist, or a public official). Publication names, owner groups and public social-media accounts are shown only where they are already public.</p>
 <h2>What is not published</h2>
 <p>Private individuals who appear in a story are never named. They are described by role only (for example a municipal employee, or a spokesperson).</p>
-<p>The site does not publish private contact details, identity numbers, home addresses, or other personal information of private people. It does not publish paywalled text. Internal working notes are not rendered.</p>
+<p>The site does not publish private contact details, identity numbers, home addresses, or other personal information of private people. It does not publish the text of paywalled articles beyond short quotes from the free portion. Internal working notes are not rendered.</p>
 <h2>How this site treats visitors</h2>
 <p>The site uses no cookies. It has no accounts and no forms. It uses one self-hosted script that only shows how fresh the page is; it makes no network calls and sets no cookies or storage; the date shows without it. An image pixel and GoatCounter's official &quot;Views for this page&quot; SVG badge are used on the home page only. The visible badge is fetched from GoatCounter on each home-page view. GoatCounter stores aggregates only: browser, operating system, country-level location, language, and path counts. IP addresses are not stored in the GoatCounter database. GoatCounter keeps an in-memory copy of the IP address and User-Agent for up to 8 hours. Individual pageviews stay off. The public counter setting is used to display the badge. Hosted data is in Finland and Germany; the operator is in Ireland. Every page carries a noindex instruction, and robots.txt disallows crawling, until a separate decision to index.</p>
 <h2>Corrections and removal</h2>
@@ -1170,7 +1176,7 @@ def build(out_dir):
 <li><strong>Regional, community, Afrikaans and other-language outlets:</strong> entry: coders able to read the language; translation and quote-fidelity rule agreed.</li>
 <li><strong>Further outlets and journalists' public posts at scale:</strong> entry: earlier phases stable and the corrections process proven.</li>
 </ol>
-<p class="note">Outlets that keep most news behind a paywall are covered only on their free content. If too little is free to reach minimum samples, the outlet shows findings only.</p>"""
+<p class="note">Outlets that keep most news behind a paywall are covered on what a non-subscriber sees: free articles, and the free portion of locked ones. Minimum samples still apply: with too few counted findings the outlet shows findings only.</p>"""
     write("coverage/index.html", "Coverage plan", coverage, [("Coverage plan", None)])
 
     page_count = sum(1 for _ in out_dir.rglob("*.html"))
@@ -1221,7 +1227,7 @@ def main(argv=None):
         print(f"BUILD FAILED: {exc}", file=sys.stderr)
         return 1
     print(f"Built {stats['pages']} pages: {stats['findings_rendered']} findings, {stats['items']} items, "
-          f"{stats['writers']} writers; {len(stats['excluded'])} findings excluded (no-paywall rule).")
+          f"{stats['writers']} writers; {len(stats['excluded'])} findings excluded (paywall exclusions not re-opened).")
     mismatch = set(stats["excluded_detected"]) ^ set(stats["excluded_listed"])
     if mismatch:
         print(f"WARNING: paywall_exclusions.csv and detected set differ: {sorted(mismatch)}", file=sys.stderr)

@@ -7,11 +7,9 @@
 
 Canonical links always stay the outlet URL. Archived or companion copies are **evidence**, not replacements.
 
-## Standing rule: no paywalled content, ever (owner, 17 Nov 2026)
+## Standing rule (owner, 10 Dec 2026): code what a non-subscriber sees
 
-Bias is judged **only on what the public can read free**. Paywalled articles are **out of the sample** and **never scored**. A headline, standfirst, OG description or other teaser **never stands in for the body** of a paywalled piece. No subscriptions, logins, user-agent spoofing, paywall-script stripping or bypass services, ever.
-
-This supersedes the earlier practice in this note of coding a paywalled piece from its headline, OG description or standfirst, and of treating an archived copy of a paywalled body as a substitute. The routes below are kept as history and for checking **free** pieces only. Whether an archived copy of a piece paywalled at source may ever count is an open owner question (RFC-CHG-MW-002, question h); until then such findings are excluded. See `docs/METHODOLOGY.md` §5a and `data/paywall_exclusions.csv`.
+This replaces the 17 Nov 2026 rule ("no paywalled content, ever"). Locked pieces are in scope, judged on the free portion only: headline, standfirst, free paragraphs and any free summary or social card (`visible_scope=free_portion`). The routes below remain **history**. Archive and cache copies, republication hunts and gift links are **not** used to widen what is coded: the coding unit is what the outlet itself shows a non-subscriber. See `docs/METHODOLOGY.md` §5a and `data/paywall_exclusions.csv`.
 
 ---
 

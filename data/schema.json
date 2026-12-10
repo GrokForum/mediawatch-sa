@@ -221,6 +221,14 @@
               null
             ],
             "description": "Precision of published_at. 'date' = calendar date only (no reliable time)."
+          },
+          "visible_scope": {
+            "type": "string",
+            "enum": [
+              "full_text",
+              "free_portion"
+            ],
+            "description": "What the finding was coded from (owner rule, 10 Dec 2026). full_text: the piece was read in full as free text. free_portion: the piece is locked at source and only what a non-subscriber sees was coded (headline, standfirst, free paragraphs, social-card summary, captions). A free_portion finding quotes visible text only, says so on its page, and notes that the full article may differ."
           }
         }
       }
@@ -279,6 +287,17 @@
             ]
           },
           "fetched_at": {
+            "type": "string"
+          },
+          "fetched_at_precision": {
+            "type": "string",
+            "enum": [
+              "second",
+              "approximate"
+            ],
+            "description": "How exact fetched_at is: second (time the response was saved) or approximate (upper bound; see fetched_at_note)."
+          },
+          "fetched_at_note": {
             "type": "string"
           },
           "verification_status": {
@@ -458,6 +477,7 @@
             "enum": [
               "keyword",
               "neutral_random",
+              "replacement_after_locked",
               "legacy_neutral",
               "counter_pull",
               "external_seed",
@@ -518,6 +538,25 @@
               "null"
             ],
             "description": "Date (YYYY-MM-DD) of the register's own record of the source that the quote is kept from."
+          },
+          "visible_scope": {
+            "type": "string",
+            "enum": [
+              "full_text",
+              "free_portion"
+            ],
+            "description": "What the finding was coded from (owner rule, 10 Dec 2026). full_text: the piece was read in full as free text. free_portion: the piece is locked at source and only what a non-subscriber sees was coded (headline, standfirst, free paragraphs, social-card summary, captions). A free_portion finding quotes visible text only, says so on its page, and notes that the full article may differ."
+          },
+          "quote_attribution": {
+            "type": "string",
+            "enum": [
+              "writer",
+              "outlet"
+            ],
+            "description": "METHODOLOGY 5a.8: whose words a headline or standfirst quote is. writer = the visible text attributes it (\"writes <author>\" or a column byline in the headline); outlet = the outlet's own words."
+          },
+          "quote_attribution_basis": {
+            "type": "string"
           }
         }
       }

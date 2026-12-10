@@ -10,7 +10,9 @@
       "rss": [],
       "rss_notes": "Homepage advertised https://feeds.24.com/articles/news24/topstories/rss. Fetch on 20 Nov 2026 failed with SSL UNEXPECTED_EOF_WHILE_READING under default verification. The failure is logged; verification was not disabled. Dated sitemaps are the working source.",
       "sitemaps": [],
-      "dated_sitemap_pattern": "https://www.news24.com/news24/sitemapindex/0/{year}/{month}/{day}",
+      "dated_sitemap_pattern": "https://www.news24.com/arc/outboundfeeds/sitemap/{year}-{month:02d}-{day:02d}/?outputType=xml",
+      "dated_sitemap_pattern_v1": "https://www.news24.com/news24/sitemapindex/0/{year}/{month}/{day}",
+      "dated_sitemap_note": "CHG-MW-030 (10 Dec 2026): the v1 dated index pattern now redirects to a 404 for every day in the 20 Nov-10 Dec 2026 window. News24 robots.txt now lists Arc outbound sitemaps; the dated Arc sitemap per day (lastmod day, about 100 URLs per file, no pagination found) is the working source. The v1 pattern is kept for the record; the locked v1 candidates file is unchanged.",
       "include_path_prefixes": [
         "/politics/",
         "/opinions/",

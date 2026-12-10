@@ -789,19 +789,11 @@ def test_pages_allowlist_find_rejects_nested_or_hidden_js(tmp_path):
 
 # ------------------------------------------------------------------ source links (standing owner rule)
 def test_every_published_finding_and_item_links_to_source(site):
-    """Every register finding and item page must link an https source, except
-    attribution-only child items (no source <a>)."""
+    """Every register finding and item page links an https source. Owner rule of 10 Dec 2026: there are
+    no attribution-only items any more; masked items keep the full href with 'Outlet, date' text."""
     out, _ = site
-    attr_ids = set()
-    for fn in build_site.FINDINGS_FILES.values():
-        doc = json.loads((ROOT / "data" / fn).read_text(encoding="utf-8"))
-        for a in doc.get("articles", []):
-            if build_site.source_is_attribution_only(a):
-                attr_ids.add(a["id"])
     for d in (out / "f").iterdir():
         h = text_of(d / "index.html")
-        if re.search(r"<dt>Source</dt>\s*<dd>[^<]+</dd>", h) and "<a " not in h.split("<dt>Source</dt>")[1].split("</dl>")[0]:
-            continue
         link = re.search(r'<a class="source-link" href="([^"]+)"', h)
         assert link and html.unescape(link.group(1)).startswith("https://"), d
     for folder in ("a", "x", "i"):
@@ -810,10 +802,6 @@ def test_every_published_finding_and_item_links_to_source(site):
             continue
         for d in root.iterdir():
             h = text_of(d / "index.html")
-            if folder == "a" and d.name in attr_ids:
-                src = re.split(r"<dt>|</dl>", h.split("<dt>Source</dt>", 1)[1], maxsplit=1)[0]
-                assert "<a " not in src, d
-                continue
             assert re.search(r"<dt>Source</dt>\s*<dd><a href=\"https://", h), d
 
 

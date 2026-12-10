@@ -7,6 +7,10 @@ pattern without a recorded human review.
 
 The withheld text is never committed. tests/headline_withheld.sha256 holds only the article id,
 category, length and sha256 of the normalised text (html-unescape, casefold, a-z0-9 only).
+Owner privacy rule of 10 Dec 2026 (RFC-CHG-MW-030): privacy applies to what this site shows in its
+own words. Publisher URLs stay in full, in data URL cells and as source-link hrefs; the visible link
+text of a masked item is "Outlet, date". A withheld item's URL slug may appear only in URL cells and
+hrefs, never in our own text or in visible page text.
 An optional gitignored tests/headline_withheld.local.txt (one raw headline per line) adds a
 direct text check on the box where the redaction was made.
 
@@ -29,7 +33,6 @@ import build_site  # noqa: E402
 REGISTER = ROOT / "tests" / "headline_withheld.sha256"
 REVIEWED = ROOT / "tests" / "headline_reviewed_ids.txt"
 LOCAL = ROOT / "tests" / "headline_withheld.local.txt"
-SLUG_ALLOWLIST = ROOT / "tests" / "headline_slug_allowlist.txt"
 
 RISKY = re.compile(
     r"\b(\d{1,2}[- ]year[- ]old|toddler|baby|babies|infant|schoolgirl|schoolboy|learners?|pupils?|"
@@ -100,7 +103,12 @@ def data_values():
         else:
             continue
         for v in vals:
-            if v and not v.startswith(("http", "fetched_articles/")) and len(v) < 3000:
+            if not v:
+                continue
+            # Owner rule of 10 Dec 2026 (rule 2): a source URL is kept, so URLs inside a cell are
+            # removed before the scan; text before or after a URL in the same cell is still scanned.
+            v = strip_urls(v)
+            if v.strip() and not is_stored_path(v) and len(v) < 3000:
                 yield p.name, v
 
 
@@ -163,7 +171,7 @@ def _source_dd(html_text):
 
 
 def test_withheld_item_pages_have_neutral_source_link(site):
-    """Rendered withheld pages show 'Outlet, date'; href kept except attribution-only child items."""
+    """Rendered withheld pages show 'Outlet, date' as link text and keep the full publisher href."""
     pubs = {r["id"]: r for r in build_site.read_csv("publications.csv")}
     by_id = {a["id"]: a for a in articles()}
     ids = [i for i, *_ in register()]
@@ -182,10 +190,6 @@ def test_withheld_item_pages_have_neutral_source_link(site):
         pub_name = pubs[a["publication_id"]]["name"]
         expected = build_site.outlet_date_label(pub_name, a.get("published_at_sast") or a.get("published_at"))
         src = _source_dd(h)
-        if build_site.source_is_attribution_only(a):
-            assert "<a " not in src, i
-            assert expected in html.unescape(src), (i, src, expected)
-            continue
         url = a["url"]
         esc = html.escape(url, quote=True)
         m = re.search(
@@ -196,7 +200,7 @@ def test_withheld_item_pages_have_neutral_source_link(site):
         label = html.unescape(m.group(2))
         assert label == expected, (i, label, expected)
         assert url not in label and "http" not in label.lower()
-    assert len(rendered) == 6, rendered
+    assert len(rendered) == 7, rendered
 
 
 def test_every_page_noindex_and_robots(site):
@@ -232,16 +236,6 @@ def test_raw_withheld_text_absent_from_tree_and_build(site):
             t = html.unescape(p.read_text(encoding="utf-8", errors="ignore")).casefold()
             bad += [(str(p), i) for i, pat in enumerate(pats) if pat in t]
     assert not bad, bad
-
-
-def slug_allowlist():
-    """Set of (relative path, field name) cells allowed to hold a withheld article URL slug."""
-    out = set()
-    for line in SLUG_ALLOWLIST.read_text(encoding="utf-8").splitlines():
-        if line.strip() and not line.startswith("#"):
-            path, field = line.split("\t")
-            out.add((path, field))
-    return out
 
 
 def withheld_slugs():
@@ -284,53 +278,61 @@ def test_every_anonymised_article_has_a_register_row():
     assert not missing, f"anonymised article without a register row: {missing}"
 
 
-def test_withheld_slugs_only_in_allowlisted_cells(site):
-    """Withheld-article URL slugs may appear only in known sampling/URL cells, or as the
-    rendered source-link href on the built site. Visible link text must not contain the slug
-    (owner clarification, 5 Dec 2026)."""
-    allowed = slug_allowlist()
+URL_FIELDS = frozenset({"url", "source_url", "original_url", "final_url", "text_relpath"})
+URL_IN_TEXT_RE = re.compile(r"https?://\S+")
+STORED_PATH_RE = re.compile(r"fetched_articles/\S+")
+
+
+def strip_urls(text):
+    """Remove http(s) URLs so a slug inside a source URL is not treated as our own text (rule 2)."""
+    return URL_IN_TEXT_RE.sub(" ", text)
+
+
+def is_stored_path(value):
+    return STORED_PATH_RE.fullmatch(value.strip()) is not None
+
+
+def _is_locator(field, value):
+    """URL cells and stored-text paths keep the full source (rule 2). Only a cell that is wholly a
+    URL or path is a locator; a cell that starts with a URL and goes on is scanned after stripping."""
+    v = value.strip()
+    if STORED_PATH_RE.fullmatch(v) or URL_IN_TEXT_RE.fullmatch(v):
+        return True
+    return field in URL_FIELDS and not re.search(r"\s", v)
+
+
+def test_withheld_slugs_only_in_url_cells_and_hrefs(site):
+    """Owner rule of 10 Dec 2026: a withheld item's full URL is kept, so its slug may sit in a URL cell
+    of data/ and in a source-link href on the site. It must not appear in our own text: any other data
+    cell, any other tracked file (docs, RFCs, tests, scripts), or visible page text."""
+    import subprocess
     slugs = withheld_slugs()
     assert slugs, "expected withheld articles with URLs"
-    by_id = {a["id"]: a for a in articles()}
     bad = []
-    # Walk every tracked file so a slug cannot land in docs, tests (other than the allowlist) or scripts.
-    import subprocess
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\x00")
     for rel in tracked:
-        if not rel:
-            continue
         path = ROOT / rel
-        if not path.is_file():
+        if not rel or not path.is_file():
             continue
-        if rel == SLUG_ALLOWLIST.relative_to(ROOT).as_posix():
-            continue
-        if path.suffix == ".json":
+        if path.suffix == ".json" and rel.startswith("data/"):
             cells = list(iter_field_strings(json.loads(path.read_text(encoding="utf-8"))))
-        elif path.suffix == ".csv":
+        elif path.suffix == ".csv" and rel.startswith("data/"):
             with path.open(newline="", encoding="utf-8") as fh:
-                reader = csv.DictReader(fh)
-                cells = [(k, v) for row in reader for k, v in row.items() if v]
+                cells = [(k, v) for row in csv.DictReader(fh) for k, v in row.items() if v]
         else:
-            text = path.read_text(encoding="utf-8", errors="ignore")
-            for i, slug in slugs.items():
-                if slug in text:
-                    bad.append((rel, "(file text)", i))
+            text = re.sub(r"https?://\S+", " ", path.read_text(encoding="utf-8", errors="ignore"))
+            bad += [(rel, "(file text)", i) for i, slug in slugs.items() if slug in text]
             continue
         for field, value in cells:
+            own = value if _is_locator(field, value) else strip_urls(value)
             for i, slug in slugs.items():
-                if slug in value and (rel, field) not in allowed:
+                if slug in own and not _is_locator(field, value):
                     bad.append((rel, field, i))
-    def redact_hrefs(text):
-        return re.sub(r'(href=")[^"]*"', r'\1"', text)
     for p in site.rglob("*"):
-        if not p.is_file():
-            continue
-        text = redact_hrefs(p.read_text(encoding="utf-8", errors="ignore"))
-        rel = str(p.relative_to(site))
-        for i, slug in slugs.items():
-            if slug in text:
-                bad.append((rel, "built output outside source href", i))
-    assert not bad, f"withheld-article slug outside the allowlist (path, field, article id): {bad}"
+        if p.is_file():
+            text = re.sub(r'\b(href|src)="[^"]*"', " ", p.read_text(encoding="utf-8", errors="ignore"))
+            bad += [(str(p.relative_to(site)), "visible page text", i) for i, slug in slugs.items() if slug in text]
+    assert not bad, f"withheld-article slug outside URL cells and hrefs (path, field, article id): {bad}"
 
 
 def _words(s):
@@ -429,114 +431,47 @@ def test_only_the_child_item_has_the_child_slug_flag():
     assert flagged == ["A-N24-NRV1-2026W32-1"]
 
 
-def test_child_slug_href_allowlist_holds_only_this_item():
-    """The child-slug href exception is an explicit allowlist of one id."""
-    expected = {"A-N24-NRV1-2026W32-1"}
-    assert set(build_site.CHILD_SLUG_HREF_ALLOWLIST) == expected
-    assert set(build_site.child_slug_href_allowlist_from_file()) == expected
-    assert build_site.CHILD_SLUG_HREF_ALLOWLIST == build_site.child_slug_href_allowlist_from_file()
+def test_source_cell_always_links_to_the_full_url():
+    """Owner rule of 10 Dec 2026: no attribution-only (unlinked) source; masked text keeps the href."""
+    url = "https://example.com/news/some-private-person-named-in-slug-20261123-0001/"
+    out = build_site.source_cell(url, "News24, 23 Nov 2026")
+    assert f'href="{html.escape(url, quote=True)}"' in out
+    assert ">News24, 23 Nov 2026</a>" in out and "some-private" not in out.split(">", 1)[1]
+    assert build_site.source_cell(url).count(url) == 2  # unmasked: the URL is both href and text
+    assert not hasattr(build_site, "source_is_attribution_only")
+    assert not hasattr(build_site, "CHILD_SLUG_HREF_ALLOWLIST")
 
 
-def test_only_the_recorded_item_has_the_owner_accepted_child_slug_link():
-    accepted = [
-        a["id"] for a in articles()
-        if build_site.has_owner_accepted_child_slug_link(a)
-    ]
-    assert accepted == ["A-N24-NRV1-2026W32-1"]
-    for a in articles():
-        rec = a.get("owner_accepted_risk")
-        if rec:
-            assert a["id"] in build_site.CHILD_SLUG_HREF_ALLOWLIST, a["id"]
-            assert build_site.has_owner_accepted_child_slug_link(a), a["id"]
-            assert a.get("child_identifying_slug"), a["id"]
-
-
-def test_attribution_only_source_cell_has_no_anchor():
-    """The attribution-only path stays available for a future child item without an owner record."""
-    html_out = build_site.source_cell(
-        "https://example.com/article", "News24, 7 Aug 2026", attribution_only=True
-    )
-    assert "<a " not in html_out
-    assert html_out == "News24, 7 Aug 2026"
-    linked = build_site.source_cell(
-        "https://example.com/article", "News24, 7 Aug 2026", attribution_only=False
-    )
-    assert 'href="https://example.com/article"' in linked
-    assert "News24, 7 Aug 2026" in linked
-
-
-def _hrefs_contain_slug(html_text, url):
-    words = _slug_distinctive_words(url)
-    slug = _url_slug(url)
-    hits = []
-    for href in re.findall(r'href="([^"]+)"', html_text):
-        hu = html.unescape(href).casefold()
-        if slug.casefold() in hu:
-            hits.append("full slug in href")
-            continue
-        if any(re.search(r"\b" + re.escape(w.casefold()) + r"\b", hu) for w in words):
-            hits.append("slug word in href")
-    return hits
-
-
-def test_child_item_slug_href_requires_owner_record(site):
-    """A flagged child item may keep a slug href only if its id is on the child-slug href allowlist
-    and it carries an owner-accepted-risk record. Any other current or future flagged item
-    must not have a slug href.
-    """
-    originals = []
-    if LOCAL.exists():
-        originals = [l.strip() for l in LOCAL.read_text(encoding="utf-8").splitlines() if l.strip()]
-    banned_tri = set()
-    for orig in originals:
-        w = re.findall(r"[a-z0-9]+", html.unescape(orig).casefold())
-        banned_tri |= {tuple(w[i:i + 3]) for i in range(len(w) - 2)}
-    bad = []
-    for a in articles():
-        if not a.get("child_identifying_slug"):
-            continue
-        page = site / "a" / a["id"] / "index.html"
-        assert page.exists(), a["id"]
-        h = page.read_text(encoding="utf-8")
-        src = _source_dd(h)
-        if build_site.has_owner_accepted_child_slug_link(a):
-            esc = html.escape(a["url"], quote=True)
-            m = re.search(
-                r'<dd><a href="([^"]+)" rel="nofollow noopener">(.*?)</a></dd>',
-                src, re.S,
-            )
-            assert m and m.group(1) == esc, a["id"]
-            continue
-        assert "<a " not in src, a["id"]
-        hits = _hrefs_contain_slug(h, a["url"])
-        if hits:
-            bad.append((a["id"], hits))
-        slug = _url_slug(a["url"])
-        if slug in h or a["url"] in h or html.escape(a["url"], quote=True) in h:
-            bad.append((a["id"], "slug or url in attribution-only page"))
-        hw = re.findall(r"[a-z0-9]+", h.casefold())
-        if banned_tri and any(tuple(hw[i:i + 3]) in banned_tri for i in range(max(0, len(hw) - 2))):
-            # href already checked; also fail if the slug/headline leaks elsewhere
-            # skip if only in data-derived URL we already flagged
-            bad.append((a["id"], "headline trigram on attribution-only page"))
-    assert not bad, f"child item has a slug href without an owner record: {bad}"
-
-
-def test_attribution_only_child_item_has_no_source_anchor(site):
-    """Any flagged child item without an owner-accepted-risk record is attribution only."""
+def test_masked_items_keep_full_href_with_outlet_date_text(site):
+    """Every rendered masked item (anonymised, child-identifying slug, or link_text_masked) shows
+    'Outlet, D Mon YYYY' as link text, and its href is the full publisher URL. The slug never
+    appears in visible text on that page."""
     pubs = {r["id"]: r for r in build_site.read_csv("publications.csv")}
+    seen = 0
     for a in articles():
-        if not a.get("child_identifying_slug"):
-            continue
-        if build_site.has_owner_accepted_child_slug_link(a):
+        if not build_site.link_text_is_masked(a):
             continue
         page = site / "a" / a["id"] / "index.html"
-        assert page.exists(), a["id"]
+        if not page.exists():
+            continue
+        seen += 1
         h = page.read_text(encoding="utf-8")
         src = _source_dd(h)
-        assert "<a " not in src, a["id"]
-        expected = build_site.outlet_date_label(
-            pubs[a["publication_id"]]["name"],
-            a.get("published_at_sast") or a.get("published_at"),
-        )
-        assert html.unescape(re.sub(r"<[^>]+>", "", src)).strip() == expected, a["id"]
+        m = re.search(r'<a href="([^"]+)" rel="nofollow noopener">(.*?)</a>', src, re.S)
+        assert m, a["id"]
+        assert html.unescape(m.group(1)) == a["url"], a["id"]
+        expected = build_site.outlet_date_label(pubs[a["publication_id"]]["name"],
+                                                a.get("published_at_sast") or a.get("published_at"))
+        assert html.unescape(m.group(2)) == expected, a["id"]
+        visible = re.sub(r'\b(href|src)="[^"]*"', " ", h)
+        assert _url_slug(a["url"]) not in visible, a["id"]
+    assert seen >= 7
+
+
+def test_child_identifying_item_is_masked_not_unlinked(site):
+    for a in articles():
+        if a.get("child_identifying_slug"):
+            assert build_site.link_text_is_masked(a)
+            page = site / "a" / a["id"] / "index.html"
+            if page.exists():
+                assert 'href="' + html.escape(a["url"], quote=True) + '"' in _source_dd(page.read_text(encoding="utf-8"))

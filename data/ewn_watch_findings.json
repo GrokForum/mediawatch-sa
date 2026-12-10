@@ -22,7 +22,8 @@
       "murder_prior_year": 5794,
       "count_diff": -204,
       "percent_change": "-3,5%"
-    }
+    },
+    "updated_at_sast": "2026-12-10T10:31:11+02:00"
   },
   "articles": [
     {
@@ -71,7 +72,8 @@
       "credit": null,
       "sample_frame": "purposive",
       "accountability_status": "bias",
-      "access_limit": null
+      "access_limit": null,
+      "visible_scope": "full_text"
     }
   ]
 }
