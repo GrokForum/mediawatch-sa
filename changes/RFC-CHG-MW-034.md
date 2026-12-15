@@ -74,6 +74,8 @@ Public figures are named in their public role only. No private person, victim, s
 
 The independent code review blocked the first draft of this change at `c1533a8`, because of the proposed Newsday headline finding. This forward commit removes that finding, records the page as coded clean, and restores every scorecard place that changed because of it to its `origin/main` state.
 
+A later forward commit re-attests the view scan after the local private-name lists were extended, on the privacy review's concern, to cover this week's sensitive items; the lists themselves are local and not committed.
+
 ## Owner questions
 
 1. CHG-MW-031 owns the name `neutral_random_v3`; this run is `v4`. Confirm.
