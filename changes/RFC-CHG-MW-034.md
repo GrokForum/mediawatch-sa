@@ -68,7 +68,7 @@ Public figures are named in their public role only. No private person, victim, s
 
 ## Tests
 
-`tests/test_v4_sample.py` checks the rule pin, that the 24 articles match the fetch-status table (headline column blank), that each is coded clean or has a finding, and that the run records no finding (the method check on run findings is kept, with the expected count at 0). The CHG-MW-030 tests are unchanged and pass. Full suite with the local lists present: 208 passed, 10 skipped, 0 failed. Indexing stays off: `test_every_page_noindex_and_robots` still asserts `Disallow: /` and `noindex`.
+`tests/test_v4_sample.py` checks the rule pin, that the 24 articles match the fetch-status table (headline column blank), that each is coded clean or has a finding, and that the run records no finding (the method check on run findings is kept, with the expected count at 0). The CHG-MW-030 tests are unchanged and pass. Full suite with the local lists present: 208 passed, 10 skipped, 0 failed, but only when the gitignored fetched articles (`data/fetched_articles/`) are present locally; without them it is 207 passed, 11 skipped, 0 failed. Indexing stays off: `test_every_page_noindex_and_robots` still asserts `Disallow: /` and `noindex`.
 
 ## Review
 
