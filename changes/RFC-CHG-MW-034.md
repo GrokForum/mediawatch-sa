@@ -1,6 +1,6 @@
 # RFC-CHG-MW-034 — Weekly data run 10–15 Dec 2026 (`neutral_random_v4`) (DEV)
 
-**Status:** Local branch `dev/chg-mw-034-data-run-2026-12-10-to-2026-12-15`. Local only: no remote branch, no PR, nothing merged or deployed. Pushing, opening a PR, merging or deploying each need an owner GO naming the head.  
+**Status:** Local branch `dev/chg-mw-034-data-run-2026-12-10-to-2026-12-15`. On 15 Dec 2026 the branch exists on the authoring box and nowhere else; push, PR, merge and deploy each need an owner GO naming the head. Pushing, opening a PR, merging or deploying each need an owner GO naming the head.  
 **Base:** `origin/main` at `7e364897731a4b68e498d1424509bb28bd811ede`, the squash commit of CHG-MW-030c (#28), which is merged. This branch does not build on the unmerged branches 031, 032 or 033.  
 **Pre-change SHA (rollback base):** `7e364897731a4b68e498d1424509bb28bd811ede`. Git is the rollback: delete the branch, or revert the squash commit if it is ever merged.  
 **Date:** 15 Dec 2026 (Africa/Johannesburg). Scheduled weekly routine, requested by the owner on 10 Dec 2026.  
