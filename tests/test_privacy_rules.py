@@ -4,6 +4,7 @@ method page's privacy section.
 
 The expected texts below are copied from the approved rules file (lines 3-12).
 """
+import hashlib
 import html
 import re
 import subprocess
@@ -67,6 +68,7 @@ def test_privacy_page_keeps_noindex_and_existing_notice(built):
     page = (built / "privacy" / "index.html").read_text(encoding="utf-8")
     assert '<meta name="robots" content="noindex, nofollow">' in page
     assert (built / "robots.txt").read_text(encoding="utf-8") == "User-agent: *\nDisallow: /\n"
+    assert '<p class="draft"><strong>Draft preview (DEV).</strong>' in page
     for kept in ("<h1>Privacy</h1>", "<h2>What is published</h2>", "<h2>What is not published</h2>",
                  "<h2>Corrections and removal</h2>", "<h2>Who is responsible</h2>",
                  "Report errors to privacy@grokforum.site"):
@@ -115,3 +117,28 @@ def test_method_page_rules_come_after_the_privacy_sentence(built):
     sentence = "Whether a private person may be named is set by the privacy rules below"
     assert sentence in page
     assert page.index(sentence) < page.index('<section id="privacy-rules">')
+
+
+# Reviewer A, finding 1: pin the rules to the shared rules file by its sha256.
+# The file is rebuilt from the builder's constant: heading line, blank line, then
+# "1. " to "10. " plus each rule, each line ending in a newline.
+SHARED_RULES_HEADING = ("# Watch sites: privacy rules (owner GO 15 Dec 2026, t1311u) - apply on every "
+                        "watch site and publish in each privacy notice")
+SHARED_RULES_SHA256 = "f6cde1ea89012d262997dcc350015ed3be709dc9c6bcbbdab8e1f24f19bda85c"
+
+
+def rebuild_shared_rules_file(rules):
+    text = SHARED_RULES_HEADING + "\n\n" + "".join(
+        f"{i}. {rule}\n" for i, rule in enumerate(rules, 1))
+    return text.encode("utf-8")
+
+
+def test_builder_rules_rebuild_the_shared_rules_file():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build_site
+    assert hashlib.sha256(rebuild_shared_rules_file(build_site.WATCH_PRIVACY_RULES)).hexdigest() \
+        == SHARED_RULES_SHA256
+
+
+def test_expected_rules_in_this_file_rebuild_the_shared_rules_file():
+    assert hashlib.sha256(rebuild_shared_rules_file(RULES)).hexdigest() == SHARED_RULES_SHA256

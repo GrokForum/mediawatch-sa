@@ -23,7 +23,7 @@ The owner approved one set of ten privacy rules for every watch site (owner GO t
 
 ## What stays
 
-Apart from the two naming sentences reconciled in the review follow-up, the existing privacy text and the method page's privacy paragraph, and the draft banner, the footer, `noindex` on every page and `robots.txt` `Disallow: /` are untouched. No finding, quote, source link, fact label, score or data file changes. No new script, tracker or network call.
+Apart from the two naming sentences reconciled in the review follow-up, the rest of the existing privacy text and of the method page's privacy paragraph stays as it was. The draft banner, the footer, `noindex` on every page and `robots.txt` `Disallow: /` are untouched. No finding, quote, source link, fact label, score or data file changes. No new script, tracker or network call.
 
 ## Risk
 
@@ -50,3 +50,12 @@ The first commit added the ten rules beside two older sentences that contradicte
 Files in this change: `scripts/build_site.py`, `tests/test_privacy_rules.py`, `tests/test_site.py`, `docs/METHODOLOGY.md`, `tests/view_scan_attestation.json`, `changes/RFC-CHG-MW-033.md`.
 
 Left as they are: the dated historical records `changes/RFC-CHG-MW-002.md` and `changes/RFC-CHG-MW-005.md` say private individuals are never named; they record earlier changes and are not published on the site. `docs/METHODOLOGY.md` line 54 ("described generically") is about scoring, not naming.
+
+**Third commit (attestation and wording tidy).** A further forward commit on the same branch:
+
+6. Refreshes `tests/view_scan_attestation.json` after the second commit, whose committed attestation was stale (the local view scan found 0 hits).
+7. Tidies the "What stays" line above.
+8. `docs/METHODOLOGY.md`: "Complainants, living victims and children are not named." now reads "Living complainants, living victims and all children are not named; dead adults may be named as the source names them (rule 5)."
+9. `plan.md`: "Private citizens in stories stay unnamed (generic description)." now reads "Private people in stories are named only as the shared watch-site privacy rules allow (see the privacy page); otherwise a generic description."
+10. Reviewer A, finding 1: `tests/test_privacy_rules.py` now rebuilds the shared rules file from the builder's constant (heading line, blank line, then "1. " to "10. " plus each rule, with the trailing newline) and asserts its sha256 is `f6cde1ea89012d262997dcc350015ed3be709dc9c6bcbbdab8e1f24f19bda85c`, the approved file of 15 Dec 2026. The test's own copy of the ten rules is checked the same way. The test holds the heading and the hash only, and reads no file outside the repository.
+11. Reviewer A, finding 4: line 21 above says the test checks the draft banner on the privacy page, but it did not. `tests/test_privacy_rules.py` now asserts the draft banner (`<p class="draft"><strong>Draft preview (DEV).</strong>`) on `/privacy/`, so line 21 is accurate.
