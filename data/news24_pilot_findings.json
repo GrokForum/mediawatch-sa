@@ -168,6 +168,18 @@
         "held_back_popia": 8,
         "note": "The 8 free News24 articles keep visible_scope full_text. The 40 locked URLs tried in the v2 replacement sequence are coded from their free portion (v2_locked_try); 8 of them are the original draw slots. Crime, private-person and child items carry a neutral heading and no stored visible text."
       }
+    },
+    "chg_mw_034": {
+      "algorithm_id": "neutral_random_v4",
+      "window": "2026-12-10/2026-12-15",
+      "added_articles": 4,
+      "added_clean": 4,
+      "added_public_posts": 0,
+      "added_findings": 0,
+      "x_notes": [
+        "@PieterDuToit: 0 posts 10-15 Dec 2026 (newest post 3 Dec 2026 per X API, read 15 Dec 2026). @CowansView: 0 posts in the window.",
+        "Adriaan Basson's account is no longer on X (CHG-MW-027; get_users_by_username returned 'Could not find user' on 15 Dec 2026). No posts could be read and none are invented."
+      ]
     }
   },
   "articles": [
@@ -2986,6 +2998,112 @@
       "visible_text_sha256": "c4a1428d5bc2aca47d2bab23cf757d6eaacca87ff058bec39cedf07f075f5788",
       "v2_locked_try": false,
       "note_purposive": "Opened on 10 Dec 2026 and named by the owner for coding under the revised rule."
+    },
+    {
+      "id": "A-N24-NRV4-2026W50-1",
+      "publication_id": "news24",
+      "person_id": null,
+      "byline": "Helena Wasserman",
+      "headline": "Glenlivet escapes sanction after struggle hero ad - but may face claims from families",
+      "url": "https://www.news24.com/business/companies/glenlivet-escapes-sanction-after-struggle-hero-ad-but-may-face-claims-from-families-20261213/",
+      "published_at": "2026-12-13T04:00:00+02:00",
+      "published_at_sast": "2026-12-13T04:00:00+02:00",
+      "access": "free_portion",
+      "body_chars": 631,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 1,
+      "visible_scope": "free_portion",
+      "visible_portion": {
+        "headline": "Glenlivet escapes sanction after struggle hero ad - but may face claims from families",
+        "standfirst": "After a public storm over whisky brand Glenlivet’s references to anti-apartheid leaders in an ad, South Africa’s advertising watchdog has declined to impose sanctions.",
+        "captions": [
+          "1956 Women's March More than 20 000 women marched to the Union Buildings in Pretoria against the apartheid government’s extension of pass laws to black women. They carried petitions with more than 100 000 signatures for Prime Minister JG Strijdom — who did not meet them. (Gallo Images)",
+          "Hulle het gesing “Wathint’ Abafazi, Wathint’ Imbokodo” – “Slaan ’n vrou, en jy tref rots”."
+        ],
+        "free_paragraphs": []
+      },
+      "visible_text_sha256": "024b73faf7b8bb630e0ec25f2cd4832c4676b0ff16de9ad167cec5d09cd65367",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from the free portion only: the headline, standfirst, social-card summary and visible captions that a non-subscriber sees without logging in (owner rule, 10 Dec 2026). Locked at source; the full article was not read."
+    },
+    {
+      "id": "A-N24-NRV4-2026W50-2",
+      "publication_id": "news24",
+      "person_id": null,
+      "byline": null,
+      "headline": "Ousted Israel PM Netanyahu may face 7 October reckoning as Eisenkot lines up state probe",
+      "url": "https://www.news24.com/world/ousted-israel-pm-netanyahu-may-face-7-october-reckoning-as-eisenkot-lines-up-state-probe-20261211/",
+      "published_at": "2026-12-11T07:15:44+02:00",
+      "published_at_sast": "2026-12-11T07:15:44+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7410,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-N24-NRV4-2026W51-1",
+      "publication_id": "news24",
+      "person_id": null,
+      "byline": "Jean Redpath (guest analysis)",
+      "headline": "Jean Redpath | Only prosecute what you can win: the weird incentive hollowing out the NPA",
+      "url": "https://www.news24.com/opinions/analysis/jean-redpath-only-prosecute-what-you-can-win-the-weird-incentive-hollowing-out-the-npa-20261214/",
+      "published_at": "2026-12-14T03:45:00+02:00",
+      "published_at_sast": "2026-12-14T03:45:00+02:00",
+      "access": "free_portion",
+      "body_chars": 583,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "free_portion",
+      "visible_portion": {
+        "headline": "Jean Redpath | Only prosecute what you can win: the weird incentive hollowing out the NPA",
+        "standfirst": "Kieswetter’s testimony to the Madlanga Commission confirms what IPID and SIU data have long shown: by pursuing near-perfect conviction rates, the NPA has made prosecution optional in South Africa.",
+        "captions": [
+          "Adv. Andy Mothibi is the current head of the NPA. The writer argues that South Africa will not survive another ten years of apathy in the prosecution of the offences. (Mlungisi Louw)",
+          "Adv. Andy Mothibi, hoof van die Spesiale Ondersoekeenheid, praat op die gespreksgeleentheid.  Foto: Mlungisi Louw"
+        ],
+        "free_paragraphs": []
+      },
+      "visible_text_sha256": "d06916a3ad8c9af611f058dbb8b2d6b892db28bebbb81496a543a274a5f952a2",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from the free portion only: the headline, standfirst, social-card summary and visible captions that a non-subscriber sees without logging in (owner rule, 10 Dec 2026). Locked at source; the full article was not read."
+    },
+    {
+      "id": "A-N24-NRV4-2026W51-2",
+      "publication_id": "news24",
+      "person_id": null,
+      "byline": "Karyn Maughan",
+      "headline": "Mothibi slams Johnson as ‘rogue’, says he should have intervened over Masemola arrest",
+      "url": "https://www.news24.com/southafrica/crime-and-courts/mothibi-slams-johnson-as-rogue-says-he-should-have-intervened-over-masemola-arrest-20261214/",
+      "published_at": "2026-12-14T14:33:46+02:00",
+      "published_at_sast": "2026-12-14T14:33:46+02:00",
+      "access": "free_portion",
+      "body_chars": 642,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "free_portion",
+      "visible_portion": {
+        "headline": "Mothibi slams Johnson as ‘rogue’, says he should have intervened over Masemola arrest",
+        "standfirst": "Prosecutions head Andy Mothibi has slammed former Investigating Directorate Against Corruption head Andrea Johnson as being one of the “rogue” individuals within the organisation.",
+        "captions": [
+          "National Director of Public Prosecutions Andy Mothibi (pictured) admitted he should have exercised greater scrutiny over IDAC’s arrest of National Commissioner Fannie Masemola. (Storm Simpson/News24)",
+          "National Director of Public Prosecutions Andy Mothibi (pictured) admitted he should have exercised greater scrutiny over IDAC’s arrest of National Commissioner Fannie Masemola."
+        ],
+        "free_paragraphs": []
+      },
+      "visible_text_sha256": "5e428bedfd38a43f51603da6dccc3e6a2e39f597c684844043964c47160d02ab",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from the free portion only: the headline, standfirst, social-card summary and visible captions that a non-subscriber sees without logging in (owner rule, 10 Dec 2026). Locked at source; the full article was not read."
     }
   ],
   "public_posts": [
@@ -4571,6 +4689,38 @@
       "reason": "coded_clean",
       "note": "Coded under METHODOLOGY 0.5 from the free portion only (visible_scope free_portion). No FOR/AGAINST driver fired in the visible text; the full article may differ.",
       "sample_frame": "purposive",
+      "visible_scope": "free_portion"
+    },
+    {
+      "article_id": "A-N24-NRV4-2026W50-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from the free portion only (visible_scope free_portion); the full article may differ. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "free_portion"
+    },
+    {
+      "article_id": "A-N24-NRV4-2026W50-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-N24-NRV4-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from the free portion only (visible_scope free_portion); the full article may differ. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "free_portion"
+    },
+    {
+      "article_id": "A-N24-NRV4-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from the free portion only (visible_scope free_portion); the full article may differ. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
       "visible_scope": "free_portion"
     }
   ],

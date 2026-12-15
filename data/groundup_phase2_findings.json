@@ -28,6 +28,14 @@
       "replaced_slots": 0,
       "note": "v2_draw articles count in the v2 sample denominator even when coded clean. Public posts are a full read of the tracked accounts’ timelines in the window (sample_frame purposive).",
       "x_notes": []
+    },
+    "chg_mw_034": {
+      "algorithm_id": "neutral_random_v4",
+      "window": "2026-12-10/2026-12-15",
+      "added_articles": 4,
+      "added_clean": 4,
+      "added_public_posts": 0,
+      "added_findings": 0
     }
   },
   "articles": [
@@ -1262,6 +1270,83 @@
       "iso_week": "2026-W50",
       "draw_index": 2,
       "visible_scope": "full_text"
+    },
+    {
+      "id": "A-GU-NRV4-2026W50-1",
+      "publication_id": "groundup",
+      "person_id": null,
+      "byline": "Joseph Bracken",
+      "headline": "No festive cheer for Durban’s homeless community",
+      "url": "https://groundup.org.za/article/no-festive-cheer-for-durbans-homeless-community/",
+      "published_at": "2026-12-10T10:31:00+02:00",
+      "published_at_sast": "2026-12-10T10:31:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 8766,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-GU-NRV4-2026W50-2",
+      "publication_id": "groundup",
+      "person_id": null,
+      "byline": "Amahle Thabethe",
+      "headline": "Battling the heat in Blikkiesdorp and Wolwerivier",
+      "url": "https://groundup.org.za/article/battling-the-heat-in-blikkiesdorp-and-wolwerivier/",
+      "published_at": "2026-12-11T10:02:00+02:00",
+      "published_at_sast": "2026-12-11T10:02:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 8324,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-GU-NRV4-2026W51-1",
+      "publication_id": "groundup",
+      "person_id": null,
+      "byline": null,
+      "headline": "A march in Cape Town by families of gang-violence victims.",
+      "url": "https://groundup.org.za/article/parents-of-murdered-children-march-in-cape-town/",
+      "published_at": "2026-12-14T13:46:10+02:00",
+      "published_at_sast": "2026-12-14T13:46:10+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5679,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4).",
+      "anonymised": true
+    },
+    {
+      "id": "A-GU-NRV4-2026W51-2",
+      "publication_id": "groundup",
+      "person_id": null,
+      "byline": "Sean Christie, Roger Young",
+      "headline": "Shut out and shuttered: inside Gauteng’s shadow schools",
+      "url": "https://groundup.org.za/article/shut-out-and-shuttered-inside-gautengs-shadow-schools/",
+      "published_at": "2026-12-14T05:00:00+02:00",
+      "published_at_sast": "2026-12-14T05:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 12912,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
     }
   ],
   "public_posts": [],
@@ -1748,6 +1833,38 @@
       "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-GU-NRV4-2026W50-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-GU-NRV4-2026W50-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-GU-NRV4-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-GU-NRV4-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
       "visible_scope": "full_text"
     }
   ],

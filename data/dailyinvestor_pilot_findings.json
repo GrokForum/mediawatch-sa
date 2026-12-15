@@ -56,6 +56,18 @@
       "x_notes": [
         "@BiankeNeethling and @alishiaseckam: 0 posts in the window. @DailyInvestorSA: 278 posts read; no driver fired in the outlet’s own voice."
       ]
+    },
+    "chg_mw_034": {
+      "algorithm_id": "neutral_random_v4",
+      "window": "2026-12-10/2026-12-15",
+      "added_articles": 4,
+      "added_clean": 4,
+      "added_public_posts": 0,
+      "added_findings": 0,
+      "x_notes": [
+        "@DailyInvestorSA desk account: 64 posts read in full for 10-15 Dec 2026 (purposive), none coded: neutral attributed summaries of the outlet's own pieces plus promoted posts. One post amplifies a named economist's statement that government policies are 'explicitly anti-growth'; it names no party or actor and was considered, not coded.",
+        "@BiankeNeethling and @alishiaseckam: 0 posts in the window (X API read 15 Dec 2026)."
+      ]
     }
   },
   "articles": [
@@ -1512,6 +1524,82 @@
       "iso_week": "2026-W50",
       "draw_index": 2,
       "visible_scope": "full_text"
+    },
+    {
+      "id": "A-DI-NRV4-2026W50-1",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Bloomberg",
+      "headline": "Cape Town is getting a new R40 billion international airport",
+      "url": "https://dailyinvestor.com/business/169879/cape-town-is-getting-a-new-r40-billion-international-airport/",
+      "published_at": "2026-12-13T10:00:00+02:00",
+      "published_at_sast": "2026-12-13T10:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5463,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-DI-NRV4-2026W50-2",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Shaun Jacobs",
+      "headline": "Top South African CEO said AI adds zero value to the world. Now, she spends hours learning it from the ground up.",
+      "url": "https://dailyinvestor.com/investing/160603/top-south-african-ceo-said-ai-adds-zero-value-to-the-world-now-she-spends-hours-learning-it-from-the-ground-up/",
+      "published_at": "2026-12-13T12:00:00+02:00",
+      "published_at_sast": "2026-12-13T12:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 6539,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-DI-NRV4-2026W51-1",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Kirsten Minnaar",
+      "headline": "SARS is coming after South Africans who have lived overseas for more than 10 years",
+      "url": "https://dailyinvestor.com/finance/161029/sars-is-coming-after-south-africans-who-have-lived-overseas-for-more-than-10-years/",
+      "published_at": "2026-12-15T12:30:00+02:00",
+      "published_at_sast": "2026-12-15T12:30:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7807,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-DI-NRV4-2026W51-2",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Bianke Neethling",
+      "headline": "How an iconic South African coffee chain went from one container store to 174 locations across three countries",
+      "url": "https://dailyinvestor.com/business/169230/how-an-iconic-south-african-coffee-chain-went-from-one-container-store-to-174-locations-across-three-countries/",
+      "published_at": "2026-12-14T17:45:00+02:00",
+      "published_at_sast": "2026-12-14T17:45:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 8090,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
     }
   ],
   "public_posts": [
@@ -2080,6 +2168,38 @@
       "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DI-NRV4-2026W50-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DI-NRV4-2026W50-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DI-NRV4-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DI-NRV4-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
       "visible_scope": "full_text"
     }
   ],

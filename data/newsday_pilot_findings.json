@@ -55,6 +55,18 @@
       "x_notes": [
         "@NewsdayZA: 204 posts read; 2 coded. Most political posts attribute claims to named speakers; a run of DA-figure interviews critical of ActionSA and the ANC is noted as a possible sourcing pattern, not coded per post."
       ]
+    },
+    "chg_mw_034": {
+      "algorithm_id": "neutral_random_v4",
+      "window": "2026-12-10/2026-12-15",
+      "added_articles": 4,
+      "added_clean": 3,
+      "added_public_posts": 0,
+      "added_findings": 1,
+      "x_notes": [
+        "@NewsdayZA desk account: 52 posts read in full for 10-15 Dec 2026 (sample_frame purposive), none coded. 7 are promoted/advertising posts, the rest neutral attributed summaries of the outlet's own articles.",
+        "Considered, not coded: a desk post stating in its own voice that a government mission abroad 'is a mess' (an institution, no named actor); attributed-statement posts (a DA figure on an ANC leader, a councillor on the city's priorities) report what a named person said and carry no outlet label."
+      ]
     }
   },
   "articles": [
@@ -1388,6 +1400,82 @@
       "iso_week": "2026-W50",
       "draw_index": 2,
       "visible_scope": "full_text"
+    },
+    {
+      "id": "A-ND-NRV4-2026W50-1",
+      "publication_id": "newsday",
+      "person_id": null,
+      "byline": "Bradley Prior",
+      "headline": "The man who turned Pick n Pay into South Africa’s leading grocery retailer and then returned 16 years later to save the company",
+      "url": "https://newsday.co.za/south-africa/43384/the-man-who-turned-pick-n-pay-into-south-africas-leading-grocery-retailer-and-then-returned-16-years-later-to-save-the-company/",
+      "published_at": "2026-12-14T12:42:00+02:00",
+      "published_at_sast": "2026-12-14T12:42:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7457,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-ND-NRV4-2026W50-2",
+      "publication_id": "newsday",
+      "person_id": null,
+      "byline": "Newsday",
+      "headline": "New DStv channels for South African subscribers",
+      "url": "https://newsday.co.za/south-africa/49132/new-dstv-channels-for-south-african-subscribers/",
+      "published_at": "2026-12-10T16:39:23+02:00",
+      "published_at_sast": "2026-12-10T16:39:23+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5667,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-ND-NRV4-2026W51-1",
+      "publication_id": "newsday",
+      "person_id": null,
+      "byline": "Declan Thompson",
+      "headline": "Historic railway tunnel that was the only one of its kind in South Africa is now a heritage site open to tourists",
+      "url": "https://newsday.co.za/south-africa/33122/historic-railway-tunnel-that-was-the-only-one-of-its-kind-in-south-africa-is-now-a-heritage-site-open-to-tourists/",
+      "published_at": "2026-12-15T14:25:00+02:00",
+      "published_at_sast": "2026-12-15T14:25:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7993,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-ND-NRV4-2026W51-2",
+      "publication_id": "newsday",
+      "person_id": null,
+      "byline": "Jonathan Hoyle",
+      "headline": "Ramaphosa promised economic growth of 3% but the country struggles to achieve 1%",
+      "url": "https://newsday.co.za/south-africa/48247/ramaphosa-promised-economic-growth-of-3-but-the-country-struggles-to-achieve-1/",
+      "published_at": "2026-12-15T12:07:00+02:00",
+      "published_at_sast": "2026-12-15T12:07:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 9073,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
     }
   ],
   "public_posts": [
@@ -1929,6 +2017,30 @@
       "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-ND-NRV4-2026W50-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-ND-NRV4-2026W50-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-ND-NRV4-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
       "visible_scope": "full_text"
     }
   ],
@@ -2971,6 +3083,37 @@
       "methodology_version": "0.5-draft",
       "coder": "mediawatch-sa-030",
       "created_at": "2026-12-10T10:11:50+02:00",
+      "publication_id": "newsday",
+      "visible_scope": "full_text"
+    },
+    {
+      "public_post_id": null,
+      "article_id": "A-ND-NRV4-2026W51-2",
+      "person_id": "newsday_desk",
+      "target_inferred": false,
+      "credit": null,
+      "access_limit": null,
+      "id": "F-ND-NRV4-01",
+      "actor": "Ramaphosa",
+      "direction": "AGAINST",
+      "driver": "headline_body_gap",
+      "quote": "Ramaphosa promised economic growth of 3% but the country struggles to achieve 1%",
+      "url": "https://newsday.co.za/south-africa/48247/ramaphosa-promised-economic-growth-of-3-but-the-country-struggles-to-achieve-1/",
+      "published_at": "2026-12-15T12:07:00+02:00",
+      "published_at_sast": "2026-12-15T12:07:00+02:00",
+      "fact_label": "Alleged",
+      "byline": "Jonathan Hoyle",
+      "sample_frame": "neutral_random",
+      "accountability_status": "bias",
+      "steelman_for": "The piece sets the President's 3% by 2030 target against a 1.1% outturn for 2025 and forecasts of 1.3% (2026) and about 1.7% (2030) from a named bank, adds the World Bank's view that the economy is far from the path needed, and quotes the Presidency's own admission that the interventions are 'not enough' on their own. A headline that compresses 'low growth' into one line is ordinary shorthand, and the body is sourced and balanced.",
+      "steelman_against": "The headline says the country 'struggles to achieve 1%' in the outlet's own voice, yet the body reports 1.1% growth in 2025, 0.4% quarter-on-quarter growth in Q3 2026 that beat expectations, and a 1.3% forecast for 2026. By the body's own figures 1% was achieved, so the headline overstates the shortfall and puts the failure on the President personally.",
+      "evidence_notes": "Headline and the quoted body figures Proven in the free fetch of the 15 Dec 2026 Newsday article (neutral_random_v4 slot newsday 2026-W51 #2). Whether the headline was meant to describe a quarterly or a longer-run rate is Not established; the article does not say so. Body line used for the gap: 'South Africa’s economic growth has been stagnant in recent years, lagging behind its emerging-market peers. Emerging economies typically target GDP growth of approximately 4%, compared with South Africa’s 1.1% in 2025.' Reader comments on the page are not the outlet's words and were not coded.",
+      "target_context_quote": "compared with South Africa’s 1.1% in 2025",
+      "weight": 1.5,
+      "signed_score": -1.5,
+      "methodology_version": "0.5-draft",
+      "coder": "mediawatch-sa-034",
+      "created_at": "2026-12-15T22:30:00+02:00",
       "publication_id": "newsday",
       "visible_scope": "full_text"
     }

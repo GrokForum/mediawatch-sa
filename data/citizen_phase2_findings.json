@@ -28,6 +28,14 @@
       "replaced_slots": 1,
       "note": "v2_draw articles count in the v2 sample denominator even when coded clean. Public posts are a full read of the tracked accounts’ timelines in the window (sample_frame purposive).",
       "x_notes": []
+    },
+    "chg_mw_034": {
+      "algorithm_id": "neutral_random_v4",
+      "window": "2026-12-10/2026-12-15",
+      "added_articles": 4,
+      "added_clean": 4,
+      "added_public_posts": 0,
+      "added_findings": 0
     }
   },
   "articles": [
@@ -1267,6 +1275,82 @@
       "iso_week": "2026-W50",
       "draw_index": 2,
       "visible_scope": "full_text"
+    },
+    {
+      "id": "A-CIT-NRV4-2026W50-1",
+      "publication_id": "citizen",
+      "person_id": null,
+      "byline": "Enkosi Selane",
+      "headline": "Court orders seizure of bakkie and R147 300 from Zimbabwean man found with 582 passports",
+      "url": "https://www.citizen.co.za/news/court-orders-seizure-of-bakkie-and-r147-300-from-zimbabwean-man-found-with-582-passports/",
+      "published_at": "2026-12-10T10:01:04+02:00",
+      "published_at_sast": "2026-12-10T10:01:04+02:00",
+      "access": "full_text_curl",
+      "body_chars": 4303,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-CIT-NRV4-2026W50-2",
+      "publication_id": "citizen",
+      "person_id": null,
+      "byline": "Eric Mthobeli Naki",
+      "headline": "The people have spoken and voters are demanding change",
+      "url": "https://www.citizen.co.za/news/opinion/the-people-have-spoken-and-voters-are-demanding-change/",
+      "published_at": "2026-12-10T08:00:00+02:00",
+      "published_at_sast": "2026-12-10T08:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 4852,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-CIT-NRV4-2026W51-1",
+      "publication_id": "citizen",
+      "person_id": null,
+      "byline": "Mlibo Qoboshiyane",
+      "headline": "ANC must take stock after local election losses in SA",
+      "url": "https://www.citizen.co.za/news/opinion/anc-must-take-stock-after-local-election-losses-in-sa/",
+      "published_at": "2026-12-15T05:30:00+02:00",
+      "published_at_sast": "2026-12-15T05:30:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 6079,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-CIT-NRV4-2026W51-2",
+      "publication_id": "citizen",
+      "person_id": null,
+      "byline": "Caslian Scott",
+      "headline": "Here’s how to spot fake e-hailing drivers and avoid scams in SA this festive season",
+      "url": "https://www.citizen.co.za/news/heres-how-to-spot-fake-e-hailing-drivers-and-avoid-scams-in-sa-this-festive-season/",
+      "published_at": "2026-12-14T13:00:26+02:00",
+      "published_at_sast": "2026-12-14T13:00:26+02:00",
+      "access": "full_text_curl",
+      "body_chars": 6507,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
     }
   ],
   "public_posts": [],
@@ -1739,6 +1823,38 @@
       "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-CIT-NRV4-2026W50-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-CIT-NRV4-2026W50-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-CIT-NRV4-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-CIT-NRV4-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
       "visible_scope": "full_text"
     }
   ],

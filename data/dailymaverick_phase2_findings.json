@@ -28,6 +28,14 @@
       "replaced_slots": 0,
       "note": "v2_draw articles count in the v2 sample denominator even when coded clean. Public posts are a full read of the tracked accounts’ timelines in the window (sample_frame purposive).",
       "x_notes": []
+    },
+    "chg_mw_034": {
+      "algorithm_id": "neutral_random_v4",
+      "window": "2026-12-10/2026-12-15",
+      "added_articles": 4,
+      "added_clean": 4,
+      "added_public_posts": 0,
+      "added_findings": 0
     }
   },
   "articles": [
@@ -1264,6 +1272,82 @@
       "iso_week": "2026-W50",
       "draw_index": 2,
       "visible_scope": "full_text"
+    },
+    {
+      "id": "A-DM-NRV4-2026W50-1",
+      "publication_id": "daily_maverick",
+      "person_id": null,
+      "byline": "Annemieke Thomaidis",
+      "headline": "Newlands fans left frustrated by in-person ticket sale",
+      "url": "https://www.dailymaverick.co.za/article/2026-12-13-newlands-fans-left-frustrated-by-in-person-ticket-sale/",
+      "published_at": "2026-12-13T23:35:12+02:00",
+      "published_at_sast": "2026-12-13T23:35:12+02:00",
+      "access": "full_text_curl",
+      "body_chars": 10398,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-DM-NRV4-2026W50-2",
+      "publication_id": "daily_maverick",
+      "person_id": null,
+      "byline": "Reuters",
+      "headline": "Madagascar ex-president Rajoelina rejects terrorism financing charges",
+      "url": "https://www.dailymaverick.co.za/article/2026-12-10-madagascar-ex-president-rajoelina-rejects-terrorism-financing-charges/",
+      "published_at": "2026-12-10T10:37:49+02:00",
+      "published_at_sast": "2026-12-10T10:37:49+02:00",
+      "access": "full_text_curl",
+      "body_chars": 1715,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W50",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-DM-NRV4-2026W51-1",
+      "publication_id": "daily_maverick",
+      "person_id": null,
+      "byline": "Tamsin Metelerkamp",
+      "headline": "ConCourt rules parts of Sexual Offences Act unconstitutional",
+      "url": "https://www.dailymaverick.co.za/article/2026-12-15-concourt-rules-parts-of-sexual-offences-act-unconstitutional-in-landmark-rape-laws-case/",
+      "published_at": "2026-12-15T19:10:33+02:00",
+      "published_at_sast": "2026-12-15T19:10:33+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7853,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-DM-NRV4-2026W51-2",
+      "publication_id": "daily_maverick",
+      "person_id": null,
+      "byline": "Reuters",
+      "headline": "One dead, 50 feared trapped after coal mine explosion in eastern India",
+      "url": "https://www.dailymaverick.co.za/article/2026-12-14-one-dead-50-feared-trapped-after-coal-mine-explosion-in-eastern-india/",
+      "published_at": "2026-12-14T10:49:11+02:00",
+      "published_at_sast": "2026-12-14T10:49:11+02:00",
+      "access": "full_text_curl",
+      "body_chars": 2665,
+      "sample_frame": "neutral_random",
+      "v4_draw": true,
+      "algorithm_id": "neutral_random_v4",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
     }
   ],
   "public_posts": [],
@@ -1750,6 +1834,38 @@
       "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v2 draw. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v2",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DM-NRV4-2026W50-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DM-NRV4-2026W50-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DM-NRV4-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DM-NRV4-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
       "visible_scope": "full_text"
     }
   ],
