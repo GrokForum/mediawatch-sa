@@ -1151,7 +1151,7 @@ def build(out_dir):
 <p>A SAPS or NPA charge sheet records what was charged, not what happened. The charge itself is Proven as a charge; it does not prove or disprove the acts. Each injury or act claim is labelled on its own evidence (for example Alleged if only a family member or lobby group asserts it; Established if hospital records or court testimony back it). A gap in either direction &mdash; downplaying or inflating &mdash; is a framing or omission finding once there is an exact quote and a contrary record.</p>
 <p>The same rule applies to official statistics and media reports of them. A misreported official figure is a factual error. The official table figure, checked in the primary release, is Proven. A speech or briefing is a primary record of what was said, but it does not override the statistical tables when the two conflict. This rule is shared with the project's other registers so they all treat official wording consistently.</p>
 <h2>Privacy</h2>
-<p>Journalists, editors and public figures are named in their public role only. Private individuals who appear in stories are described by role, never named. See the <a href="../privacy/index.html">privacy page</a>.</p>
+<p>Journalists, editors and public figures are named in their public role. Whether a private person may be named is set by the privacy rules below; where this page and those rules differ, the rules apply. See the <a href="../privacy/index.html">privacy page</a>.</p>
 {watch_privacy_rules_html()}"""
     write("method/index.html", "Method", method, [("Method", None)])
 
@@ -1171,7 +1171,7 @@ def build(out_dir):
 <p>The site publishes findings about free, publicly available news articles and public posts. Each finding quotes a published line, links to that source, names the actor the line is for or against, gives a fact label, and sets out the strongest case on both sides.</p>
 <p>Journalists, editors and public figures are named only in their public or professional role (for example an editor-in-chief, a bylined journalist, or a public official). Publication names, owner groups and public social-media accounts are shown only where they are already public.</p>
 <h2>What is not published</h2>
-<p>Private individuals who appear in a story are never named. They are described by role only (for example a municipal employee, or a spokesperson).</p>
+<p>Private people who appear in a story are named only as the privacy rules below allow: for example, people convicted by a court (rule 2) and dead adults as the source names them (rule 5). Other private people are described by role, initials or a description such as "a man, 34".</p>
 <p>The site does not publish private contact details, identity numbers, home addresses, or other personal information of private people. It does not publish the text of paywalled articles beyond short quotes from the free portion. Internal working notes are not rendered.</p>
 {watch_privacy_rules_html()}
 <h2>How this site treats visitors</h2>

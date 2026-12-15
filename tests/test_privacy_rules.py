@@ -71,3 +71,47 @@ def test_privacy_page_keeps_noindex_and_existing_notice(built):
                  "<h2>Corrections and removal</h2>", "<h2>Who is responsible</h2>",
                  "Report errors to privacy@grokforum.site"):
         assert kept in page, kept
+
+
+OLD_CONTRADICTIONS = ("are never named", "described by role, never named",
+                      "private individuals who appear in a story are never named")
+
+
+def _without_rules(page_html):
+    return re.sub(r'<section id="privacy-rules">.*?</section>', " ", page_html, flags=re.S)
+
+
+@pytest.mark.parametrize("rel", ["privacy/index.html", "method/index.html"])
+def test_old_never_named_wording_gone_outside_rule_4(built, rel):
+    page = (built / rel).read_text(encoding="utf-8")
+    rest = html.unescape(_without_rules(page)).lower()
+    for phrase in OLD_CONTRADICTIONS:
+        assert phrase not in rest, phrase
+    # Rule 4 itself still says children are never named, inside the rules section only.
+    rules = html.unescape(page).lower()
+    assert "children are never named and their school is never given" in rules
+
+
+def test_no_built_page_keeps_old_never_named_wording(built):
+    bad = []
+    for path in sorted(built.rglob("*.html")):
+        rest = html.unescape(_without_rules(path.read_text(encoding="utf-8"))).lower()
+        if any(p in rest for p in OLD_CONTRADICTIONS):
+            bad.append(str(path.relative_to(built)))
+    assert not bad, bad
+
+
+def test_privacy_page_explains_naming_by_the_rules(built):
+    vis = html.unescape(re.sub(r"<[^>]+>", " ",
+                               (built / "privacy" / "index.html").read_text(encoding="utf-8")))
+    assert ('Private people who appear in a story are named only as the privacy rules below allow: '
+            'for example, people convicted by a court (rule 2) and dead adults as the source names '
+            'them (rule 5). Other private people are described by role, initials or a description '
+            'such as "a man, 34".') in re.sub(r"\s+", " ", vis)
+
+
+def test_method_page_rules_come_after_the_privacy_sentence(built):
+    page = (built / "method" / "index.html").read_text(encoding="utf-8")
+    sentence = "Whether a private person may be named is set by the privacy rules below"
+    assert sentence in page
+    assert page.index(sentence) < page.index('<section id="privacy-rules">')
