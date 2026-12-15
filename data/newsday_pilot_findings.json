@@ -60,9 +60,9 @@
       "algorithm_id": "neutral_random_v4",
       "window": "2026-12-10/2026-12-15",
       "added_articles": 4,
-      "added_clean": 3,
+      "added_clean": 4,
       "added_public_posts": 0,
-      "added_findings": 1,
+      "added_findings": 0,
       "x_notes": [
         "@NewsdayZA desk account: 52 posts read in full for 10-15 Dec 2026 (sample_frame purposive), none coded. 7 are promoted/advertising posts, the rest neutral attributed summaries of the outlet's own articles.",
         "Considered, not coded: a desk post stating in its own voice that a government mission abroad 'is a mess' (an institution, no named actor); attributed-statement posts (a DA figure on an ANC leader, a councillor on the city's priorities) report what a named person said and carry no outlet label."
@@ -2042,6 +2042,14 @@
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v4",
       "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-ND-NRV4-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired. A headline_body_gap finding first proposed for this page was withdrawn after independent review: 'struggles to achieve 1%' is idiom for growth stuck around 1%, which the body supports.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
     }
   ],
   "findings": [
@@ -3083,37 +3091,6 @@
       "methodology_version": "0.5-draft",
       "coder": "mediawatch-sa-030",
       "created_at": "2026-12-10T10:11:50+02:00",
-      "publication_id": "newsday",
-      "visible_scope": "full_text"
-    },
-    {
-      "public_post_id": null,
-      "article_id": "A-ND-NRV4-2026W51-2",
-      "person_id": "newsday_desk",
-      "target_inferred": false,
-      "credit": null,
-      "access_limit": null,
-      "id": "F-ND-NRV4-01",
-      "actor": "Ramaphosa",
-      "direction": "AGAINST",
-      "driver": "headline_body_gap",
-      "quote": "Ramaphosa promised economic growth of 3% but the country struggles to achieve 1%",
-      "url": "https://newsday.co.za/south-africa/48247/ramaphosa-promised-economic-growth-of-3-but-the-country-struggles-to-achieve-1/",
-      "published_at": "2026-12-15T12:07:00+02:00",
-      "published_at_sast": "2026-12-15T12:07:00+02:00",
-      "fact_label": "Alleged",
-      "byline": "Jonathan Hoyle",
-      "sample_frame": "neutral_random",
-      "accountability_status": "bias",
-      "steelman_for": "The piece sets the President's 3% by 2030 target against a 1.1% outturn for 2025 and forecasts of 1.3% (2026) and about 1.7% (2030) from a named bank, adds the World Bank's view that the economy is far from the path needed, and quotes the Presidency's own admission that the interventions are 'not enough' on their own. A headline that compresses 'low growth' into one line is ordinary shorthand, and the body is sourced and balanced.",
-      "steelman_against": "The headline says the country 'struggles to achieve 1%' in the outlet's own voice, yet the body reports 1.1% growth in 2025, 0.4% quarter-on-quarter growth in Q3 2026 that beat expectations, and a 1.3% forecast for 2026. By the body's own figures 1% was achieved, so the headline overstates the shortfall and puts the failure on the President personally.",
-      "evidence_notes": "Headline and the quoted body figures Proven in the free fetch of the 15 Dec 2026 Newsday article (neutral_random_v4 slot newsday 2026-W51 #2). Whether the headline was meant to describe a quarterly or a longer-run rate is Not established; the article does not say so. Body line used for the gap: 'South Africa’s economic growth has been stagnant in recent years, lagging behind its emerging-market peers. Emerging economies typically target GDP growth of approximately 4%, compared with South Africa’s 1.1% in 2025.' Reader comments on the page are not the outlet's words and were not coded.",
-      "target_context_quote": "compared with South Africa’s 1.1% in 2025",
-      "weight": 1.5,
-      "signed_score": -1.5,
-      "methodology_version": "0.5-draft",
-      "coder": "mediawatch-sa-034",
-      "created_at": "2026-12-15T22:30:00+02:00",
       "publication_id": "newsday",
       "visible_scope": "full_text"
     }

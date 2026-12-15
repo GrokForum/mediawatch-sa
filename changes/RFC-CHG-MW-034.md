@@ -44,18 +44,23 @@ The tracked accounts' X timelines were read for 10–15 Dec 2026 with the X API 
 |---|---|---|---|---|
 | News24 (3 free portion, 1 full text) | 4 | 4 | 0 | 0 |
 | Daily Investor | 4 | 4 | 0 | 0 |
-| Newsday | 4 | 3 | 1 | 0 |
+| Newsday | 4 | 4 | 0 | 0 |
 | Daily Maverick | 4 | 4 | 0 | 0 |
 | GroundUp | 4 | 4 | 0 | 0 |
 | The Citizen | 4 | 4 | 0 | 0 |
 
-| Finding | Writer | Actor | Direction | Driver | Label |
-|---|---|---|---|---|---|
-| `F-ND-NRV4-01` | Newsday (staff writer) | Ramaphosa (the President) | AGAINST | headline_body_gap | Alleged |
+**Result: 24 pages coded, 0 findings.** No article or post finding is recorded for this run.
 
-The headline says the country "struggles to achieve 1%" growth; the body reports 1.1% for 2025, a Q3 2026 quarter-on-quarter beat and a 1.3% forecast for 2026. Both steelmans are on the finding. Two Citizen opinion pieces on the local elections (both guest columns; one is written from inside the ANC, as the text shows) were left clean as attributed opinion, as the 030 guest columns were. An attributed "slams ... as rogue" News24 headline on a prosecutions dispute reports what a named official said and was left clean.
+### Considered but not coded
 
-**Scorecard effect.** Newsday's President actor rises from *n*=4 (findings-only) to *n*=5 and so **moves to provisional**; flagged for the owner. The RFC-CHG-MW-009 roll-up line is regenerated, as its unit test requires. No actor crosses a threshold elsewhere.
+- **Newsday, 15 Dec 2026, "Ramaphosa promised economic growth of 3% but the country struggles to achieve 1%"** (`A-ND-NRV4-2026W51-2`, [source](https://newsday.co.za/south-africa/48247/ramaphosa-promised-economic-growth-of-3-but-the-country-struggles-to-achieve-1/)). A `headline_body_gap` finding against the President (`F-ND-NRV4-01`, Alleged) was first proposed for this page and has been **withdrawn after independent review blocked it**. Reason: "struggles to achieve 1%" is an idiom for growth stuck at around 1%, not a claim that growth fell short of 1%. METHODOLOGY defines `headline_body_gap` as a headline or standfirst "stronger or different than body evidence"; on the idiom reading this headline is neither. The withdrawn finding's own evidence notes said whether the headline meant a quarterly or a longer-run rate was Not established, which left the reading open.
+  - *Steelman for the outlet:* the body reports 1.1% growth for 2025, 0.4% quarter-on-quarter growth in Q3 2026 after a contraction, and bank forecasts of 1.3% to 1.7%, all clustered around 1%, inside a "low growth trap" frame. Compressing that into "struggles to achieve 1%" is ordinary shorthand, and the real contrast the headline draws is with the 3% promise, which the body supports.
+  - *Steelman for the withdrawn finding:* read literally, "struggles to achieve 1%" says the country could not reach 1%, while the body reports 1.1% for 2025 and a 1.3% forecast for 2026, so the headline puts the failure in stronger terms than the body's figures and ties it to the President.
+  - The page stays coded, now as coded clean (0 findings).
+
+Two Citizen opinion pieces on the local elections (both guest columns; one is written from inside the ANC, as the text shows) were left clean as attributed opinion, as the 030 guest columns were. An attributed "slams ... as rogue" News24 headline on a prosecutions dispute reports what a named official said and was left clean.
+
+**Scorecard effect.** None. With the proposed Newsday finding withdrawn, Newsday's President actor stays at *n*=4 (findings-only), as on `origin/main`; the RFC-CHG-MW-009 roll-up line is unchanged. No actor crosses a threshold.
 
 ## Privacy (POPIA)
 
@@ -63,9 +68,12 @@ Public figures are named in their public role only. No private person, victim, s
 
 ## Tests
 
-`tests/test_v4_sample.py` checks the rule pin, that the 24 articles match the fetch-status table (headline column blank), that each is coded clean or has a finding, and that the one finding follows the method. The CHG-MW-030 tests are unchanged and pass. Indexing stays off: `test_every_page_noindex_and_robots` still asserts `Disallow: /` and `noindex`.
+`tests/test_v4_sample.py` checks the rule pin, that the 24 articles match the fetch-status table (headline column blank), that each is coded clean or has a finding, and that the run records no finding (the method check on run findings is kept, with the expected count at 0). The CHG-MW-030 tests are unchanged and pass. Full suite with the local lists present: 208 passed, 10 skipped, 0 failed. Indexing stays off: `test_every_page_noindex_and_robots` still asserts `Disallow: /` and `noindex`.
+
+## Review
+
+The independent code review blocked the first draft of this change at `c1533a8`, because of the proposed Newsday headline finding. This forward commit removes that finding, records the page as coded clean, and restores every scorecard place that changed because of it to its `origin/main` state.
 
 ## Owner questions
 
-1. Newsday's President actor now crosses the provisional threshold on one headline finding labelled Alleged. Keep the finding as coded, or hold it?
-2. CHG-MW-031 owns the name `neutral_random_v3`; this run is `v4`. Confirm.
+1. CHG-MW-031 owns the name `neutral_random_v3`; this run is `v4`. Confirm.

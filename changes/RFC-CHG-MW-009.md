@@ -56,7 +56,7 @@ Published scorecard *n* (generated from the same `build_site.scorecards` roll-up
 
 **News24:** AfriForum n=10 scored; ANC n=8 provisional (free text 6, free portion 2); Solidarity n=5 provisional; ActionSA n=4 findings-only (free text 3, free portion 1); Trump / US government n=4 findings-only; DA n=3 findings-only; AgriSA n=2 findings-only; Cyril Ramaphosa n=2 findings-only; Takealot / Naspers n=2 findings-only; unspecified (AfriMAGA) n=2 findings-only; @twatterbaas n=1 findings-only; EFF n=1 findings-only; GNU n=1 findings-only; Jacob Zuma n=1 findings-only; Panyaza Lesufi n=1 findings-only.
 **Daily Investor:** ANC n=5 provisional; Ramaphosa n=5 provisional; AfriForum n=2 findings-only; DA n=2 findings-only; GNU n=2 findings-only; Solidarity n=2 findings-only; Trump/US n=2 findings-only.
-**Newsday:** ANC n=9 provisional; AfriForum n=5 provisional; DA n=5 provisional; Ramaphosa n=5 provisional; EFF n=4 findings-only; GNU n=2 findings-only; Trump/US n=2 findings-only; ActionSA n=1 findings-only; Panyaza Lesufi n=1 findings-only; SAAI n=1 findings-only; Solidarity n=1 findings-only.
+**Newsday:** ANC n=9 provisional; AfriForum n=5 provisional; DA n=5 provisional; EFF n=4 findings-only; Ramaphosa n=4 findings-only; GNU n=2 findings-only; Trump/US n=2 findings-only; ActionSA n=1 findings-only; Panyaza Lesufi n=1 findings-only; SAAI n=1 findings-only; Solidarity n=1 findings-only.
 
 _These three roll-up lines were regenerated in CHG-MW-030, which added findings from 20 Nov to 10 Dec 2026. The paragraph below describes the counts as they stood at CHG-MW-009._
 

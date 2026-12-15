@@ -53,6 +53,12 @@ def test_v4_every_article_is_coded_clean_or_has_a_finding():
                 assert (a["id"] in clean) != (a["id"] in found), a["id"]
 
 
+def test_v4_run_has_no_finding():
+    """CHG-MW-034: the one proposed finding was withdrawn after independent review; 24 pages coded, 0 findings."""
+    for pid, doc in _docs().items():
+        assert not [f for f in doc["findings"] if f.get("coder") == "mediawatch-sa-034"], pid
+
+
 def test_v4_findings_follow_method():
     n = 0
     for pid, doc in _docs().items():
@@ -66,4 +72,4 @@ def test_v4_findings_follow_method():
             assert f["steelman_for"].strip() and f["steelman_against"].strip()
             assert abs(f["signed_score"]) == f["weight"]
             assert not f.get("public_post_id") and arts[f["article_id"]].get("v4_draw") and f["url"] == arts[f["article_id"]]["url"]
-    assert n == 1
+    assert n == 0
