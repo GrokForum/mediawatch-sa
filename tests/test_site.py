@@ -446,7 +446,8 @@ def test_no_seed_or_fetched_or_private_paths_in_output(site):
             m = bad.search(p.read_text(encoding="utf-8"))
             assert not m, (p, m.group(0))
     allowed_top = {"index.html", "robots.txt", "assets", "p", "w", "a", "x", "i", "f",
-                   "method", "corrections", "coverage", "privacy", "manifest.json"}
+                   "method", "corrections", "coverage", "privacy", "manifest.json",
+                   "sitemap.xml", "llms.txt"}
     assert {c.name for c in out.iterdir()} <= allowed_top
 
 
@@ -693,7 +694,7 @@ def test_only_allowed_file_types_including_manifest(site):
         if p.is_dir():
             continue
         rel = p.relative_to(out)
-        if p.suffix in {".html", ".css", ".js"} or str(rel) in {"robots.txt", "manifest.json"}:
+        if p.suffix in {".html", ".css", ".js"} or str(rel) in {"robots.txt", "manifest.json", "sitemap.xml", "llms.txt"}:
             continue
         unexpected.append(str(rel))
     assert unexpected == []
@@ -714,10 +715,10 @@ def test_footer_build_stamp_and_manifest_link(site):
 
 
 def _workflow_allows(rel: str) -> bool:
-    """Mirror the Pages workflow allowlist: html, css, robots.txt, manifest.json, assets/health-line.js."""
+    """Mirror the Pages workflow allowlist: html, css, robots.txt, manifest.json, assets/health-line.js, sitemap.xml, llms.txt."""
     if rel.endswith(".html") or rel.endswith(".css"):
         return True
-    return rel in {"robots.txt", "manifest.json", "assets/health-line.js"}
+    return rel in {"robots.txt", "manifest.json", "assets/health-line.js", "sitemap.xml", "llms.txt"}
 
 
 def _pages_allowlist_find_cmd() -> str:
