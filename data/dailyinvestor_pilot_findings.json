@@ -35,7 +35,7 @@
         "Trump/US"
       ]
     },
-    "updated_at_sast": "2026-12-10T10:31:11+02:00",
+    "updated_at_sast": "2026-12-22T22:15:00+02:00",
     "chg_mw_009": {
       "algorithm_id": "neutral_random_v1",
       "window": "2026-05-01/2026-11-20",
@@ -67,6 +67,18 @@
       "x_notes": [
         "@DailyInvestorSA desk account: 64 posts read in full for 10-15 Dec 2026 (purposive), none coded: neutral attributed summaries of the outlet's own pieces plus promoted posts. One post amplifies a named economist's statement that government policies are 'explicitly anti-growth'; it names no party or actor and was considered, not coded.",
         "@BiankeNeethling and @alishiaseckam: 0 posts in the window (X API read 15 Dec 2026)."
+      ]
+    },
+    "chg_mw_036": {
+      "algorithm_id": "neutral_random_v5",
+      "window": "2026-12-15/2026-12-22",
+      "added_articles": 4,
+      "added_clean": 4,
+      "added_public_posts": 0,
+      "added_findings": 0,
+      "x_notes": [
+        "@DailyInvestorSA: 81 desk posts 15-22 Dec 2026 (X API, read 22 Dec 2026); neutral article teasers and promoted posts, 0 findings.",
+        "@BiankeNeethling and @alishiaseckam: 0 posts each in the window."
       ]
     }
   },
@@ -1600,6 +1612,82 @@
       "draw_index": 2,
       "visible_scope": "full_text",
       "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-DI-NRV5-2026W51-1",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Declan Thompson",
+      "headline": "Two easy ways to cut your tax bill in South Africa",
+      "url": "https://dailyinvestor.com/finance/161661/two-easy-ways-to-cut-your-tax-bill-in-south-africa/",
+      "published_at": "2026-12-19T13:00:00+02:00",
+      "published_at_sast": "2026-12-19T13:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 6035,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
+    },
+    {
+      "id": "A-DI-NRV5-2026W51-2",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Kirsten Minnaar",
+      "headline": "Court scraps BEE requirement for South African estate agents",
+      "url": "https://dailyinvestor.com/property/162271/court-scraps-bee-requirement-for-south-african-estate-agents/",
+      "published_at": "2026-12-16T17:30:00+02:00",
+      "published_at_sast": "2026-12-16T17:30:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5605,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
+    },
+    {
+      "id": "A-DI-NRV5-2026W52-1",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Declan Thompson",
+      "headline": "The government risks losing its biggest lender which gives the state R233 billion every year",
+      "url": "https://dailyinvestor.com/finance/169803/the-government-risks-losing-its-biggest-lender-which-gives-the-state-r233-billion-every-year/",
+      "published_at": "2026-12-22T16:00:00+02:00",
+      "published_at_sast": "2026-12-22T16:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5919,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W52",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
+    },
+    {
+      "id": "A-DI-NRV5-2026W52-2",
+      "publication_id": "daily_investor",
+      "person_id": null,
+      "byline": "Shaun Jacobs",
+      "headline": "Transnet has hit rock bottom",
+      "url": "https://dailyinvestor.com/south-africa/166119/transnet-has-hit-rock-bottom-2/",
+      "published_at": "2026-12-22T07:00:00+02:00",
+      "published_at_sast": "2026-12-22T07:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 6678,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W52",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
     }
   ],
   "public_posts": [
@@ -2200,6 +2288,38 @@
       "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DI-NRV5-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DI-NRV5-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DI-NRV5-2026W52-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DI-NRV5-2026W52-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
       "visible_scope": "full_text"
     }
   ],

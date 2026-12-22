@@ -6,7 +6,7 @@
     "window": "2026-05-01 to 2026-11-20",
     "publication": "groundup",
     "created_at_sast": "2026-11-20T21:20:00+02:00",
-    "updated_at_sast": "2026-12-10T10:31:11+02:00",
+    "updated_at_sast": "2026-12-22T22:15:00+02:00",
     "scope": "Locked neutral_random_v1 draw (algorithm_id neutral_random_v1), 60 slots. Phase 2: findings are visible; outlet and per-actor scores are not published until the owner signs off that the pilot has been reviewed.",
     "popia": "PASS draft: public journalists and public figures in their public role only; private people unnamed.",
     "chg_mw_010": {
@@ -34,6 +34,14 @@
       "window": "2026-12-10/2026-12-15",
       "added_articles": 4,
       "added_clean": 4,
+      "added_public_posts": 0,
+      "added_findings": 0
+    },
+    "chg_mw_036": {
+      "algorithm_id": "neutral_random_v5",
+      "window": "2026-12-15/2026-12-22",
+      "added_articles": 2,
+      "added_clean": 2,
       "added_public_posts": 0,
       "added_findings": 0
     }
@@ -1347,6 +1355,44 @@
       "draw_index": 2,
       "visible_scope": "full_text",
       "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-GU-NRV5-2026W51-1",
+      "publication_id": "groundup",
+      "person_id": null,
+      "byline": "Kimberly Mutandiro",
+      "headline": "Nigel clinic short on staff and medicines",
+      "url": "https://groundup.org.za/article/nigel-clinic-short-on-staff-and-medicines/",
+      "published_at": "2026-12-15T10:52:37+02:00",
+      "published_at_sast": "2026-12-15T10:52:37+02:00",
+      "access": "full_text_curl",
+      "body_chars": 6684,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
+    },
+    {
+      "id": "A-GU-NRV5-2026W51-2",
+      "publication_id": "groundup",
+      "person_id": null,
+      "byline": "GroundUp Staff",
+      "headline": "GroundUp’s year in photos",
+      "url": "https://groundup.org.za/article/groundups-year-in-photos/",
+      "published_at": "2026-12-18T05:00:00+02:00",
+      "published_at_sast": "2026-12-18T05:00:00+02:00",
+      "access": "full_text_curl",
+      "body_chars": 8814,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
     }
   ],
   "public_posts": [],
@@ -1865,6 +1911,22 @@
       "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v4",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-GU-NRV5-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-GU-NRV5-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
       "visible_scope": "full_text"
     }
   ],

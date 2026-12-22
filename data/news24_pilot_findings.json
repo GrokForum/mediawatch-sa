@@ -19,7 +19,7 @@
       "Skew-fix 5 Nov 2026: sample_frame + §8b accountability; neutral fortnightly politics draw; counter_pulls + SAAI search; PDT ANC recheck",
       "Favourable-bias hunt 5 Nov 2026: counter_pull FOR Ramaphosa/DA ministers/Takealot-Naspers; paywall_register + PAYWALLS.md created; no logins."
     ],
-    "updated_at_sast": "2026-12-10T10:31:11+02:00",
+    "updated_at_sast": "2026-12-22T22:15:00+02:00",
     "skew_fix": {
       "date_sast": "2026-11-05",
       "neutral_sample_rule": "~fortnightly politics leads May–Oct 2026 from /politics date stamps / WebSearch site:news24.com/politics YYYYMM; coded 13 neutral articles + linked X",
@@ -179,6 +179,18 @@
       "x_notes": [
         "@PieterDuToit: 0 posts 10-15 Dec 2026 (newest post 3 Dec 2026 per X API, read 15 Dec 2026). @CowansView: 0 posts in the window.",
         "Adriaan Basson's account is no longer on X (CHG-MW-027; get_users_by_username returned 'Could not find user' on 15 Dec 2026). No posts could be read and none are invented."
+      ]
+    },
+    "chg_mw_036": {
+      "algorithm_id": "neutral_random_v5",
+      "window": "2026-12-15/2026-12-22",
+      "added_articles": 4,
+      "added_clean": 4,
+      "added_public_posts": 0,
+      "added_findings": 0,
+      "x_notes": [
+        "@PieterDuToit: 0 posts 15-22 Dec 2026 (X API, read 22 Dec 2026). @CowansView: 0 posts in the window.",
+        "Adriaan Basson's account is no longer on X (CHG-MW-027; get_users_by_username again returned 'Could not find user' on 22 Dec 2026). No posts could be read and none are invented."
       ]
     }
   },
@@ -3104,6 +3116,122 @@
       },
       "visible_text_sha256": "5e428bedfd38a43f51603da6dccc3e6a2e39f597c684844043964c47160d02ab",
       "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from the free portion only: the headline, standfirst, social-card summary and visible captions that a non-subscriber sees without logging in (owner rule, 10 Dec 2026). Locked at source; the full article was not read."
+    },
+    {
+      "id": "A-N24-NRV5-2026W51-1",
+      "publication_id": "news24",
+      "person_id": null,
+      "byline": "Nick Wilson",
+      "headline": "South Africans just won’t stop buying sneakers - even in a tough economy",
+      "url": "https://www.news24.com/business/companies/south-africans-just-wont-stop-buying-sneakers-even-in-a-tough-economy-20261220/",
+      "published_at": "2026-12-20T04:40:00+02:00",
+      "published_at_sast": "2026-12-20T04:40:00+02:00",
+      "access": "free_portion",
+      "body_chars": 343,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "free_portion",
+      "visible_portion": {
+        "headline": "South Africans just won’t stop buying sneakers - even in a tough economy",
+        "standfirst": "The economy may be tough, but it’s not stopping South Africans from shopping for their favourite pair of sneakers.",
+        "captions": [
+          "Choices, choices, choices. South Africans love their tekkies. (Richard Newstead/Getty Images)",
+          "Choices, choices, choices. South Africans love their tekkies."
+        ],
+        "free_paragraphs": []
+      },
+      "visible_text_sha256": "35b75afa1a49dea75e4a4c0ab57bb494366d40797a20bb125b2342448b13092b",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from the free portion only: the headline, standfirst, social-card summary and visible captions that a non-subscriber sees without logging in (owner rule, 10 Dec 2026). Locked at source; the full article was not read."
+    },
+    {
+      "id": "A-N24-NRV5-2026W51-2",
+      "publication_id": "news24",
+      "person_id": null,
+      "byline": "Hanlie Nordejee",
+      "headline": "Fuel prices: New year might start with a welcome breather for SA economy",
+      "url": "https://www.news24.com/business/climate-future/energy/fuel-prices-new-year-might-start-with-a-welcome-breather-for-sa-economy-20261218/",
+      "published_at": "2026-12-18T14:09:19+02:00",
+      "published_at_sast": "2026-12-18T14:09:19+02:00",
+      "access": "free_portion",
+      "body_chars": 565,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "free_portion",
+      "visible_portion": {
+        "headline": "Fuel prices: New year might start with a welcome breather for SA economy",
+        "standfirst": "The year 2027 might kick off with a welcome drop in diesel prices, while the chance of cheaper petrol remains in the balance.",
+        "captions": [
+          "If fuel prices changed today, diesel’s wholesale price would drop by between R2.76 and R3.06 per litre, while the pump price of 95-octane petrol would drop by R1.37 per litre. (Gallo Images)",
+          "If fuel prices changed today, diesel’s wholesale price would drop by between R2.76 and R3.06 per litre, while the pump price of 95-octane petrol would drop by R1.37 per litre."
+        ],
+        "free_paragraphs": []
+      },
+      "visible_text_sha256": "fd5f4f9cf321a29ded814bc4a858a0025be3f3f410aee2d62da4896323d1997c",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from the free portion only: the headline, standfirst, social-card summary and visible captions that a non-subscriber sees without logging in (owner rule, 10 Dec 2026). Locked at source; the full article was not read."
+    },
+    {
+      "id": "A-N24-NRV5-2026W52-1",
+      "publication_id": "news24",
+      "person_id": null,
+      "byline": "Justine Lebaka",
+      "headline": "Lebombo border records unprecedented volumes as truckers face 11-hour wait",
+      "url": "https://www.news24.com/southafrica/news/lebombo-border-records-unprecedented-volumes-as-truckers-face-11-hour-wait-20261221/",
+      "published_at": "2026-12-21T12:40:31+02:00",
+      "published_at_sast": "2026-12-21T12:40:31+02:00",
+      "access": "free_portion",
+      "body_chars": 588,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W52",
+      "draw_index": 1,
+      "visible_scope": "free_portion",
+      "visible_portion": {
+        "headline": "Lebombo border records unprecedented volumes as truckers face 11-hour wait",
+        "standfirst": "The Lebombo border post between South Africa and Mozambique is experiencing unprecedented traffic volumes, with more than 22 000 movements recorded daily.",
+        "captions": [
+          "The Lebombo border post between South Africa and Mozambique is experiencing unprecedented traffic volumes, with more than 22 000 movements recorded daily. (Wayne Parsons/Gallo Images)",
+          "Vragmotors staan etlike kilometers by die Lebombo-grenspos tussen Suid-Afrika en Mosambiek op pad na die Maputo-hawe weens politieke onrus in dié buurland. Foto: Gallo Images"
+        ],
+        "free_paragraphs": []
+      },
+      "visible_text_sha256": "efe1bc48cb08f5338245ebfce7ff88762dd6ba1f84a107df59964a2c74b13061",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from the free portion only: the headline, standfirst, social-card summary and visible captions that a non-subscriber sees without logging in (owner rule, 10 Dec 2026). Locked at source; the full article was not read."
+    },
+    {
+      "id": "A-N24-NRV5-2026W52-2",
+      "publication_id": "news24",
+      "person_id": null,
+      "byline": "Marvin Charles",
+      "headline": "Power squeeze: Cape Town and Joburg scramble to shield households from electricity hikes",
+      "url": "https://www.news24.com/southafrica/news/power-squeeze-cape-town-and-joburg-scramble-to-shield-households-from-electricity-hikes-20261222/",
+      "published_at": "2026-12-22T18:38:20+02:00",
+      "published_at_sast": "2026-12-22T18:38:20+02:00",
+      "access": "free_portion",
+      "body_chars": 552,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W52",
+      "draw_index": 2,
+      "visible_scope": "free_portion",
+      "visible_portion": {
+        "headline": "Power squeeze: Cape Town and Joburg scramble to shield households from electricity hikes",
+        "standfirst": "South African households are facing another potential electricity price squeeze, with major metros warning that rising Eskom costs are putting mounting pressure on municipal finances.",
+        "captions": [
+          "South African households are facing another potential electricity price squeeze, with major metros warning that rising Eskom costs are putting mounting pressure on municipal finances. (Robert Brook/Getty Images)",
+          "High voltage power lines are soon to be built by private investors."
+        ],
+        "free_paragraphs": []
+      },
+      "visible_text_sha256": "e0eea6dc2a8493116cb8eb5757eef5019f5acc3cafb736a6a153f07f4c7d3946",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from the free portion only: the headline, standfirst, social-card summary and visible captions that a non-subscriber sees without logging in (owner rule, 10 Dec 2026). Locked at source; the full article was not read."
     }
   ],
   "public_posts": [
@@ -4721,6 +4849,38 @@
       "note": "Coded under METHODOLOGY 0.5 from the free portion only (visible_scope free_portion); the full article may differ. No FOR/AGAINST driver fired.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v4",
+      "visible_scope": "free_portion"
+    },
+    {
+      "article_id": "A-N24-NRV5-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from the free portion only (visible_scope free_portion); the full article may differ. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "free_portion"
+    },
+    {
+      "article_id": "A-N24-NRV5-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from the free portion only (visible_scope free_portion); the full article may differ. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "free_portion"
+    },
+    {
+      "article_id": "A-N24-NRV5-2026W52-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from the free portion only (visible_scope free_portion); the full article may differ. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "free_portion"
+    },
+    {
+      "article_id": "A-N24-NRV5-2026W52-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from the free portion only (visible_scope free_portion); the full article may differ. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
       "visible_scope": "free_portion"
     }
   ],

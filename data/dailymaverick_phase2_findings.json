@@ -6,7 +6,7 @@
     "window": "2026-05-01 to 2026-11-20",
     "publication": "daily_maverick",
     "created_at_sast": "2026-11-20T21:20:00+02:00",
-    "updated_at_sast": "2026-12-10T10:31:11+02:00",
+    "updated_at_sast": "2026-12-22T22:15:00+02:00",
     "scope": "Locked neutral_random_v1 draw (algorithm_id neutral_random_v1), 60 slots. Phase 2: findings are visible; outlet and per-actor scores are not published until the owner signs off that the pilot has been reviewed.",
     "popia": "PASS draft: public journalists and public figures in their public role only; private people unnamed.",
     "chg_mw_010": {
@@ -36,6 +36,14 @@
       "added_clean": 4,
       "added_public_posts": 0,
       "added_findings": 0
+    },
+    "chg_mw_036": {
+      "algorithm_id": "neutral_random_v5",
+      "window": "2026-12-15/2026-12-22",
+      "added_articles": 4,
+      "added_clean": 3,
+      "added_public_posts": 0,
+      "added_findings": 1
     }
   },
   "articles": [
@@ -1348,6 +1356,82 @@
       "draw_index": 2,
       "visible_scope": "full_text",
       "note": "Coded in CHG-MW-034 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw (algorithm_id neutral_random_v4)."
+    },
+    {
+      "id": "A-DM-NRV5-2026W51-1",
+      "publication_id": "daily_maverick",
+      "person_id": null,
+      "byline": "Peter Fabricius",
+      "headline": "SA moves to sidestep another AU debate on xenophobia",
+      "url": "https://www.dailymaverick.co.za/article/2026-12-15-sa-moves-to-sidestep-another-au-debate-on-xenophobia/",
+      "published_at": "2026-12-15T13:20:26+02:00",
+      "published_at_sast": "2026-12-15T13:20:26+02:00",
+      "access": "full_text_curl",
+      "body_chars": 5430,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W51",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
+    },
+    {
+      "id": "A-DM-NRV5-2026W51-2",
+      "publication_id": "daily_maverick",
+      "person_id": null,
+      "byline": "Reuters",
+      "headline": "Australia’s One Nation defends leader Pauline Hanson giving Guinness to reindeer",
+      "url": "https://www.dailymaverick.co.za/article/2026-12-15-australias-one-nation-defends-leader-pauline-hanson-giving-guinness-to-reindeer/",
+      "published_at": "2026-12-15T11:18:17+02:00",
+      "published_at_sast": "2026-12-15T11:18:17+02:00",
+      "access": "full_text_curl",
+      "body_chars": 1796,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W51",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
+    },
+    {
+      "id": "A-DM-NRV5-2026W52-1",
+      "publication_id": "daily_maverick",
+      "person_id": null,
+      "byline": "J Brooks Spector",
+      "headline": "America’s 2027 — polishing the crystal ball",
+      "url": "https://www.dailymaverick.co.za/article/2026-12-22-americas-2027-polishing-the-crystal-ball/",
+      "published_at": "2026-12-22T23:57:06+02:00",
+      "published_at_sast": "2026-12-22T23:57:06+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7983,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W52",
+      "draw_index": 1,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
+    },
+    {
+      "id": "A-DM-NRV5-2026W52-2",
+      "publication_id": "daily_maverick",
+      "person_id": null,
+      "byline": "Reitumetse Pilane",
+      "headline": "Drunk driving drives deadly festive season road toll",
+      "url": "https://www.dailymaverick.co.za/article/2026-12-22-more-than-4700-arrested-as-drunk-driving-drives-deadly-festive-season-road-toll/",
+      "published_at": "2026-12-22T22:41:17+02:00",
+      "published_at_sast": "2026-12-22T22:41:17+02:00",
+      "access": "full_text_curl",
+      "body_chars": 7790,
+      "sample_frame": "neutral_random",
+      "v5_draw": true,
+      "algorithm_id": "neutral_random_v5",
+      "iso_week": "2026-W52",
+      "draw_index": 2,
+      "visible_scope": "full_text",
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
     }
   ],
   "public_posts": [],
@@ -1867,7 +1951,63 @@
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v4",
       "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DM-NRV5-2026W51-1",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DM-NRV5-2026W51-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "full_text"
+    },
+    {
+      "article_id": "A-DM-NRV5-2026W52-2",
+      "reason": "coded_clean",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw. No FOR/AGAINST driver fired.",
+      "sample_frame": "neutral_random",
+      "algorithm_id": "neutral_random_v5",
+      "visible_scope": "full_text"
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "id": "F-DM-NRV5-01",
+      "article_id": "A-DM-NRV5-2026W52-1",
+      "public_post_id": null,
+      "publication_id": "daily_maverick",
+      "person_id": null,
+      "byline": "J Brooks Spector",
+      "actor": "Trump / US government",
+      "direction": "AGAINST",
+      "driver": "framing",
+      "quote": "But to the rest of us, the “bluenami” was the near-inevitable result of appalling presidential policy choices, blatantly corrupt self-enrichment schemes and a litany of tone-deaf pronouncements by a president flying in the face of the average citizen’s reality.",
+      "url": "https://www.dailymaverick.co.za/article/2026-12-22-americas-2027-polishing-the-crystal-ball/",
+      "published_at": "2026-12-22T23:57:06+02:00",
+      "published_at_sast": "2026-12-22T23:57:06+02:00",
+      "sample_frame": "neutral_random",
+      "fact_label": "Alleged",
+      "accountability_status": "bias",
+      "steelman_for": "Daily Maverick carries an explicit 'Analysis' badge stating the piece includes the author's judgment and expertise, and J Brooks Spector is an experienced US-affairs columnist offering a year-ahead interpretive essay on American politics after the 2026 midterms.",
+      "steelman_against": "Daily Maverick's own 'Analysis' disclosure distinguishes the format from Opinion by stating that 'it aims to be more objective', yet the opening paragraph speaks on behalf of 'the rest of us' and presents contested, pejorative characterisations ('appalling presidential policy choices, blatantly corrupt self-enrichment schemes') as settled fact rather than attributed argument, steering reader judgement against Trump / US government.",
+      "evidence_notes": "Quote Proven in the free fetch of the 22 December 2026 Daily Maverick Analysis piece (neutral_random_v5 slot daily_maverick 2026-W52 #1). The corruption and policy characterisations are the author's unattributed assertions and are labelled Alleged.",
+      "weight": 1.0,
+      "signed_score": -1.0,
+      "methodology_version": "0.5-draft",
+      "coder": "mediawatch-sa-036",
+      "created_at": "2026-12-22T22:15:00+02:00",
+      "target_inferred": false,
+      "target_context_quote": null,
+      "credit": null,
+      "access_limit": null,
+      "visible_scope": "full_text"
+    }
+  ]
 }
