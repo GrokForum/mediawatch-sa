@@ -13,6 +13,8 @@ The owner made these final decisions on **29 Dec 2026 at 10:24 SAST**, as relaye
 - "News24 D: resume collection as before and accept the risk"
 - "Six AI-blocking outlets: keep automated collection paused"
 
+The owner's final decision followed the privacy reviewer's independent legal research (29 Dec 2026). That review was research, not legal advice, and recommended no option.
+
 At 10:02 SAST the same day, the owner had said: "News24: pause automated collection; manual reading only" and "Others: continue all on the non-commercial, short-quote basis". The first implementation in commit 6647d09 followed those earlier words. **The 10:24 decisions supersede that earlier pause and its "manual reading only" wording.** TimesLIVE, Sunday Times, Business Day, Sowetan and IOL, which were among the outlets continuing under the earlier decision, are now paused.
 
 ## 2. Change
@@ -78,9 +80,16 @@ Offline comparison with the build before CHG-MW-042: 569 pages in both; all 85 s
 
 Make a forward commit on dev/chg-mw-042-outlet-terms-decisions, or on a new branch from main after merge. Any change to which outlets are collected requires a new owner decision. No data migration is involved.
 
-## 7. Seen, not touched
+## 7. Known issues
 
-- If data/collectors.json is missing, the sampler falls back to an empty configuration. The collector and fetcher fail without that file before making requests.
+- **Missing collector entry does not fail closed (deferred to a later change).** If an outlet's entry is missing from data/collectors.json, or the whole file is missing, the sampler still treats an original outlet such as The Citizen as active, because original outlets are active by default. Expansion and free-portion outlets without an entry still follow their method flags. If the whole file is missing, the sampler falls back to an empty configuration and can draw those outlets too. The collector and fetcher fail without the file before making requests. This change does not alter collector logic.
 - Direct library calls to Collector.collect_outlet or Collector.fetch_bytes do not repeat the entry-point check; the collector and fetcher command-line entry points apply it.
 - A missing terms record does not by itself disable an outlet.
-- The coverage page retains the earlier sentence "Each access is checked against robots.txt". The collector, sampler and fetcher do not read robots.txt at runtime; robots checks are recorded in the configuration.
+- Older change records and data/source_register.json describe earlier probes in which robots.txt was read, or state a procedure of reading it first. The current collector, sampler and fetcher do not read robots.txt at runtime; these historical records are left as written.
+
+## 8. Review wording fixes (29 Dec 2026)
+
+- The coverage page no longer says that each access is checked against robots.txt. It now says that collection follows the per-outlet terms and robots review recorded in the collector configuration and that there is no automatic robots.txt check at fetch time. The methodology says the same, and a test checks the whole built site.
+- The method page and methodology describe this draft, not-for-profit research site and its licences consistently with COMMERCIAL.md.
+- The coverage page marks The Citizen and IOL as historical entries whose coded data is kept but which are no longer automatically collected. It also notes that Netwerk24 and Rapport are not automatically collected.
+- Collector logic is unchanged in this round.

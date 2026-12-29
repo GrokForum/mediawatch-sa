@@ -273,8 +273,9 @@ def test_existing_scores_and_counts_remain_and_site_shows_collection_status(tmp_
     news = (current / "p" / "news24" / "index.html").read_text(encoding="utf-8")
     coverage = (current / "coverage" / "index.html").read_text(encoding="utf-8")
     assert register["news24"]["in_collector"] is True
+    assert "no longer automatically collected" not in news
+    assert "News24 is no longer automatically collected" not in coverage
     for page in (news, coverage):
-        assert "no longer automatically collected" not in page
         assert "manual reading" not in page
         assert "read manually only" not in page
     section = coverage.split("<h2>Outlets not automatically collected</h2>", 1)[1].split("</ul>", 1)[0]
@@ -296,3 +297,47 @@ def test_methodology_records_publisher_terms():
         "EWN findings quote the minimum needed",
     ):
         assert phrase in section
+
+
+RUNTIME_ROBOTS_CLAIMS = [
+    r"(?:each|every|all)\s+(?:access(?:es)?|requests?|fetches?|collections?)[^.]{0,100}robots",
+    r"(?:check(?:s|ed|ing)?|read(?:s)?|consult(?:s|ed)?|verif(?:y|ies|ied)|respect(?:s|ed)?|obey(?:s|ed)?|enforc(?:e|es|ed))[^.]{0,60}robots(?:\.txt)?",
+    r"robots(?:\.txt)?[^.]{0,80}(?:is|are|are\s+always)?\s*(?:checked|read|consulted|verified|respected|obeyed|enforced)",
+    r"robots(?:\.txt)?[^.]{0,80}(?:before|prior to|at)\s+(?:each|every|fetch|access)",
+]
+NO_RUNTIME_ROBOTS = "there is no automatic robots.txt check at fetch time"
+
+
+def _runtime_robots_claims(text):
+    import html
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    plain = " ".join(plain.split()).lower().replace(NO_RUNTIME_ROBOTS, "")
+    return [m.group(0) for pattern in RUNTIME_ROBOTS_CLAIMS for m in re.finditer(pattern, plain)]
+
+
+def test_built_site_makes_no_claim_of_robots_check_at_access_time(tmp_path):
+    out = tmp_path / "site"
+    build_site.build(out)
+    assert _runtime_robots_claims(
+        "Each access is checked against robots.txt and uses public RSS or a sitemap, with TLS verification on."
+    )
+    for path in sorted(out.rglob("*")):
+        if path.is_file():
+            claims = _runtime_robots_claims(path.read_text(encoding="utf-8"))
+            assert not claims, (str(path.relative_to(out)), claims)
+
+    coverage = (out / "coverage" / "index.html").read_text(encoding="utf-8")
+    assert (
+        "Collection follows a per-outlet terms and robots review recorded in the collector configuration; "
+        "there is no automatic robots.txt check at fetch time."
+    ) in coverage
+    assert (
+        "Historical entries: The Citizen and IOL; their coded data is kept, "
+        "but they are no longer automatically collected."
+    ) in coverage
+
+    method = (out / "method" / "index.html").read_text(encoding="utf-8")
+    assert "draft, not-for-profit research site" in method
+    assert "AGPL-3.0" in method and "CC BY-SA 4.0" in method
+    assert "do not extend to official or third-party source material, including quoted excerpts" in method
+    assert "criticism and review on a non-commercial site" not in method
