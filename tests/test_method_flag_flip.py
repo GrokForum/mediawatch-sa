@@ -68,7 +68,7 @@ def test_unknown_outlet_is_neither_drawn_nor_fetched(tmp_path, monkeypatch, enab
          "published_at": "2026-12-20T09:00:00+0200", "title": "Example"}
         for oid in ("news24", "unlisted_outlet")
     ]
-    drawn, unused = sampler.draw(candidates, rule, set())
+    drawn, unused = sampler.draw(candidates, rule, set(), names_path=ROOT / "tests" / "fixtures" / "synthetic_private_names.txt")
     assert {r["outlet_id"] for r in drawn} == {"news24"}
     assert all(r["outlet_id"] != "unlisted_outlet" for r in unused)
 

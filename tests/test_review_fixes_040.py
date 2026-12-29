@@ -193,7 +193,7 @@ def test_outlets_whose_terms_forbid_automated_collection_are_inactive(tmp_path, 
          "published_at": "2026-12-20T09:00:00+0200", "title": "Example"}
         for oid in sorted(FORBIDDEN | {"news24"})
     ]
-    drawn, _ = sampler.draw(candidates, rule, set())
+    drawn, _ = sampler.draw(candidates, rule, set(), names_path=ROOT / "tests" / "fixtures" / "synthetic_private_names.txt")
     assert {r["outlet_id"] for r in drawn} == {"news24"}
 
 
