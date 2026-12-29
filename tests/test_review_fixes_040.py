@@ -138,7 +138,9 @@ def test_outlets_whose_terms_forbid_automated_collection_are_inactive(tmp_path, 
         oid for oid, o in config["outlets"].items()
         if (o.get("terms_checked") or {}).get("automated_collection") == "forbidden"
     }
-    assert recorded == FORBIDDEN
+    # News24's terms also forbid automated collection; the owner accepted that risk (CHG-MW-042).
+    assert recorded == FORBIDDEN | {"news24"}
+    assert method_flags.outlet_active("news24", ALL_ON, config) is True
     for oid in FORBIDDEN:
         assert config["outlets"][oid]["collector_enabled"] is False
         assert method_flags.outlet_active(oid, ALL_ON, config) is False
@@ -193,7 +195,7 @@ def test_outlets_whose_terms_forbid_automated_collection_are_inactive(tmp_path, 
          "published_at": "2026-12-20T09:00:00+0200", "title": "Example"}
         for oid in sorted(FORBIDDEN | {"news24"})
     ]
-    drawn, _ = sampler.draw(candidates, rule, set())
+    drawn, _ = sampler.draw(candidates, rule, set(), names_path=ROOT / "tests" / "fixtures" / "synthetic_private_names.txt")
     assert {r["outlet_id"] for r in drawn} == {"news24"}
 
 

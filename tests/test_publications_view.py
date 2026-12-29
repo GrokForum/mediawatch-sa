@@ -243,6 +243,8 @@ def test_status_split_and_retired_gate_on_home_and_publication_pages(approved_bu
     for pid, r in other.items():
         if pid == "city_press":
             assert r["status"] == build_site.STATUS_CLOSED
+        elif pid in {"timeslive", "sunday_times", "business_day", "sowetan", "iol", "citizen"}:
+            assert r["status"] == "Not automatically collected (publisher robots/terms)", pid
         elif pid in collectors and collectors[pid].get("collector_enabled") is False:
             assert r["status"] == build_site.STATUS_NOT_COLLECTED, pid
         elif pid in collectors:
@@ -511,7 +513,10 @@ def test_collector_outlet_without_a_draw_is_registered_not_collected(all_flags_o
     disabled = [pid for pid in other if pid in collectors and collectors[pid].get("collector_enabled") is False]
     assert set(disabled) >= {"biznews", "moneyweb", "netwerk24", "rapport"} - drawn
     for pid in disabled:
-        assert other[pid]["status"] == build_site.STATUS_NOT_COLLECTED, pid
+        if pid in {"timeslive", "sunday_times", "business_day", "sowetan", "iol", "citizen"}:
+            assert other[pid]["status"] == "Not automatically collected (publisher robots/terms)", pid
+        else:
+            assert other[pid]["status"] == build_site.STATUS_NOT_COLLECTED, pid
     pending = [pid for pid in other if pid in collectors and pid not in drawn and pid not in disabled]
     assert pending, "expected collector outlets with no draw yet"
     for pid in pending:

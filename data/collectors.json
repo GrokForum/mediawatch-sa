@@ -39,7 +39,23 @@
         "/games/",
         "/video/"
       ],
-      "sitemaps_note": "robots.txt lists https://www.news24.com/sitemap (a rolling daily index). The dated pattern is used for a closed window so historical days are not missed and recent days are not fetched twice."
+      "sitemaps_note": "robots.txt lists https://www.news24.com/sitemap (a rolling daily index). The dated pattern is used for a closed window so historical days are not missed and recent days are not fetched twice.",
+      "terms_checked": {
+        "checked_on": "2026-12-29",
+        "url": "https://www.news24.com/about/terms-of-use/",
+        "terms_found": "found",
+        "automated_collection": "forbidden",
+        "note": "News24's terms link to the Media24 terms and conditions, which incorporate the 24.com User Rules. Those rules bar using robots, spiders, or any other automated or manual device to monitor or copy content. News24 robots.txt blocks named AI agents. The owner decided to resume collection as before and accept the risk; this is not permission from the publisher.",
+        "additional_urls": [
+          "https://www.media24.com/terms-and-conditions/",
+          "https://www.24.com/terms-and-conditions/"
+        ],
+        "robots_url": "https://www.news24.com/robots.txt",
+        "robots_note": "robots.txt disallows named AI agents, including chatgpt-user, Claude-User, Perplexity-User, gptbot and claudebot.",
+        "owner_decision": "resume collection as before and accept the risk",
+        "owner_decision_on": "2026-12-29"
+      },
+      "collection_basis": "non-commercial, short excerpts for criticism only"
     },
     "daily_investor": {
       "name": "Daily Investor",
@@ -72,7 +88,8 @@
         "/tag/",
         "/author/",
         "/page/"
-      ]
+      ],
+      "collection_basis": "non-commercial, short excerpts for criticism only"
     },
     "newsday": {
       "name": "Newsday",
@@ -95,7 +112,8 @@
         "/author/",
         "/page/",
         "/shop/"
-      ]
+      ],
+      "collection_basis": "non-commercial, short excerpts for criticism only"
     },
     "daily_maverick": {
       "name": "Daily Maverick",
@@ -121,7 +139,8 @@
         "/section/",
         "/tag/",
         "/dmrss/"
-      ]
+      ],
+      "collection_basis": "non-commercial, short excerpts for criticism only"
     },
     "groundup": {
       "name": "GroundUp",
@@ -141,7 +160,8 @@
         "/admin/",
         "/preview/",
         "/invoices/"
-      ]
+      ],
+      "collection_basis": "non-commercial, short excerpts for criticism only"
     },
     "citizen": {
       "name": "The Citizen",
@@ -169,7 +189,20 @@
         "/category/",
         "/lotto/",
         "/sport-extra/"
-      ]
+      ],
+      "terms_checked": {
+        "checked_on": "2026-12-29",
+        "url": "https://www.citizen.co.za/terms-and-conditions/",
+        "terms_found": "found",
+        "automated_collection": "conditional",
+        "note": "Clause 2.7.1 restricts non-personal or commercial use of robots or other automatic devices, and manual processes, to monitor or copy the site without prior written authority.",
+        "robots_url": "https://www.citizen.co.za/robots.txt",
+        "robots_note": "robots.txt blocks named AI assistant or retrieval agents, including PerplexityBot, ExaSearchBot and ClaudeBot, while allowing some other AI agents. The Citizen also publishes a text and data mining (TDM) reservation.",
+        "tdm_reservation": "https://www.citizen.co.za/.well-known/tdmrep.json",
+        "owner_decision": "keep automated collection paused",
+        "owner_decision_on": "2026-12-29"
+      },
+      "collector_enabled": false
     },
     "iol": {
       "name": "IOL",
@@ -201,8 +234,13 @@
         "url": "https://iol.co.za/iol-terms-and-conditions/",
         "terms_found": "found",
         "automated_collection": "conditional",
-        "note": "Clauses 49-52 allow search technology that does not unduly slow the site, prohibit malicious search and collecting data for commercial gain, and reserve the right to prohibit any entity. No explicit ban on all automated collection."
-      }
+        "note": "Clauses 49-52 allow search technology that does not unduly slow the site, prohibit malicious search and collecting data for commercial gain, and reserve the right to prohibit any entity. No explicit ban on all automated collection.",
+        "robots_url": "https://iol.co.za/robots.txt",
+        "robots_note": "robots.txt blocks named AI assistant or retrieval agents, including ChatGPT-User, GPTBot and ClaudeBot, while allowing some other AI agents.",
+        "owner_decision": "keep automated collection paused",
+        "owner_decision_on": "2026-12-29"
+      },
+      "collector_enabled": false
     },
     "mail_guardian": {
       "name": "Mail & Guardian",
@@ -234,7 +272,8 @@
         "terms_found": "not_found",
         "automated_collection": "unknown",
         "note": "No public terms page was found from the homepage, its about page or its sitemap; common terms URLs returned HTTP 404. robots.txt allows User-agent * except /_next/ and /preview/v1/. Publisher terms on automated collection remain unknown."
-      }
+      },
+      "collection_basis": "non-commercial, short excerpts for criticism only"
     },
     "ewn": {
       "name": "EWN",
@@ -262,7 +301,9 @@
         "terms_found": "found",
         "automated_collection": "not_addressed",
         "note": "No explicit rule on automated collection. Downloading is allowed for information and non-commercial purposes with the copyright notice; the terms prohibit incorporating the material into another work, publication or website."
-      }
+      },
+      "collection_basis": "non-commercial, short excerpts for criticism only",
+      "quotation_note": "EWN findings quote the minimum needed."
     },
     "maroela": {
       "name": "Maroela Media",
@@ -298,7 +339,8 @@
         "terms_found": "found",
         "automated_collection": "not_addressed",
         "note": "The public page renders with JavaScript; its public content was also available through the site's public WordPress API, https://maroelamedia.co.za/wp-json/wp/v2/pages?slug=bepalings-en-voorwaardes&_fields=link,title,content . No explicit automated-collection ban found there. Republication requires attribution and a link; commercial use needs consent. robots.txt allows User-agent * and sets Content-Signal: search=yes, ai-train=no, use=reference."
-      }
+      },
+      "collection_basis": "non-commercial, short excerpts for criticism only"
     },
     "sowetan": {
       "name": "Sowetan",
@@ -333,8 +375,13 @@
         "note": "Neither this page nor the terms of service explicitly addresses automated collection. Use is limited to lawful personal and non-commercial purposes; unauthorised reproduction is prohibited and the website must not be disrupted.",
         "additional_urls": [
           "https://www.sowetan.co.za/information/terms-of-service/"
-        ]
-      }
+        ],
+        "robots_url": "https://www.sowetan.co.za/robots.txt",
+        "robots_note": "robots.txt blocks named AI assistant or retrieval agents, including ChatGPT-User, Grok, ClaudeBot and GPTBot.",
+        "owner_decision": "keep automated collection paused",
+        "owner_decision_on": "2026-12-29"
+      },
+      "collector_enabled": false
     },
     "biznews": {
       "name": "BizNews",
@@ -416,7 +463,8 @@
         "terms_found": "legal_notice_only",
         "automated_collection": "unknown",
         "note": "The homepage links to a legal notice that contains publisher and contact details only. A previously found terms URL returned HTTP 404. No explicit prohibition on automated collection was found; the current substantive terms remain unknown."
-      }
+      },
+      "collection_basis": "non-commercial, short excerpts for criticism only"
     },
     "timeslive": {
       "name": "TimesLIVE",
@@ -452,8 +500,13 @@
         "note": "Neither this page nor the terms of service explicitly addresses automated collection. Use is limited to lawful personal and non-commercial purposes; unauthorised reproduction is prohibited and the website must not be disrupted.",
         "additional_urls": [
           "https://www.timeslive.co.za/information/terms-of-service/"
-        ]
-      }
+        ],
+        "robots_url": "https://www.timeslive.co.za/robots.txt",
+        "robots_note": "robots.txt blocks named AI assistant or retrieval agents, including ChatGPT-User, Grok, ClaudeBot and GPTBot.",
+        "owner_decision": "keep automated collection paused",
+        "owner_decision_on": "2026-12-29"
+      },
+      "collector_enabled": false
     },
     "sunday_times": {
       "name": "Sunday Times",
@@ -486,8 +539,13 @@
         "note": "Neither this page nor the terms of service explicitly addresses automated collection. Use is limited to lawful personal and non-commercial purposes; unauthorised reproduction is prohibited and the website must not be disrupted.",
         "additional_urls": [
           "https://www.sundaytimes.timeslive.co.za/information/terms-of-service/"
-        ]
-      }
+        ],
+        "robots_url": "https://www.sundaytimes.timeslive.co.za/robots.txt",
+        "robots_note": "robots.txt blocks named AI assistant or retrieval agents, including ChatGPT-User, Grok, ClaudeBot and GPTBot.",
+        "owner_decision": "keep automated collection paused",
+        "owner_decision_on": "2026-12-29"
+      },
+      "collector_enabled": false
     },
     "business_day": {
       "name": "Business Day",
@@ -522,8 +580,13 @@
         "note": "Neither this page nor the terms of service explicitly addresses automated collection. Use is limited to lawful personal and non-commercial purposes; unauthorised reproduction is prohibited and the website must not be disrupted.",
         "additional_urls": [
           "https://www.businessday.co.za/information/terms-of-service/"
-        ]
-      }
+        ],
+        "robots_url": "https://www.businessday.co.za/robots.txt",
+        "robots_note": "robots.txt blocks named AI assistant or retrieval agents, including ChatGPT-User, Grok, ClaudeBot and GPTBot.",
+        "owner_decision": "keep automated collection paused",
+        "owner_decision_on": "2026-12-29"
+      },
+      "collector_enabled": false
     },
     "netwerk24": {
       "name": "Netwerk24",

@@ -64,8 +64,17 @@ def outlet_active(outlet_id: str, flags: dict, config: dict | None = None) -> bo
     if outlet.get("collector_enabled", True) is not True:
         return False
     terms = outlet.get("terms_checked")
-    if isinstance(terms, dict) and terms.get("automated_collection") == "forbidden":
-        return False
+    if isinstance(terms, dict):
+        decision = terms.get("owner_decision")
+        if decision == "keep automated collection paused":
+            return False
+        # CHG-MW-042: the owner accepted the terms risk for News24 only (29 Dec 2026).
+        accepted = (
+            outlet_id == "news24"
+            and decision == "resume collection as before and accept the risk"
+        )
+        if terms.get("automated_collection") == "forbidden" and not accepted:
+            return False
     if outlet_id in ORIGINAL_COLLECTOR_OUTLETS:
         return True
     if outlet_id in FREE_PORTION_COLLECTOR_OUTLETS:

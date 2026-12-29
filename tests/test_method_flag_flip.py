@@ -68,7 +68,7 @@ def test_unknown_outlet_is_neither_drawn_nor_fetched(tmp_path, monkeypatch, enab
          "published_at": "2026-12-20T09:00:00+0200", "title": "Example"}
         for oid in ("news24", "unlisted_outlet")
     ]
-    drawn, unused = sampler.draw(candidates, rule, set())
+    drawn, unused = sampler.draw(candidates, rule, set(), names_path=ROOT / "tests" / "fixtures" / "synthetic_private_names.txt")
     assert {r["outlet_id"] for r in drawn} == {"news24"}
     assert all(r["outlet_id"] != "unlisted_outlet" for r in unused)
 
@@ -169,14 +169,14 @@ def test_committed_state_lists_the_approved_register_and_collector(tmp_path):
     register = {p["id"]: p for p in manifest["register"]}
     assert len(register) == 26
     assert set(NEW_REGISTER) <= set(register)
-    assert {pid for pid, p in register.items() if p["in_collector"]} == (ORIGINAL | EXPANSION | FREE) - {"biznews", "moneyweb", "netwerk24", "rapport"}
+    assert {pid for pid, p in register.items() if p["in_collector"]} == (ORIGINAL | EXPANSION | FREE) - {"biznews", "moneyweb", "netwerk24", "rapport"} - {"timeslive", "sunday_times", "business_day", "sowetan", "iol", "citizen"}
 
     coverage = (out / "coverage" / "index.html").read_text(encoding="utf-8")
     assert ("The owner approved the retirement of the coverage gate, the status split, "
             "the expanded register, the expanded collector and free-portion sampling on 29 Dec 2026.") in coverage
     assert "The earlier phase-2 coverage gate has been retired" in coverage
     assert "These thresholds are unchanged." in coverage
-    assert "The register lists 26 outlets, and 15 outlets are enabled in the collector." in coverage
+    assert "The register lists 26 outlets, and 9 outlets are enabled in the collector." in coverage
     assert "a draft transcript and clip rule awaits owner approval" in coverage
     assert (out / "robots.txt").read_text(encoding="utf-8").count("Disallow: /") >= 1
     assert "noindex" in coverage

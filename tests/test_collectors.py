@@ -778,6 +778,8 @@ def _run_fetch_draw(tmp_path, monkeypatch, pages):
         if outlet.get("collector_enabled") is False:
             outlet.pop("collector_enabled")
             outlet["terms_checked"] = dict(outlet.get("terms_checked") or {}, automated_collection="not_addressed")
+            if outlet["terms_checked"].get("owner_decision") == "keep automated collection paused":
+                outlet["terms_checked"].pop("owner_decision")
     (data / "collectors.json").write_text(json.dumps(test_config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (data / "method_flags.json").write_bytes((ROOT / "data" / "method_flags.json").read_bytes())
     monkeypatch.setattr(fetch_draw, "DATA", data)

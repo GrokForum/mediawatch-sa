@@ -976,6 +976,24 @@ def collector_meta():
     return method_flags.active_collector_config(config, current_flags()).get("outlets", {})
 
 
+def terms_inactive_outlets():
+    """Configured outlets whose automated collection is inactive under publisher robots or terms."""
+    path = DATA / "collectors.json"
+    if not path.is_file():
+        return {}
+    config = json.loads(path.read_text(encoding="utf-8"))
+    flags = {name: True for name in method_flags.FLAGS}
+    out = {}
+    for oid, cfg in (config.get("outlets") or {}).items():
+        terms = cfg.get("terms_checked")
+        if isinstance(terms, dict) and (
+            terms.get("automated_collection") == "forbidden"
+            or terms.get("owner_decision") == "keep automated collection paused"
+        ) and not method_flags.outlet_active(oid, flags, config):
+            out[oid] = cfg
+    return out
+
+
 def collector_outlets():
     return set(collector_meta())
 
@@ -1275,6 +1293,11 @@ def build(out_dir):
         return t
 
     flags = current_flags()
+    terms_inactive = terms_inactive_outlets()
+    manual_notes = {}
+    for oid, cfg in terms_inactive.items():
+        if (cfg.get("terms_checked") or {}).get("owner_decision") == "keep automated collection paused":
+            manual_notes[oid] = "Not automatically collected (publisher robots/terms)"
 
     def status_of(pid):
         return outlet_status(
@@ -1300,7 +1323,9 @@ def build(out_dir):
             f'<tr data-outlet="{e(pid)}"><td><a href="p/{slug(pid)}/index.html">{e(pubs[pid]["name"])}</a></td>'
             f'<td>{e(pubs[pid].get("owner_group"))}</td>'
             + "".join(f'<td class="num" data-count="{k}">{t[k]}</td>' for k in count_keys)
-            + f'<td data-status="{e(st)}">{e(st)}</td></tr>'
+            + f'<td data-status="{e(st)}">{e(st)}'
+            + (f'<br><span class="note">{e(manual_notes[pid])}</span>' if pid in manual_notes else '')
+            + '</td></tr>'
         )
     grand = Counter()
     for pid in coded_ids:
@@ -1331,6 +1356,8 @@ def build(out_dir):
     other_rows = []
     for pid in other_ids:
         st = status_of(pid)
+        if pid in manual_notes:
+            st = manual_notes[pid]
         if pid in collected:
             vs = coll_meta[pid].get("visible_scope")
             coll = "Yes (free portion)" if vs == "free_portion" else "Yes"
@@ -1456,7 +1483,7 @@ def build(out_dir):
             score_block = "<h2>Scorecard by named actor</h2>\n" + scorecard_table(scorecards(fs), "publication")
         body = f"""<h1>{e(pub['name'])}</h1>
 {gate}
-<dl class="ev"><dt>Status</dt><dd data-status="{e(pub_status)}">{e(pub_status)}</dd>
+<dl class="ev"><dt>Status</dt><dd data-status="{e(pub_status)}">{e(pub_status)}</dd>{('<dt>Collection</dt><dd>' + e(manual_notes[pid]) + '</dd>') if pid in manual_notes else ''}
 <dt>Website</dt><dd><a href="{e(pub['url'])}" rel="nofollow noopener">{e(pub['url'])}</a></dd>
 <dt>Owner group</dt><dd>{e(pub.get('owner_group'))} <span class="badge">{e(pub.get('owner_fact_label'))}</span></dd>
 <dt>Editor</dt><dd>{e(pub.get('editor_in_chief'))}{editor_sources(pub)}</dd>
@@ -1642,6 +1669,8 @@ def build(out_dir):
 <h2>Official wording vs media wording</h2>
 <p>A SAPS or NPA charge sheet records what was charged, not what happened. The charge itself is Proven as a charge; it does not prove or disprove the acts. Each injury or act claim is labelled on its own evidence (for example Alleged if only a family member or lobby group asserts it; Established if hospital records or court testimony back it). A gap in either direction &mdash; downplaying or inflating &mdash; is a framing or omission finding once there is an exact quote and a contrary record.</p>
 <p>The same rule applies to official statistics and media reports of them. A misreported official figure is a factual error. The official table figure, checked in the primary release, is Proven. A speech or briefing is a primary record of what was said, but it does not override the statistical tables when the two conflict. This rule is shared with the project's other registers so they all treat official wording consistently.</p>
+<h2>Publisher terms</h2>
+<p>Automated collection is inactive for TimesLIVE, Sunday Times, Business Day, Sowetan, IOL and The Citizen, whose robots.txt blocks named AI assistant or retrieval agents, and for BizNews, Moneyweb, Netwerk24 and Rapport, whose publisher terms forbid automated collection. Their existing coded data and findings remain. News24 continues to be collected as before: the owner decided on 29 Dec 2026 to accept the risk posed by the 24.com User Rules, which bar robots and devices, and by its robots.txt, which blocks named AI agents. This is a draft, not-for-profit research site; quotes are short excerpts for criticism and review. The project's software is licensed under AGPL-3.0, and its editorial text, methodology, scores and commentary under CC BY-SA 4.0; others may reuse that material, commercially or not, under those licences. These licences do not extend to official or third-party source material, including quoted excerpts. EWN's terms restrict incorporating its material into another work or website, so EWN findings quote only the minimum needed.</p>
 <h2>Refresh cadence</h2>
 <p>Data as of {e(H.format_data_date(H.from_data_date(data_date)))}. The register is updated weekly, normally on Monday mornings (SAST). Each weekly run adds a new pre-registered sample and runs the full build and privacy checks before publication.</p>
 <h2>Privacy</h2>
@@ -1704,11 +1733,11 @@ def build(out_dir):
     else:
         coverage_status_text = 'An outlet is shown as <strong>Scored</strong> when at least one named actor reaches the provisional or full threshold (<em>n</em> &ge; 5), and as <strong>Findings-only below threshold</strong> otherwise.'
     if flags["collector_expansion_active"]:
-        expansion_text = 'IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan and Politicsweb are enabled in the weekly collector for future draws. BizNews and Moneyweb are configured but inactive because their publisher terms forbid automated collection. Each access is checked against robots.txt and uses public RSS or a sitemap, with TLS verification on.'
+        expansion_text = 'Mail &amp; Guardian, EWN, Maroela Media and Politicsweb are enabled in the weekly collector for future draws. IOL and Sowetan: Not automatically collected (publisher robots/terms). BizNews and Moneyweb are configured but inactive because their publisher terms forbid automated collection. Collection follows a per-outlet terms and robots review recorded in the collector configuration; there is no automatic robots.txt check at fetch time. The collector uses public RSS or a sitemap, with TLS verification on.'
     else:
         expansion_text = 'Adding IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan, BizNews, Moneyweb and Politicsweb to the weekly collector awaits owner approval. These outlets are not collected or drawn yet.'
     if flags["free_portion_sampling_active"]:
-        free_text = 'TimesLIVE, Sunday Times and Business Day are enabled for free-portion sampling. Netwerk24 and Rapport are configured for free-portion sampling but inactive because their publisher terms forbid automated collection. The fetcher stores only the free portion a non-subscriber sees for these outlets, and omits hidden and locked content; free-text and free-portion counts are reported separately (METHODOLOGY &sect;5a.5).'
+        free_text = 'The free-portion sampling setting remains on, but free-portion sampling currently covers no active outlet. TimesLIVE, Sunday Times and Business Day: Not automatically collected (publisher robots/terms). Netwerk24 and Rapport are configured for free-portion sampling but inactive because their publisher terms forbid automated collection. The fetcher stores only the free portion a non-subscriber sees for these outlets, and omits hidden and locked content; free-text and free-portion counts are reported separately (METHODOLOGY &sect;5a.5).'
     else:
         free_text = 'Sampling TimesLIVE, Sunday Times, Business Day, Netwerk24 and Rapport on the free portion a non-subscriber sees awaits owner approval. These outlets are not collected or drawn yet. Free-text and free-portion counts are reported separately (METHODOLOGY &sect;5a.5).'
     if flags["new_register_entries_active"]:
@@ -1725,18 +1754,32 @@ def build(out_dir):
             "the expanded register, the expanded collector and free-portion sampling on 29 Dec 2026. "
             f"The register lists {len(pubs)} outlets, and {len(collected)} outlets are enabled in the collector.</p>\n"
         )
+    terms_coverage = ""
+    if terms_inactive:
+        term_items = []
+        for oid, cfg in terms_inactive.items():
+            name = pubs.get(oid, {}).get("name") or cfg.get("name") or oid
+            if oid in manual_notes:
+                term_items.append(f"<li>{e(name)}: {e(manual_notes[oid])}</li>")
+            else:
+                term_items.append(f"<li>{e(name)}: Not automatically collected (publisher robots/terms)</li>")
+        terms_coverage = (
+            "<h2>Outlets not automatically collected</h2><ul>"
+            + "".join(term_items) + "</ul>"
+        )
+
     coverage = f"""<h1>Coverage plan</h1>
 <p>The register has moved past its initial pilot and now covers South African media on an ongoing weekly cadence (normally Monday mornings, SAST). {coverage_gate_text}</p>
 {approval_text}
 <p>{coverage_status_text}</p>
 <ol>
-<li><strong>Core weekly outlets (coded):</strong> News24, Daily Investor, Newsday, Daily Maverick, GroundUp and The Citizen have coded samples from 1 May 2026 onward, alongside error-watch entries for IOL and EWN.</li>
+<li><strong>Core weekly outlets (coded):</strong> News24, Daily Investor, Newsday, Daily Maverick and GroundUp have coded samples from 1 May 2026 onward, alongside error-watch entries for EWN. Historical entries: The Citizen and IOL; their coded data is kept, but they are no longer automatically collected.</li>
 <li><strong>Collector expansion (from v7 onward):</strong> {expansion_text}</li>
 <li><strong>Mostly paywalled outlets (free portion only):</strong> {free_text}</li>
-<li><strong>Afrikaans and other-language outlets:</strong> Maroela Media, Netwerk24 and Rapport require an Afrikaans-capable coder who quotes the original Afrikaans verbatim alongside an English translation.</li>
+<li><strong>Afrikaans and other-language outlets:</strong> Maroela Media, Netwerk24 and Rapport require an Afrikaans-capable coder who quotes the original Afrikaans verbatim alongside an English translation. Netwerk24 and Rapport are not automatically collected; any existing coded data is kept.</li>
 <li><strong>Broadcasters' news sites (eNCA, SABC News, Newzroom Afrika):</strong> a draft transcript and clip rule awaits owner approval. SABC News currently fails TLS certificate verification and remains uncollected until its certificate chain verifies.</li>
 {register_text}</ol>
-<p class="note">No login, paywall bypass, user-agent spoofing, archive workaround or weakened TLS verification is ever used. {'The same minimum sample thresholds apply to every outlet.' if flags["coverage_gate_retired"] else 'Minimum sample thresholds apply to every outlet whose scores are published; the phase-2 coverage gate still applies to Daily Maverick, GroundUp and The Citizen.'}</p>"""
+{terms_coverage}<p class="note">No login, paywall bypass, user-agent spoofing, archive workaround or weakened TLS verification is ever used. {'The same minimum sample thresholds apply to every outlet.' if flags["coverage_gate_retired"] else 'Minimum sample thresholds apply to every outlet whose scores are published; the phase-2 coverage gate still applies to Daily Maverick, GroundUp and The Citizen.'}</p>"""
     write("coverage/index.html", "Coverage plan", coverage, [("Coverage plan", None)])
 
     page_count = sum(1 for _ in out_dir.rglob("*.html"))
