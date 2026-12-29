@@ -168,4 +168,6 @@ Pending review.
 
 ## Review fix (attestation)
 
-The first review found that the committed view-scan attestation did not match the committed tree, so the attestation test (and the deploy workflow's test step) would have failed. The privacy scan itself was clean (0 hits). The attestation was regenerated as the last step. Note: the attestation's local private-name term count is now 49 (previously 50), matching the current local lists; no published text depends on that count.
+The first review found that the committed view-scan attestation did not match the committed tree, so the attestation test (and the deploy workflow's test step) would have failed. The privacy scan itself was clean (0 hits). The attestation was regenerated as the last step. Note: the local private-name list had lost one term when copied into this worktree; it was restored before re-attesting, so the attested term count is back to 50; no published text depends on that count.
+
+Known issues carried to the follow-up change (CHG-MW-039): the cumulative tables blend free-text and free-portion counts, which §5a.5 says must be reported separately (for example, 52 of News24's 157 coded articles and 3 of the 113 shown findings are free-portion); the per-sample breakdown iterates a fixed sample list, so a later sample would appear in the cumulative totals but not in the breakdown; two News24 rows share one URL (pre-existing, no findings).
