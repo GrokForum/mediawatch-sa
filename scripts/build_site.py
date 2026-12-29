@@ -304,6 +304,28 @@ def slug(s):
     return re.sub(r"[^A-Za-z0-9_-]+", "-", str(s)).strip("-")
 
 
+# CHG-MW-033: shared watch-site privacy rules (owner GO t1311u, 15 Dec 2026), word for word.
+WATCH_PRIVACY_RULES = [
+    "Politicians, officials and very public figures are named in their public role, with sources, even when they're accused or caught up in a scandal over public funds. The same rule applies on every site.",
+    'People convicted by a court may be named.',
+    'Private people who are accused, arrested or out on bail get initials or a description, like "a man, 34". Junior police officers count as private people here.',
+    "Children are never named and their school is never given, whether they're a victim, a witness or accused, living or dead. We only link the article.",
+    'Dead adults may be named the way the source names them.',
+    'Places stay at town or police-station level, with no suburb, village, street, farm name or mall.',
+    'Private people are never doxxed. That means no home address, phone, email, ID number, account details or family members.',
+    "Source links are always kept and never dropped. If a link's address or headline breaks these rules, only our link text changes, to the outlet and date.",
+    "Claims stay marked Alleged until they're proven or a court rules, and every fact has a source.",
+    "Anything naming a private person gets a privacy review before it's published. Corrections and removal requests go to privacy@grokforum.site.",
+]
+
+
+def watch_privacy_rules_html():
+    items = "".join(f"<li>{e(t)}</li>" for t in WATCH_PRIVACY_RULES)
+    return ('<section id="privacy-rules"><h2>Privacy rules</h2>'
+            '<p>These rules apply on every Watch site:</p>'
+            f'<ol>{items}</ol></section>')
+
+
 def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
     up = "../" * depth
     nav = (f'<nav><a href="{up}index.html">Publications</a><a href="{up}method/index.html">Method</a>'
@@ -1129,7 +1151,8 @@ def build(out_dir):
 <p>A SAPS or NPA charge sheet records what was charged, not what happened. The charge itself is Proven as a charge; it does not prove or disprove the acts. Each injury or act claim is labelled on its own evidence (for example Alleged if only a family member or lobby group asserts it; Established if hospital records or court testimony back it). A gap in either direction &mdash; downplaying or inflating &mdash; is a framing or omission finding once there is an exact quote and a contrary record.</p>
 <p>The same rule applies to official statistics and media reports of them. A misreported official figure is a factual error. The official table figure, checked in the primary release, is Proven. A speech or briefing is a primary record of what was said, but it does not override the statistical tables when the two conflict. This rule is shared with the project's other registers so they all treat official wording consistently.</p>
 <h2>Privacy</h2>
-<p>Journalists, editors and public figures are named in their public role only. Private individuals who appear in stories are described by role, never named. See the <a href="../privacy/index.html">privacy page</a>.</p>"""
+<p>Journalists, editors and public figures are named in their public role. Whether a private person may be named is set by the privacy rules below; where this page and those rules differ, the rules apply. See the <a href="../privacy/index.html">privacy page</a>.</p>
+{watch_privacy_rules_html()}"""
     write("method/index.html", "Method", method, [("Method", None)])
 
     contact = '<a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>'
@@ -1148,8 +1171,9 @@ def build(out_dir):
 <p>The site publishes findings about free, publicly available news articles and public posts. Each finding quotes a published line, links to that source, names the actor the line is for or against, gives a fact label, and sets out the strongest case on both sides.</p>
 <p>Journalists, editors and public figures are named only in their public or professional role (for example an editor-in-chief, a bylined journalist, or a public official). Publication names, owner groups and public social-media accounts are shown only where they are already public.</p>
 <h2>What is not published</h2>
-<p>Private individuals who appear in a story are never named. They are described by role only (for example a municipal employee, or a spokesperson).</p>
+<p>Private people who appear in a story are named only as the privacy rules below allow: for example, people convicted by a court (rule 2) and dead adults as the source names them (rule 5). Other private people are described by role, initials or a description such as "a man, 34".</p>
 <p>The site does not publish private contact details, identity numbers, home addresses, or other personal information of private people. It does not publish the text of paywalled articles beyond short quotes from the free portion. Internal working notes are not rendered.</p>
+{watch_privacy_rules_html()}
 <h2>How this site treats visitors</h2>
 <p>The site uses no cookies. It has no accounts and no forms. It uses one self-hosted script that only shows how fresh the page is; it makes no network calls and sets no cookies or storage; the date shows without it. An image pixel and GoatCounter's official &quot;Views for this page&quot; SVG badge are used on the home page only. The visible badge is fetched from GoatCounter on each home-page view. GoatCounter stores aggregates only: browser, operating system, country-level location, language, and path counts. IP addresses are not stored in the GoatCounter database. GoatCounter keeps an in-memory copy of the IP address and User-Agent for up to 8 hours. Individual pageviews stay off. The public counter setting is used to display the badge. Hosted data is in Finland and Germany; the operator is in Ireland. Every page carries a noindex instruction, and robots.txt disallows crawling, until a separate decision to index.</p>
 <h2>Corrections and removal</h2>

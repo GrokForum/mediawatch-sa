@@ -512,7 +512,10 @@ def test_privacy_page_present_with_required_topics(site):
     h = text_of(path)
     vis = visible_text(h).lower()
     assert "what is published" in vis
-    assert "private" in vis and "never named" in vis
+    assert "private" in vis
+    # CHG-MW-033: the old "never named" sentence contradicted rules 2 and 5 and was replaced.
+    assert ("private people who appear in a story are named only as the privacy rules below allow"
+            in vis)
     assert "public" in vis and "role" in vis
     assert "correction" in vis and "removal" in vis
     assert '<meta name="robots" content="noindex, nofollow">' in h
