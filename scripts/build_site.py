@@ -200,7 +200,12 @@ def detect_paywalled(doc, register_urls):
 
 
 def current_flags():
-    return method_flags.load_flags(DATA)
+    try:
+        flags = method_flags.load_flags(DATA)
+        method_flags.validate_combination(flags)
+    except ValueError as exc:
+        raise BuildError(str(exc)) from exc
+    return flags
 
 
 def load():
@@ -1359,7 +1364,7 @@ def build(out_dir):
         )
     status_legend = "\n".join(status_legend_lines)
     if flags["free_portion_sampling_active"]:
-        free_portion_note = "Outlets marked &ldquo;Yes (free portion)&rdquo; are mostly paywalled and will be sampled on the free portion a non-subscriber sees, with free-text and free-portion counts reported separately."
+        free_portion_note = "Outlets marked &ldquo;Yes (free portion)&rdquo; are mostly paywalled and are enabled for sampling on the free portion a non-subscriber sees, with free-text and free-portion counts reported separately."
     else:
         free_portion_note = "The proposed sampling of mostly paywalled outlets on their free portion is not active."
     home = f"""<h1>South African media bias register</h1>
@@ -1617,7 +1622,7 @@ def build(out_dir):
     drivers = "".join(f"<li>{e(v)} <code>{e(k)}</code></li>" for k, v in DRIVER_NAMES.items())
     frames = "".join(f"<li><code>{e(k)}</code>: {e(v)}</li>" for k, v in FRAME_NOTES.items())
     if flags["coverage_gate_retired"]:
-        coverage_gate_text_method = "The earlier phase-2 coverage gate has been retired. Every outlet with coded data uses these thresholds."
+        coverage_gate_text_method = "The earlier phase-2 coverage gate has been retired (approved 29 Dec 2026). Every outlet with coded data uses these thresholds, which are unchanged."
     else:
         coverage_gate_text_method = "The phase-2 coverage gate remains in force: Daily Maverick, GroundUp and The Citizen show findings, but their scores are not published until the owner signs off that the pilot has been reviewed."
     method = f"""<h1>Method</h1>
@@ -1682,9 +1687,10 @@ def build(out_dir):
 
     if flags["coverage_gate_retired"]:
         coverage_gate_text = (
-            'All outlets with coded data are scored under the same minimum-sample thresholds in '
+            'The earlier phase-2 coverage gate has been retired. Every outlet with coded data, including '
+            'Daily Maverick, GroundUp and The Citizen, uses the same minimum-sample thresholds in '
             '<a href="../method/index.html">Methodology</a> (<em>n</em> &ge; 10 for a full score, '
-            '5&ndash;9 provisional, under 5 findings only); the earlier phase-2 coverage gate has been retired.'
+            '5&ndash;9 provisional, under 5 findings only). These thresholds are unchanged.'
         )
     else:
         coverage_gate_text = (
@@ -1698,22 +1704,30 @@ def build(out_dir):
     else:
         coverage_status_text = 'An outlet is shown as <strong>Scored</strong> when at least one named actor reaches the provisional or full threshold (<em>n</em> &ge; 5), and as <strong>Findings-only below threshold</strong> otherwise.'
     if flags["collector_expansion_active"]:
-        expansion_text = 'IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan, BizNews, Moneyweb and Politicsweb are added to the weekly collector after fresh access checks (robots.txt, public RSS or sitemap, TLS verification on).'
+        expansion_text = 'IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan and Politicsweb are enabled in the weekly collector for future draws. BizNews and Moneyweb are configured but inactive because their publisher terms forbid automated collection. Each access is checked against robots.txt and uses public RSS or a sitemap, with TLS verification on.'
     else:
         expansion_text = 'Adding IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan, BizNews, Moneyweb and Politicsweb to the weekly collector awaits owner approval. These outlets are not collected or drawn yet.'
     if flags["free_portion_sampling_active"]:
-        free_text = 'TimesLIVE, Sunday Times, Business Day, Netwerk24 and Rapport are sampled on the free portion a non-subscriber sees, with free-text and free-portion counts reported separately (METHODOLOGY &sect;5a.5).'
+        free_text = 'TimesLIVE, Sunday Times and Business Day are enabled for free-portion sampling. Netwerk24 and Rapport are configured for free-portion sampling but inactive because their publisher terms forbid automated collection. The fetcher stores only the free portion a non-subscriber sees for these outlets, and omits hidden and locked content; free-text and free-portion counts are reported separately (METHODOLOGY &sect;5a.5).'
     else:
         free_text = 'Sampling TimesLIVE, Sunday Times, Business Day, Netwerk24 and Rapport on the free portion a non-subscriber sees awaits owner approval. These outlets are not collected or drawn yet. Free-text and free-portion counts are reported separately (METHODOLOGY &sect;5a.5).'
     if flags["new_register_entries_active"]:
-        register_text = '<li><strong>Further registered outlets:</strong> The South African, Briefly News and Daily Dispatch are registered for future collector onboarding. City Press closed on 10 May 2026 and remains archive only.</li>\n'
+        register_text = '<li><strong>Further registered outlets:</strong> Politicsweb is registered and enabled in the collector. The South African, Briefly News and Daily Dispatch are registered for future collector onboarding. City Press closed on 10 May 2026 and remains archive only.</li>\n'
     else:
         register_text = '<li><strong>Closed outlets:</strong> City Press closed on 10 May 2026 and remains archive only.</li>\n'
     if not flags["new_register_entries_active"]:
         # Politicsweb is one of the pending register entries; do not name it on public pages yet.
         expansion_text = expansion_text.replace(", Moneyweb and Politicsweb", " and Moneyweb")
+    approval_text = ""
+    if all(flags[name] for name in method_flags.FLAGS):
+        approval_text = (
+            "<p>The owner approved the retirement of the coverage gate, the status split, "
+            "the expanded register, the expanded collector and free-portion sampling on 29 Dec 2026. "
+            f"The register lists {len(pubs)} outlets, and {len(collected)} outlets are enabled in the collector.</p>\n"
+        )
     coverage = f"""<h1>Coverage plan</h1>
 <p>The register has moved past its initial pilot and now covers South African media on an ongoing weekly cadence (normally Monday mornings, SAST). {coverage_gate_text}</p>
+{approval_text}
 <p>{coverage_status_text}</p>
 <ol>
 <li><strong>Core weekly outlets (coded):</strong> News24, Daily Investor, Newsday, Daily Maverick, GroundUp and The Citizen have coded samples from 1 May 2026 onward, alongside error-watch entries for IOL and EWN.</li>
@@ -1752,6 +1766,18 @@ def build(out_dir):
         },
         "inputs": [
             {"path": rel, "sha256": sha256_file(ROOT / rel)} for rel in MANIFEST_INPUTS
+        ],
+        # CHG-MW-040: the method switches and the publications this build lists.
+        "method_flags": dict(flags),
+        "register": [
+            {
+                "id": pid,
+                "name": pubs[pid].get("name", pid),
+                "status": pubs[pid].get("status", ""),
+                "coded": pid in coded_ids,
+                "in_collector": pid in collected,
+            }
+            for pid in sorted(pubs)
         ],
         # RFC-WD-006 minimum manifest keys (CHG-MW-035). Existing keys above are unchanged.
         "site_id": "mediawatch",
