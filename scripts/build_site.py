@@ -746,6 +746,95 @@ def v1_sample_stats(doc, excluded_ids=frozenset()):
     }
 
 
+# ------------------------------------------------ Wave 2 shared groundwork (CHG-MW-035)
+# /sitemap.xml and /llms.txt are written by this builder. Indexing stays off: robots.txt
+# stays "Disallow: /" and every page keeps noindex, nofollow. The two files are aids for
+# readers and AI agents; they are not a request to index.
+SITE_URL = "https://mediawatch.grokforum.site"
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+# Paths never listed in the sitemap: the error page, change records and raw data files.
+SITEMAP_EXCLUDED_FILES = {"404.html"}
+SITEMAP_EXCLUDED_DIRS = {"changes", "data"}
+LLMS_STATUS = "Status: DRAFT (not indexed; robots.txt Disallow: /; noindex, nofollow)"
+LICENCE_LINE = "Software: AGPL-3.0. Data and text: CC BY-SA 4.0."
+CONTACT_EMAIL = "privacy@grokforum.site"
+# RFC-WD-004 per-portal note: geography is optional for MediaWatch SA.
+GEO_KEY_STATUS = "exempt_optional"
+GEO_KEY_NOTE = (
+    "Geography is optional for MediaWatch SA (RFC-WD-004: no municipal dimension). "
+    "The register has no municipal columns, so no geo-ref.lock.json is pinned."
+)
+
+
+def page_url_path(rel):
+    """Site-relative URL path for a built HTML page: index.html -> /, x/y/index.html -> /x/y/."""
+    rel = Path(rel).as_posix()
+    if rel == "index.html":
+        return "/"
+    if rel.endswith("/index.html"):
+        return "/" + rel[: -len("index.html")]
+    return "/" + rel
+
+
+def sitemap_pages(out_dir):
+    """Sorted built HTML pages for the sitemap, minus 404.html, changes/ and data/."""
+    out_dir = Path(out_dir)
+    pages = []
+    for p in out_dir.rglob("*.html"):
+        rel = p.relative_to(out_dir)
+        if rel.name in SITEMAP_EXCLUDED_FILES:
+            continue
+        if rel.parts[0] in SITEMAP_EXCLUDED_DIRS:
+            continue
+        pages.append(rel.as_posix())
+    # Home first, then the rest by URL path.
+    return sorted(pages, key=lambda r: (r != "index.html", page_url_path(r)))
+
+
+def sitemap_xml(out_dir, lastmod):
+    """Sitemap 0.9 document. lastmod is the site data date (YYYY-MM-DD), not the build clock,
+    so the same inputs give the same file on every rebuild."""
+    from xml.sax.saxutils import escape
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(lastmod or "")):
+        raise BuildError(f"sitemap lastmod is not an ISO date: {lastmod!r}")
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             f'<urlset xmlns="{SITEMAP_NS}">']
+    for rel in sitemap_pages(out_dir):
+        loc = escape(SITE_URL + page_url_path(rel))
+        lines += ["  <url>", f"    <loc>{loc}</loc>", f"    <lastmod>{lastmod}</lastmod>", "  </url>"]
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def llms_txt(data_as_of):
+    """llms.txt for the site root. Static text apart from the data date."""
+    u = SITE_URL
+    return f"""# MediaWatch SA
+
+> Pilot register of media bias for or against named public actors in South African publications, with the exact quoted line, the source link and the strongest case on both sides for every finding.
+
+- {LLMS_STATUS}
+- Licence: {LICENCE_LINE} Closed or proprietary use requires a written agreement (see COMMERCIAL.md in the project repository). Official and third-party source material remains under its own terms.
+- Static HTML. One self-hosted script only shows how fresh the data is; every page reads without it. Drafts are labelled. Findings are subject to the source data (E&OE).
+- Data as of: {data_as_of}
+- Contact: {CONTACT_EMAIL}
+
+## Pages
+
+- Home: {u}/
+- Method: {u}/method/
+- Privacy: {u}/privacy/
+- Coverage plan: {u}/coverage/
+- Corrections and right of reply: {u}/corrections/
+- Sitemap: {u}/sitemap.xml
+
+## Machine-readable data
+
+- Manifest: {u}/manifest.json
+- Watch directory dataset catalogue: https://watch.grokforum.site/data/index.json
+"""
+
+
 # ---------------------------------------------------------------- build
 def build(out_dir):
     pubs, people, docs, excluded, detected, listed = load()
@@ -1225,9 +1314,23 @@ def build(out_dir):
         "inputs": [
             {"path": rel, "sha256": sha256_file(ROOT / rel)} for rel in MANIFEST_INPUTS
         ],
+        # RFC-WD-006 minimum manifest keys (CHG-MW-035). Existing keys above are unchanged.
+        "site_id": "mediawatch",
+        "data_as_of": data_date,
+        # No refresh cadence has been agreed for MediaWatch SA (data_cadence stays "unset"),
+        # so no positive integer is invented here. See changes/RFC-CHG-MW-035.md.
+        "cadence_days": None,
+        "indexable": False,
+        "methodology_url": SITE_URL + "/method/",
+        "geo_key_status": GEO_KEY_STATUS,
+        "geo_key_note": GEO_KEY_NOTE,
+        "sitemap_url": SITE_URL + "/sitemap.xml",
+        "llms_url": SITE_URL + "/llms.txt",
     }
     (out_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    (out_dir / "sitemap.xml").write_text(sitemap_xml(out_dir, data_date), encoding="utf-8")
+    (out_dir / "llms.txt").write_text(llms_txt(data_date), encoding="utf-8")
 
     return {
         "findings_rendered": len(findings),
