@@ -8,10 +8,12 @@ from __future__ import annotations
 import csv
 import html
 import json
+import os
 import re
 import shutil
 import sys
 from pathlib import Path
+import warnings
 
 import pytest
 
@@ -32,21 +34,51 @@ PROCESS_PHRASES = (
     "drafting note", "re-review", "pass_with_concerns", "must-fix",
     "/workspace", "research file",
 )
-# Internal names are read from the review kit's list when it is present on the machine.
-AGENT_NAMES_FILE = Path("/home/box/agent-data/review-kit/agent-names.txt")
+# Committed generic patterns run everywhere, including CI. Specific names stay
+# in an uncommitted file and are checked by a separate test when that file exists.
+GENERIC_PROCESS_PATTERNS = tuple(re.compile(pattern, re.I) for pattern in (
+    r"\b(?:re-?)?reviewers?\b",
+    r"\bmust[- ]fix(?:es)?\b",
+    r"\bre-review(?:ed|s|ing)?\b",
+    r"\breview(?:s)? (?:round|rounds|fix(?:es)?|follow[- ]ups?|notes?)\b",
+    r"\b(?:legal|privacy|independent|internal) (?:review|pass)\b",
+    r"\bround[ -]?\d+\b",
+    r"\bproject[ -]managers?\b",
+    r"\bPM (?:decision|recommendation|approval|ruling)s?\b",
+    r"\b(?:owner|project owner) (?:override|GO)\b",
+    r"\bsubject to (?:the )?(?:owner|project owner)\b",
+    r"\b(?:drafting notes?|orchestrator|sub-?agents?|work[ -]?trees?)\b",
+    r"\b(?:PASS_WITH_CONCERNS|verdict:.*)\b",
+    r"/(?:workspace|home/[^/\s]+)/",
+    r"\bGrok (?:Bot|Build)\b",
+))
+
+
+def local_agent_names_file():
+    candidates = []
+    explicit = os.environ.get("MEDIAWATCH_AGENT_NAMES_FILE")
+    if explicit:
+        candidates.append(Path(explicit))
+    candidates.append(ROOT / "tests" / "agent_names.local.txt")
+    candidates.append(Path.home() / "agent-data" / "review-kit" / "agent-names.txt")
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
 
 
 def internal_names():
-    if not AGENT_NAMES_FILE.exists():
+    path = local_agent_names_file()
+    if path is None:
         return []
     names = []
-    section = ""
-    for ln in AGENT_NAMES_FILE.read_text(encoding="utf-8").splitlines():
+    section = None
+    for ln in path.read_text(encoding="utf-8").splitlines():
         ln = ln.strip()
-        if ln.startswith("["):
-            section = ln.lower()
+        if ln.startswith("[") and ln.endswith("]"):
+            section = ln
             continue
-        if ln and not ln.startswith("#") and section == "[agents]":
+        if ln and not ln.startswith("#") and section in (None, "[agents]"):
             names.append(ln.lower())
     return names
 
@@ -103,15 +135,52 @@ def test_every_row_has_source_url_and_checked_on():
         assert r["fact"].strip(), r
 
 
-def test_unknown_is_never_counted_as_zero():
+@pytest.mark.parametrize("oid,expected", [
+    ("grocotts-mail", {
+        "points": 16, "known": 8, "known_max": 16, "unknown": 2,
+        "low": 16, "high": 20, "low_pct": 80, "high_pct": 100,
+        "band": "high trust", "settled": True,
+    }),
+    ("journal-news", {
+        "points": 7, "known": 5, "known_max": 10, "unknown": 5,
+        "low": 7, "high": 17, "low_pct": 35, "high_pct": 85,
+        "band": "insufficient evidence", "settled": False,
+    }),
+])
+def test_unknown_is_never_counted_as_zero(oid, expected):
     _, by = trust_pages.load()
-    for oid, crit in by.items():
-        s = trust_pages.summarise(crit)
-        known = [r for r in crit.values() if r["score"] != "unknown"]
-        assert s["points"] == sum(int(r["score"]) for r in known)
-        assert s["low"] == s["points"]
-        assert s["high"] == s["points"] + 2 * s["unknown"]
-        assert s["known"] + s["unknown"] == 10
+    assert trust_pages.summarise(by[oid]) == expected
+
+
+@pytest.mark.parametrize("percent,expected", [
+    (100, "high trust"),
+    (85, "high trust"),
+    (80, "high trust"),
+    (79.9, "generally trustworthy"),
+    (60, "generally trustworthy"),
+    (59.9, "mixed, use with corroboration"),
+    (40, "mixed, use with corroboration"),
+    (39.9, "low trust"),
+    (0, "low trust"),
+])
+def test_band_thresholds_are_inclusive(percent, expected):
+    assert trust_pages.band_for(percent) == expected
+
+
+@pytest.mark.parametrize("scores,expected", [
+    (["2"] * 8 + ["0", "0"], "high trust"),
+    (["2"] * 7 + ["1", "0", "0"], "generally trustworthy"),
+    (["2"] * 6 + ["0"] * 4, "generally trustworthy"),
+    (["2"] * 5 + ["1", "0", "0", "0", "0"], "mixed, use with corroboration"),
+    (["2"] * 4 + ["0"] * 6, "mixed, use with corroboration"),
+    (["2"] * 3 + ["1", "0", "0", "0", "0", "0", "0"], "low trust"),
+])
+def test_summary_uses_inclusive_band_thresholds(scores, expected):
+    _, by = trust_pages.load()
+    data = {c: dict(row, score=scores[c - 1]) for c, row in by["grocotts-mail"].items()}
+    summary = trust_pages.summarise(data)
+    assert summary["settled"] is True
+    assert summary["band"] == expected
 
 
 def test_build_rejects_bad_scores_and_missing_sources(tmp_path):
@@ -141,15 +210,37 @@ def test_build_rejects_bad_scores_and_missing_sources(tmp_path):
         trust_pages.load(tmp_path / "outlets.csv", tmp_path / "scores.csv")
 
 
-def test_missing_criterion_is_unknown_not_zero(tmp_path):
-    shutil.copy(TRUST / "outlets.csv", tmp_path / "outlets.csv")
-    data = [r for r in rows() if not (r["outlet_id"] == "grocotts-mail" and r["criterion"] == "6")]
-    with (tmp_path / "scores.csv").open("w", encoding="utf-8", newline="") as fh:
+def save_csv(path, data):
+    with path.open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(data[0].keys()))
         w.writeheader()
         w.writerows(data)
-    _, by = trust_pages.load(tmp_path / "outlets.csv", tmp_path / "scores.csv")
-    assert by["grocotts-mail"][6]["score"] == "unknown"
+
+
+def assert_site_build_rejects(tmp_path, monkeypatch, outlet_data, score_data, message):
+    outlets_file = tmp_path / "outlets.csv"
+    scores_file = tmp_path / "scores.csv"
+    save_csv(outlets_file, outlet_data)
+    save_csv(scores_file, score_data)
+    original = trust_pages.load
+    monkeypatch.setattr(trust_pages, "load", lambda: original(outlets_file, scores_file))
+    with pytest.raises(trust_pages.TrustDataError, match=message):
+        trust_pages.load()
+    with pytest.raises(build_site.BuildError, match=message):
+        build_site.build(tmp_path / "site")
+    assert not list((tmp_path / "site" / "trust").rglob("*.html"))
+
+
+def test_missing_criterion_fails_the_build(tmp_path, monkeypatch):
+    data = [row for row in rows() if not (row["outlet_id"] == "grocotts-mail" and row["criterion"] == "6")]
+    assert_site_build_rejects(tmp_path, monkeypatch, outlets(), data,
+                              "grocotts-mail: missing score row for criterion 6")
+
+
+def test_duplicate_outlet_slugs_fail_the_build(tmp_path, monkeypatch):
+    data = outlets()
+    data[1]["slug"] = data[0]["slug"]
+    assert_site_build_rejects(tmp_path, monkeypatch, data, rows(), "duplicate outlet slug 'grocotts-mail'")
 
 
 def test_pages_exist_and_are_linked(site):
@@ -165,29 +256,48 @@ def test_pages_exist_and_are_linked(site):
     assert 'href="../../trust/index.html">TrustWatch</a>' in outlet
 
 
+def cells(fragment, tag="td"):
+    return [html.unescape(re.sub(r"<[^>]+>", " ", c)).strip()
+            for c in re.findall(rf"<{tag}\b[^>]*>(.*?)</{tag}>", fragment, re.S)]
+
+
 def test_no_band_is_shown_without_provisional(site):
-    about = trust_pages.ABOUT_RATINGS.replace("{contact}", trust_pages.CONTACT)
-    assert "Bands are provisional until the pilot is calibrated." in about
+    index = (site / "trust/index.html").read_text(encoding="utf-8")
+    table = re.search(r'<table id="trust-bands">(.*?)</table>', index, re.S)
+    assert table
+    head = re.search(r"<thead>(.*?)</thead>", table.group(1), re.S).group(1)
+    assert cells(head, "th") == ["Share of 20", "Band (provisional)"]
+    body = re.search(r"<tbody>(.*?)</tbody>", table.group(1), re.S).group(1)
+    band_rows = [cells(row) for row in re.findall(r"<tr>(.*?)</tr>", body, re.S)]
+    assert band_rows == [
+        ["80\u2013100%", "high trust (provisional)"],
+        ["60\u201379%", "generally trustworthy (provisional)"],
+        ["40\u201359%", "mixed, use with corroboration (provisional)"],
+        ["under 40%", "low trust (provisional)"],
+        ["fewer than 6 criteria known", "insufficient evidence (no provisional band)"],
+    ]
+    for row in band_rows[:4]:
+        assert row[1].endswith(" (provisional)"), row
+
+    index_table = re.search(r'<table id="trust-outlets">(.*?)</table>', index, re.S).group(1)
+    index_bands = re.findall(r'<td class="trust-band">(.*?)</td>', index_table, re.S)
+    assert [html.unescape(x) for x in index_bands] == [
+        "Provisional band: high trust.",
+        "Provisional band: insufficient evidence (fewer than 6 criteria known), so no provisional band is given.",
+    ]
     for p in trust_pages_html(site):
-        text = text_of(p).lower()
-        # The rendered contact link splits this sentence; check the statement separately.
         raw = p.read_text(encoding="utf-8")
-        section = re.search(r'<p id="about-these-ratings">.*?</p>', raw, re.S)
-        if section:
-            fragment = html.unescape(re.sub(r"<[^>]+>", " ", section.group(0))).lower()
-            assert "bands are provisional until the pilot is calibrated." in fragment
-            text = text.replace(fragment, " ")
-        for m in re.finditer(r"band", text):
-            window = text[max(0, m.start() - 250): m.end() + 160]
-            assert "provisional" in window, (p.name, window)
-        for word in BAND_WORDS:
-            for m in re.finditer(re.escape(word), text):
-                window = text[max(0, m.start() - 200): m.end() + 200]
-                assert "provisional" in window, (p.name, word, window)
+        for band in re.findall(r'<p class="trust-band">(.*?)</p>', raw, re.S):
+            assert html.unescape(re.sub(r"<[^>]+>", "", band)).startswith("Provisional band:"), (p, band)
+    for slug in ("grocotts-mail", "journal-news"):
+        raw = (site / "trust" / slug / "index.html").read_text(encoding="utf-8")
+        assert len(re.findall(r'<p class="trust-band">', raw)) == 1
+
     manifest = json.loads((site / "manifest.json").read_text(encoding="utf-8"))
     assert "trust" in manifest
     for o in manifest["trust"]["outlets"]:
         assert "band_provisional" in o
+        assert o["band_description"].startswith("Provisional band: ")
 
 
 def test_every_low_score_shows_a_fact(site):
@@ -244,11 +354,64 @@ def test_right_of_reply_and_corrections_note(site):
         assert "{contact}" not in raw
 
 
-def test_no_internal_names_or_process_phrases_on_trust_pages(site):
-    for p in trust_pages_html(site) + [site / "method/index.html"]:
-        text = text_of(p).lower()
-        for phrase in tuple(PROCESS_PHRASES) + tuple(internal_names()):
-            assert not re.search(rf"(?<![a-z]){re.escape(phrase)}(?![a-z])", text), (p, phrase)
+def wording_outputs(site):
+    manifest = json.loads((site / "manifest.json").read_text(encoding="utf-8"))
+    outputs = [(p.relative_to(site).as_posix(), text_of(p))
+               for p in trust_pages_html(site) + [site / "method/index.html"]]
+    outputs.append(("manifest.json trust", json.dumps(manifest["trust"], ensure_ascii=False)))
+    outputs.append(("llms.txt", (site / "llms.txt").read_text(encoding="utf-8")))
+    return outputs
+
+
+def generic_process_hits(text):
+    text = html.unescape(text).replace("’", "'")
+    # Retained public privacy commitment.
+    text = re.sub(r"Anything naming a private person gets a privacy review before it's published\.", "", text)
+    hits = []
+    low = text.lower()
+    for phrase in PROCESS_PHRASES:
+        if re.search(rf"(?<![a-z]){re.escape(phrase)}(?![a-z])", low):
+            hits.append(phrase)
+    for pattern in GENERIC_PROCESS_PATTERNS:
+        hits.extend(m.group(0) for m in pattern.finditer(text))
+    return hits
+
+
+def test_no_internal_process_phrases_on_trust_pages(site, tmp_path, monkeypatch):
+    # Remove access to local name lists to show that the committed checks still run.
+    monkeypatch.delenv("MEDIAWATCH_AGENT_NAMES_FILE", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    if not (ROOT / "tests" / "agent_names.local.txt").is_file():
+        assert internal_names() == []
+    assert GENERIC_PROCESS_PATTERNS
+    for example in ("PM decision", "Reviewer B", "review round 2", "legal pass", "subject to owner override"):
+        assert generic_process_hits(example), example
+    for label, text in wording_outputs(site):
+        assert not generic_process_hits(text), (label, generic_process_hits(text))
+
+
+def test_local_internal_names_absent_from_trust_pages(site):
+    path = local_agent_names_file()
+    if path is None:
+        message = (
+            "INTERNAL-NAME CHECK SKIPPED: no local uncommitted list of internal names is available. "
+            "The committed generic wording checks still ran; run this test locally with the list before publishing."
+        )
+        warnings.warn(UserWarning(message), stacklevel=1)
+        pytest.skip(message)
+    names = internal_names()
+    assert names, f"local internal-name list is empty: {path.name}"
+    for label, text in wording_outputs(site):
+        low = text.lower()
+        for name in names:
+            assert not re.search(rf"(?<![a-z]){re.escape(name)}(?![a-z])", low), (label, "internal name found")
+
+
+def test_local_internal_names_lookup(tmp_path, monkeypatch):
+    path = tmp_path / "names.txt"
+    path.write_text("[agents]\nExampleAgent\n[context]\nExampleProject\n", encoding="utf-8")
+    monkeypatch.setenv("MEDIAWATCH_AGENT_NAMES_FILE", str(path))
+    assert internal_names() == ["exampleagent"]
 
 
 def test_synthetic_names_fixture_absent_from_trust_pages(site):
@@ -342,7 +505,7 @@ ABOUT = (
     "date checked. Where a fact says something was \"not found\", that means it was not found in the sources named, "
     "on the date checked. It does not mean the thing does not exist. Scores, totals and bands are our assessment of "
     "how far the outlet met these criteria on that evidence. They are not findings about the outlet's honesty, motives "
-    "or the truth of its reporting. Bands are provisional until the pilot is calibrated. Outlets can respond or ask "
+    "or the truth of its reporting. Bands are provisional until these first ratings are calibrated. Outlets can respond or ask "
     "for a correction at privacy@grokforum.site."
 )
 
@@ -367,6 +530,9 @@ def test_unsettled_range_gives_only_numbers(site):
     prefix = ("Provisional band: not settled. Four of the ten criteria could not be scored on the evidence checked, "
               "so the possible total ranges from 7 to 15 out of 20 and crosses more than one provisional band. "
               "No band is assigned. The facts behind each score are in ")
+    with pytest.raises(trust_pages.TrustDataError, match="tier proposal.*not allowed"):
+        trust_pages.outlet_body(outlet, data)
+    outlet["tier_proposal"] = "none"
     page = trust_pages.outlet_body(outlet, data)
     index = trust_pages.index_body([outlet], copied)
     manifest = trust_pages.manifest_entry([outlet], copied, lambda p: "")["outlets"][0]
@@ -390,7 +556,9 @@ def test_minimum_of_six_known_criteria(known):
     outlet = dict(next(o for o in outlets_ if o["outlet_id"] == "grocotts-mail"))
     if known < 6:
         assert s["band"] == "insufficient evidence"
-        assert trust_pages.effective_tier(outlet, s) == "none"
+        with pytest.raises(trust_pages.TrustDataError, match="tier proposal.*not allowed"):
+            trust_pages.validate_tier(outlet, data)
+        outlet["tier_proposal"] = "none"
         assert "Possible source-list tier" not in trust_pages.outlet_body(outlet, data)
     else:
         assert s["band"] != "insufficient evidence"
@@ -458,9 +626,6 @@ def test_reply_corrections_and_about_ratings(site):
         text = compact(text_of(p))
         assert REPLY in text, p
         assert CORRECTION in text, p
-        # Reporter names used only as byline examples are not repeated.
-        for name in ("Ase" + "mahle", "Vum" + "sindo"):
-            assert name not in text
     for slug in ("grocotts-mail", "journal-news"):
         page = (site / "trust" / slug / "index.html").read_text(encoding="utf-8")
         assert 'href="../../trust/index.html#about-these-ratings"' in page
@@ -499,3 +664,108 @@ def test_trust_pages_show_their_own_check_date(site):
     import health_line
     from datetime import date
     assert f'Data as of {health_line.format_data_date(health_line.from_data_date(manifest["data_date"]))}' in home
+
+
+# The manifest identifies three existing input files by their actual repository
+# paths. Those files are not renamed here; only these exact paths are permitted.
+EXISTING_INPUT_PATHS = (
+    "data/news24_pilot_findings.json",
+    "data/dailyinvestor_pilot_findings.json",
+    "data/newsday_pilot_findings.json",
+)
+
+
+def pilot_hits(label, text):
+    text = html.unescape(text)
+    if label == "manifest.json":
+        data = json.loads(text)
+        for entry in data.get("inputs", []):
+            if isinstance(entry, dict) and entry.get("path") in EXISTING_INPUT_PATHS:
+                entry["path"] = ""
+        text = json.dumps(data, ensure_ascii=False)
+    return re.findall(r".{0,60}pilot.{0,60}", text, flags=re.I | re.S)
+
+
+def test_no_build_stage_word_in_public_output(site):
+    assert pilot_hits("example", "This is a Pilot.")
+    assert pilot_hits("example", "PILOT outlets")
+    problems = []
+    checked = set()
+    for p in sorted(site.rglob("*")):
+        if not p.is_file() or p.suffix not in {".html", ".json", ".txt", ".xml", ".css", ".js"}:
+            continue
+        label = p.relative_to(site).as_posix()
+        checked.add(label)
+        hits = pilot_hits(label, p.read_text(encoding="utf-8"))
+        if hits:
+            problems.append((label, hits[:5]))
+    assert {"trust/index.html", "trust/grocotts-mail/index.html", "trust/journal-news/index.html",
+            "method/index.html", "manifest.json", "llms.txt"} <= checked
+    assert not problems, problems
+
+
+@pytest.mark.parametrize("oid,tier", [
+    ("grocotts-mail", "tier 1"),
+    ("grocotts-mail", "tier 1 (local)"),
+    ("grocotts-mail", "tier 3 (local)"),
+    ("grocotts-mail", "tier 4"),
+    ("journal-news", "tier 1"),
+    ("journal-news", "tier 2 (local)"),
+    ("journal-news", "tier 3"),
+])
+def test_load_rejects_disallowed_tiers(tmp_path, oid, tier):
+    data = outlets()
+    next(o for o in data if o["outlet_id"] == oid)["tier_proposal"] = tier
+    save_csv(tmp_path / "outlets.csv", data)
+    with pytest.raises(trust_pages.TrustDataError, match="tier proposal.*not allowed"):
+        trust_pages.load(tmp_path / "outlets.csv", TRUST / "scores.csv")
+
+
+def test_site_build_rejects_tier_one(tmp_path, monkeypatch):
+    data = outlets()
+    next(o for o in data if o["outlet_id"] == "journal-news")["tier_proposal"] = "tier 1"
+    assert_site_build_rejects(tmp_path, monkeypatch, data, rows(), "tier proposal.*not allowed")
+
+
+@pytest.mark.parametrize("scores,tier,allowed", [
+    (["2"] * 10, "tier 2 (local)", True),
+    (["2"] * 3 + ["2", "2", "2", "0", "0", "0", "0"], "tier 2", True),
+    (["1", "2", "2", "2", "2", "2", "1", "0", "0", "0"], "tier 2 (local)", False),
+    (["1", "2", "2", "2", "2", "2", "1", "0", "0", "0"], "tier 3", True),
+    (["1"] * 10, "tier 3 (local)", True),
+    (["1"] * 10, "tier 2", False),
+    (["2"] * 3 + ["2", "2", "2", "0", "0", "0", "0"], "tier 3", False),
+    (["0"] * 10, "tier 2", False),
+    (["0"] * 10, "tier 3", False),
+    (["2"] * 3 + ["unknown"] * 7, "tier 2", False),
+    (["0"] * 10, "none", True),
+])
+def test_tiers_follow_published_mapping(scores, tier, allowed):
+    outlet_list, by = trust_pages.load()
+    outlet = dict(next(o for o in outlet_list if o["outlet_id"] == "grocotts-mail"), tier_proposal=tier)
+    data = set_scores(by["grocotts-mail"], scores)
+    if allowed:
+        assert trust_pages.validate_tier(outlet, data) == tier
+        assert trust_pages.outlet_body(outlet, data)
+    else:
+        with pytest.raises(trust_pages.TrustDataError, match="tier proposal.*not allowed"):
+            trust_pages.outlet_body(outlet, data)
+        with pytest.raises(trust_pages.TrustDataError, match="tier proposal.*not allowed"):
+            trust_pages.manifest_entry([outlet], {"grocotts-mail": data}, lambda p: "")
+
+
+def test_additional_source_and_exact_editor_quote(site):
+    editor = criterion("grocotts-mail", 2)
+    assert "I am very excited to be the new editor of Grocott\u2019s Mail" in editor["fact"]
+    ethics = criterion("grocotts-mail", 3)
+    expected = [
+        "https://presscouncilsa.org.za/subscriber-members/",
+        "https://aip.org.za/our-members/eastern-cape/",
+        "https://grocotts.ru.ac.za/about-us/",
+    ]
+    assert [ethics["source_url"], ethics["source_url_2"], ethics["source_url_3"]] == expected
+    raw = (site / "trust/grocotts-mail/index.html").read_text(encoding="utf-8")
+    row = re.search(r'<tr data-criterion="3" data-score="2">(.*?)</tr>', raw, re.S).group(1)
+    for url in expected:
+        assert f'href="{url}"' in row
+

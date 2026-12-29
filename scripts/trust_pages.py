@@ -6,15 +6,15 @@ does not add any outlet to any source list, collector or register.
 
 Data (both files can gain rows for more outlets without code changes):
   data/trust/outlets.csv  outlet_id, name, slug, base, tier_proposal, advertising_note
-  data/trust/scores.csv   outlet_id, criterion, score, fact, source_url, source_url_2, checked_on
+  data/trust/scores.csv   outlet_id, criterion, score, fact, source_url, source_url_2, checked_on, source_url_3 (optional)
 
 Rules enforced here (the build fails otherwise):
-  * score is one of 0, 1, 2 or "unknown"; a missing criterion is "unknown";
+  * score is one of 0, 1, 2 or "unknown"; a missing criterion fails the build;
   * every row, scored or unknown, has an https source_url, a checked_on date and a fact;
   * "unknown" is never counted as 0: totals show the known points, the number of
     unknown criteria and the range the total could take;
-  * every band is labelled "provisional" until the pilot is calibrated;
-  * no tier is proposed unless the outlet has a provisional band;
+  * every band is labelled "provisional" until these first ratings are calibrated;
+  * a tier proposal must match the outlet's settled provisional band and its criteria 1 to 3;
   * a tier proposal is advice only and adds no outlet to any source list.
 """
 from __future__ import annotations
@@ -40,7 +40,7 @@ CRITERIA = {
     2: ("Editor named and contactable", "A named editor plus a public editorial contact route."),
     3: ("Ethics and complaints route", "Press Council membership or subscriber listing, membership of the Association of Independent Publishers, or a published code with a complaints route."),
     4: ("Rulings record", "No upheld Press Council ruling in the last 24 months scores 2; an upheld ruling that was corrected scores 1; repeated upheld rulings score 0."),
-    5: ("Corrections practice", "A published corrections policy, or visible corrections, scores 2; one of the two scores 1."),
+    5: ("Corrections practice", "A published corrections policy together with visible corrections scores 2; only one of the two scores 1."),
     6: ("Bylines", "Most news items carry a named byline."),
     7: ("News and opinion separated", "Opinion pieces and editorials are labelled."),
     8: ("Original reporting and sourcing", "Reports name sources, documents or meetings, and are not mainly rewrites."),
@@ -82,7 +82,7 @@ ABOUT_RATINGS = (
     'that means it was not found in the sources named, on the date checked. It does not mean the '
     'thing does not exist. Scores, totals and bands are our assessment of how far the outlet met '
     "these criteria on that evidence. They are not findings about the outlet's honesty, motives or "
-    'the truth of its reporting. Bands are provisional until the pilot is calibrated. Outlets can '
+    'the truth of its reporting. Bands are provisional until these first ratings are calibrated. Outlets can '
     'respond or ask for a correction at {contact}.'
 )
 
@@ -94,8 +94,8 @@ TIER_TEMPLATE = (
 NUMBER_WORDS = ("Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten")
 
 PROVISIONAL_NOTE = (
-    "All totals and bands on these pages are provisional until the pilot on the first two outlets "
-    "has been calibrated."
+    "These are the first outlets rated; ratings are provisional. "
+    "All totals and bands on these pages remain provisional until these first ratings are calibrated."
 )
 
 
@@ -140,6 +140,15 @@ def load(outlets_file: Path = OUTLETS_FILE, scores_file: Path = SCORES_FILE):
         ids.append(o["outlet_id"])
     if len(set(ids)) != len(ids):
         raise TrustDataError("duplicate outlet_id")
+    slugs = {}
+    for o in outlets:
+        slug = o["slug"]
+        if slug in slugs:
+            raise TrustDataError(
+                f"duplicate outlet slug {slug!r}: used by {slugs[slug]!r} and {o['outlet_id']!r}; "
+                "each outlet needs its own page"
+            )
+        slugs[slug] = o["outlet_id"]
     by_outlet: dict[str, dict[int, dict]] = {i: {} for i in ids}
     for r in scores:
         oid = (r.get("outlet_id") or "").strip()
@@ -160,20 +169,23 @@ def load(outlets_file: Path = OUTLETS_FILE, scores_file: Path = SCORES_FILE):
             raise TrustDataError(f"{oid} criterion {c}: missing fact")
         if not _https((r.get("source_url") or "").strip()):
             raise TrustDataError(f"{oid} criterion {c}: missing or non-https source_url")
-        second = (r.get("source_url_2") or "").strip()
-        if second and not _https(second):
-            raise TrustDataError(f"{oid} criterion {c}: source_url_2 is not https")
+        for key in ("source_url_2", "source_url_3"):
+            extra = (r.get(key) or "").strip()
+            if extra and not _https(extra):
+                raise TrustDataError(f"{oid} criterion {c}: {key} is not https")
         if not _iso_date((r.get("checked_on") or "").strip()):
             raise TrustDataError(f"{oid} criterion {c}: missing or invalid checked_on")
         by_outlet[oid][c] = dict(r, criterion=c, score=score)
-    # A criterion with no row is unknown, and is shown as such.
-    for oid in ids:
-        for c in CRITERIA:
-            by_outlet[oid].setdefault(c, {
-                "outlet_id": oid, "criterion": c, "score": UNKNOWN,
-                "fact": "Unknown: no evidence has been recorded for this criterion.",
-                "source_url": "", "source_url_2": "", "checked_on": "", "_missing": True,
-            })
+    # Every criterion needs a row. An unresolved criterion must be recorded as "unknown".
+    for o in outlets:
+        oid = o["outlet_id"]
+        missing = [str(c) for c in CRITERIA if c not in by_outlet[oid]]
+        if missing:
+            raise TrustDataError(
+                f"{oid}: missing score row for criterion {', '.join(missing)}; "
+                'record the criterion explicitly, as "unknown" if there is no evidence'
+            )
+        validate_tier(o, by_outlet[oid])
     return outlets, by_outlet
 
 
@@ -257,7 +269,7 @@ def _sources_html(r: dict) -> str:
     if r.get("_missing"):
         return '<span class="note">No source recorded.</span>'
     links = []
-    for key in ("source_url", "source_url_2"):
+    for key in ("source_url", "source_url_2", "source_url_3"):
         u = (r.get(key) or "").strip()
         if u:
             links.append(f'<a href="{e(u)}" rel="noopener noreferrer nofollow">{e(u)}</a>')
@@ -279,15 +291,41 @@ def advice_html() -> str:
     return f'<p class="trust-advice"><strong>Advice only.</strong> {e(ADVICE_NOTE)}</p>'
 
 
-def effective_tier(o: dict, s: dict) -> str:
+def validate_tier(o: dict, rows: dict[int, dict]) -> str:
+    """Return the proposed tier, or fail if the outlet's scores do not allow it."""
     proposal = (o.get("tier_proposal") or "none").strip()
-    if proposal.lower() in ("", "none") or not s["settled"]:
+    if proposal.lower() in ("", "none"):
         return "none"
+    oid = o.get("outlet_id", "")
+    s = summarise(rows)
+    if not s["settled"]:
+        raise TrustDataError(
+            f"{oid}: tier proposal {proposal!r} is not allowed because the band is {s['band']}; "
+            "a tier requires a settled provisional band"
+        )
+    match = re.fullmatch(r"tier ([23])(?: \(local\))?", proposal)
+    if not match:
+        raise TrustDataError(
+            f"{oid}: tier proposal {proposal!r} is not allowed; only tier 2 or tier 3 "
+            "(optionally followed by '(local)') may be proposed. Tier 1 is reserved for primary and official sources"
+        )
+    tier = match.group(1)
+    transparent = all(rows[c]["score"] == "2" for c in (1, 2, 3))
+    band = s["band"]
+    if tier == "2":
+        allowed = band in ("high trust", "generally trustworthy") and transparent
+    else:
+        allowed = (band == "generally trustworthy" and not transparent) or band == "mixed, use with corroboration"
+    if not allowed:
+        raise TrustDataError(
+            f"{oid}: tier proposal {proposal!r} is not allowed for the provisional band {band!r} "
+            f"with criteria 1 to 3 {'all met' if transparent else 'not all met'}"
+        )
     return proposal
 
 
-def tier_text(o: dict, s: dict) -> str:
-    proposal = effective_tier(o, s)
+def tier_text(o: dict, rows: dict[int, dict]) -> str:
+    proposal = validate_tier(o, rows)
     if proposal == "none":
         return "No tier is proposed for this outlet at this stage."
     return TIER_TEMPLATE.format(tier=proposal)
@@ -327,15 +365,15 @@ def index_body(outlets, by_outlet, up="../") -> str:
             f'<td class="num">{s["unknown"]}</td>'
             f'<td class="num">{s["low"]}\u2013{s["high"]} of 20</td>'
             f'<td class="trust-band">{e(band_text(s))}</td>'
-            f'<td class="trust-tier">{e(tier_text(o, s))}'
-            + (f'<br><strong>Advice only.</strong> {e(ADVICE_NOTE)}' if effective_tier(o, s) != "none" else "")
+            f'<td class="trust-tier">{e(tier_text(o, by_outlet[o["outlet_id"]]))}'
+            + (f'<br><strong>Advice only.</strong> {e(ADVICE_NOTE)}' if validate_tier(o, by_outlet[o["outlet_id"]]) != "none" else "")
             + '</td></tr>'
         )
     return f"""<h1>TrustWatch: trust ratings for news outlets</h1>
-<p>TrustWatch rates how far a news outlet meets published criteria for transparency and journalistic practice, regardless of its bias. It is separate from the MediaWatch bias scores, which are unchanged. The pilot covers two outlets. More outlets can be added later.</p>
+<p>TrustWatch rates how far a news outlet meets published criteria for transparency and journalistic practice, regardless of its bias. It is separate from the MediaWatch bias scores, which are unchanged. These are the first outlets rated; ratings are provisional. More outlets can be added later.</p>
 <p class="trust-provisional"><strong>Provisional.</strong> {e(PROVISIONAL_NOTE)}</p>
 {advice_html()}
-<h2>Pilot outlets</h2>
+<h2>First outlets rated (provisional)</h2>
 <table id="trust-outlets"><thead><tr><th>Outlet</th><th>Base</th><th class="num">Known score</th><th class="num">Unknown criteria</th><th class="num">Possible total</th><th>Band</th><th>Tier proposal (advice only)</th></tr></thead><tbody>{"".join(outlet_rows)}</tbody></table>
 <h2 id="method">Method</h2>
 <p id="about-these-ratings">{e(ABOUT_RATINGS).replace("{contact}", f'<a href="mailto:{CONTACT}">{CONTACT}</a>')}</p>
@@ -347,11 +385,11 @@ def index_body(outlets, by_outlet, up="../") -> str:
 <h2>Totals and unknown scores</h2>
 <p>The known score adds up the points on the criteria that could be scored. Each unknown criterion could add 0, 1 or 2 points, so the page also shows the possible total out of 20: from the known points (if every unknown scored 0) to the known points plus 2 for each unknown (if every unknown scored 2). Unknown criteria are never silently counted as 0.</p>
 <h2>Bands (provisional)</h2>
-<p>The bands below are a proposal and are provisional until the pilot is calibrated. A band is worked out from the total out of 20, shown as a percentage. If the possible total range falls within one provisional band, that provisional band is shown. If the range crosses provisional bands, the provisional band is shown as not settled, and only the possible total is given, without naming any band. If fewer than 6 criteria are known, the result is insufficient evidence and no band is given. No tier is proposed for an outlet unless it has a provisional band.</p>
+<p>The bands below are a proposal and are provisional until these first ratings are calibrated. A band is worked out from the total out of 20, shown as a percentage. If the possible total range falls within one provisional band, that provisional band is shown. If the range crosses provisional bands, the provisional band is shown as not settled, and only the possible total is given, without naming any band. If fewer than 6 criteria are known, the result is insufficient evidence and no band is given.</p>
 <table id="trust-bands"><thead><tr><th>Share of 20</th><th>Band (provisional)</th></tr></thead><tbody>{band_rows}</tbody></table>
 <p>A band describes how far the outlet met these criteria on the evidence checked. It is not a finding about the outlet's honesty or motives, and any provisional band is shown with the facts behind each score on the outlet page.</p>
 <h2>Tier proposals</h2>
-<p>A trust rating may lead to a proposal for the tier an outlet could have on a source list. Proposed mapping: a provisional band of high trust or generally trustworthy, with criteria 1 to 3 met, may be proposed for tier 2; generally trustworthy with gaps, or mixed, may be proposed for tier 3; low trust is not proposed. Tier 1 is reserved for primary and official sources, and a trust score never makes an outlet tier 1.</p>
+<p>A trust rating may lead to a proposal for the tier an outlet could have on a source list. Proposed mapping: a provisional band of high trust or generally trustworthy, with criteria 1 to 3 met, may be proposed for tier 2; generally trustworthy with gaps, or mixed, may be proposed for tier 3; low trust is not proposed. Tier 1 is reserved for primary and official sources, and a trust score never makes an outlet tier 1. A tier proposal is shown only when the provisional band is settled and the proposal matches this mapping.</p>
 {advice_html()}
 <h2>Re-checks</h2>
 <p>Scores are re-checked every 6 months, and sooner after an upheld Press Council ruling, a change of owner or editor, or a correction request.</p>
@@ -378,7 +416,7 @@ def outlet_body(o: dict, rows: dict[int, dict], up="../../") -> str:
 <h2>Total</h2>
 {totals_html(s)}
 <h2>Tier proposal (advice only)</h2>
-<p class="trust-tier">{e(tier_text(o, s))}</p>
+<p class="trust-tier">{e(tier_text(o, rows))}</p>
 {advice_html()}
 <h2>Advertising labelling</h2>
 <p class="note">{e(note) if note else "Not scored; no note recorded."}</p>
@@ -391,7 +429,7 @@ def method_section_html() -> str:
         '<p>TrustWatch, at <a href="../trust/index.html">/trust/</a>, rates how far a news outlet meets ten '
         'published criteria for transparency and journalistic practice, regardless of bias. Each criterion scores '
         '2, 1 or 0, or is marked unknown when the evidence is missing; unknown is never counted as 0. Every score '
-        'states its fact and links a dated source. Totals and bands are provisional until the pilot is calibrated. '
+        'states its fact and links a dated source. Totals and bands are provisional until these first ratings are calibrated. '
         'Tier proposals are advice only and do not add an outlet to any source list. TrustWatch does not change '
         'any MediaWatch bias score.</p>'
     )
@@ -412,12 +450,12 @@ def manifest_entry(outlets, by_outlet, sha256_file) -> dict:
             "possible_total_high": s["high"],
             "band_provisional": s["band"],
             "band_description": band_text(s),
-            "tier_proposal_advice_only": effective_tier(o, s),
-            "tier_description": tier_text(o, s),
+            "tier_proposal_advice_only": validate_tier(o, by_outlet[o["outlet_id"]]),
+            "tier_description": tier_text(o, by_outlet[o["outlet_id"]]),
         })
     return {
         "url": "/trust/",
-        "status": "pilot, provisional",
+        "status": "first outlets rated; ratings are provisional",
         "checked_on": checked_date(by_outlet),
         "about_these_ratings": ABOUT_RATINGS.replace("{contact}", CONTACT),
         "tier_advice": "Advice only. " + ADVICE_NOTE,
@@ -453,7 +491,7 @@ def llms_section(site_url: str) -> str:
             f"Unknown: {s['unknown']} {'criterion' if s['unknown'] == 1 else 'criteria'}, not counted as 0.",
             f"- Possible total: {s['low']} to {s['high']} of 20.",
             f"- {band_text(s)}",
-            f"- {tier_text(o, s)} Advice only. {ADVICE_NOTE}",
+            f"- {tier_text(o, rows_)} Advice only. {ADVICE_NOTE}",
             "",
         ]
         for c, (name, _) in CRITERIA.items():
@@ -461,7 +499,7 @@ def llms_section(site_url: str) -> str:
             if r.get("_missing"):
                 lines.append(f"- {c}. {name}: unknown. {r['fact']}")
             else:
-                urls = ", ".join(u for u in (r["source_url"], r.get("source_url_2")) if u)
+                urls = ", ".join(u for u in (r["source_url"], r.get("source_url_2"), r.get("source_url_3")) if u)
                 lines.append(f"- {c}. {name}: {SCORE_WORDS[r['score']]}. {r['fact']} "
                              f"Source: {urls} (checked {r['checked_on']}).")
         lines.append("")

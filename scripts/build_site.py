@@ -1144,7 +1144,7 @@ def llms_txt(data_as_of):
 - Privacy: {u}/privacy/
 - Coverage plan: {u}/coverage/
 - Corrections and right of reply: {u}/corrections/
-- TrustWatch (trust ratings, pilot): {u}/trust/
+- TrustWatch (provisional trust ratings): {u}/trust/
 - Sitemap: {u}/sitemap.xml
 
 ## Machine-readable data
@@ -1397,7 +1397,7 @@ def build(out_dir):
     )
     if not flags["coverage_gate_retired"]:
         status_legend_lines.append(
-            f'<li><strong>{STATUS_GATED}:</strong> Daily Maverick, GroundUp and The Citizen stay behind the coverage gate set for phase 2. Their coded samples and any findings are shown. Outlet and per-actor scores are <strong>not published</strong> until the owner signs off that the pilot has been reviewed. Whether that gate still applies is an open owner decision.</li>'
+            f'<li><strong>{STATUS_GATED}:</strong> Daily Maverick, GroundUp and The Citizen stay behind the coverage gate set for phase 2. Their coded samples and any findings are shown. Outlet and per-actor scores are <strong>not published</strong> until the owner signs off that the first articles and ratings have been reviewed. Whether that gate still applies is an open owner decision.</li>'
         )
     status_legend = "\n".join(status_legend_lines)
     if flags["free_portion_sampling_active"]:
@@ -1480,12 +1480,12 @@ def build(out_dir):
             gate = (
                 '<p class="note"><strong>Phase 2 (not yet past the coverage gate).</strong> '
                 'Findings from the coded samples are shown. Outlet and per-actor scores '
-                'are not published until the owner signs off that the pilot has been reviewed.</p>'
+                'are not published until the owner signs off that the first articles and ratings have been reviewed.</p>'
             )
             score_block = (
                 '<h2>Scores not published</h2>'
                 '<p>This outlet is in phase 2 and is not yet past the coverage gate. '
-                'Findings are listed below. A later owner sign-off that the pilot has been '
+                'Findings are listed below. A later owner sign-off that the first articles and ratings have been '
                 'reviewed is required before scores are published.</p>'
             )
         else:
@@ -1544,13 +1544,13 @@ def build(out_dir):
                 gate = (
                     '<p class="note"><strong>Phase 2 (not yet past the coverage gate).</strong> '
                     'Findings from the coded samples are shown. Outlet and per-actor scores '
-                    'are not published until the owner signs off that the pilot has been reviewed.</p>'
+                    'are not published until the owner signs off that the first articles and ratings have been reviewed.</p>'
                 )
                 score_block = (
                     '<h2>Scores not published</h2>'
                     '<p>This writer\'s findings in this sample are from a phase-2 outlet and '
                     'are not yet past the coverage gate. Findings are listed below. A later '
-                    'owner sign-off that the pilot has been reviewed is required before scores '
+                    'owner sign-off that the first articles and ratings have been reviewed is required before scores '
                     'are published.</p>'
                 )
             else:
@@ -1558,7 +1558,7 @@ def build(out_dir):
                 if phase2_fs:
                     gate = (
                         '<p class="note"><strong>Phase 2 findings on this page are listed but not '
-                        'scored</strong> until the owner signs off that the pilot has been reviewed.</p>'
+                        'scored</strong> until the owner signs off that the first articles and ratings have been reviewed.</p>'
                     )
                 score_block = (
                     "<h2>Scorecard by named actor</h2>\n"
@@ -1661,12 +1661,12 @@ def build(out_dir):
     if flags["coverage_gate_retired"]:
         coverage_gate_text_method = "The earlier phase-2 coverage gate has been retired (approved 29 Dec 2026). Every outlet with coded data uses these thresholds, which are unchanged."
     else:
-        coverage_gate_text_method = "The phase-2 coverage gate remains in force: Daily Maverick, GroundUp and The Citizen show findings, but their scores are not published until the owner signs off that the pilot has been reviewed."
+        coverage_gate_text_method = "The phase-2 coverage gate remains in force: Daily Maverick, GroundUp and The Citizen show findings, but their scores are not published until the owner signs off that the first articles and ratings have been reviewed."
     method = f"""<h1>Method</h1>
 <h2>What is measured</h2>
 <p>Each finding answers one question: relative to a <strong>named actor</strong>, does this published line (or a public post by a named newsroom figure) work <strong>FOR</strong> or <strong>AGAINST</strong> that actor, and by which driver? Signed scores run from &minus;2 to +2 per actor.</p>
 <h2>Drivers</h2><ul>{drivers}</ul>
-<p class="note">Daily Investor and Newsday findings use the official closed driver set. Unofficial names used in the first pilot coding were recoded in CHG-MW-008; historical weights and signed scores were not rewritten.</p>
+<p class="note">Daily Investor and Newsday findings use the official closed driver set. Unofficial names used when the first articles were recorded and classified were changed to the official names in CHG-MW-008; historical weights and signed scores were not rewritten.</p>
 <h2>Fact labels (closed set)</h2><ul>{labels}</ul>
 <h2>Thresholds</h2>
 <p>A score is shown only when <em>n</em> &ge; 10 counted findings for that outlet or writer and actor. With 5&ndash;9 it is marked provisional. Under 5, only the findings are shown. Writer scores drawn only from keyword searches are suppressed.</p>
@@ -1780,7 +1780,7 @@ def build(out_dir):
         )
 
     coverage = f"""<h1>Coverage plan</h1>
-<p>The register has moved past its initial pilot and now covers South African media on an ongoing weekly cadence (normally Monday mornings, SAST). {coverage_gate_text}</p>
+<p>The register has moved past its initial set of outlets and now covers South African media on an ongoing weekly cadence (normally Monday mornings, SAST). {coverage_gate_text}</p>
 {approval_text}
 <p>{coverage_status_text}</p>
 <ol>
