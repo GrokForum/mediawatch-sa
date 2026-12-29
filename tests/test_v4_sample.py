@@ -54,7 +54,7 @@ def test_v4_every_article_is_coded_clean_or_has_a_finding():
 
 
 def test_v4_run_has_no_finding():
-    """CHG-MW-034: the one proposed finding was withdrawn after independent review; 24 pages coded, 0 findings."""
+    """CHG-MW-034: the one proposed finding was withdrawn before publication; 24 pages coded, 0 findings."""
     for pid, doc in _docs().items():
         assert not [f for f in doc["findings"] if f.get("coder") == "mediawatch-sa-034"], pid
 

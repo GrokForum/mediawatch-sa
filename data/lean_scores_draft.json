@@ -11,8 +11,8 @@
       "full": "n>=10"
     },
     "caveat": "Secondary view: left/right lean (reader convenience). The primary measure is for/against named actors. The left/right split is contested in South Africa; AfriForum, MK Party and the GNU are especially hard to place.",
-    "cassian_seed_imported": false,
-    "cassian_note": "Cassian DM seed is reference-only (data/external_references.json). It is not imported as primary findings and not used as lean inputs. Secondary lean is derived solely from MediaWatch primary findings × actor_axis_map.",
+    "external_seed_imported": false,
+    "external_note": "External News24 comparison is reference-only (data/external_references.json). It is not imported as primary findings and not used as lean inputs. Secondary lean is derived solely from MediaWatch primary findings × actor_axis_map.",
     "axis_legend": {
       "economic_axis": "-2 state/redistribution … +2 market",
       "social_axis": "-2 egalitarian/progressive-cultural … +2 traditional/ethnocultural/conservative",

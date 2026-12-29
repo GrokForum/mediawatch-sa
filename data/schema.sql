@@ -57,7 +57,7 @@ CREATE TABLE public_posts (
   text            TEXT NOT NULL,
   posted_at       TEXT NOT NULL,              -- UTC ISO-8601
   metrics_json    TEXT,                       -- snapshot JSON
-  repost_of_post_id TEXT REFERENCES public_posts(id), -- Cavus: RT = own amplification finding on reposter; no weight on original
+  repost_of_post_id TEXT REFERENCES public_posts(id), -- Coding rule: RT = own amplification finding on reposter; no weight on original
   quoted_post_url TEXT,
   fetched_at      TEXT,
   verification_status TEXT DEFAULT 'verified'

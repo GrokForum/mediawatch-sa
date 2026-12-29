@@ -1,13 +1,13 @@
 # RFC-CHG-MW-044: TrustWatch pilot pages under /trust/
 
-**Status:** DEV draft. Branch dev/chg-mw-044-trustwatch-pilot. Not pushed, merged or deployed.
+**Status:** Merged to main (pull request #34).
 **Base:** origin/main f200d63ee494a69923c6d09c720476498285282f.
 **Date:** 29 Dec 2026 (Africa/Johannesburg).
 **Environment:** DEV only. robots.txt stays Disallow: /, every page keeps noindex, nofollow, and the site keeps its DRAFT banner and indexable: false.
 
 ## 1. Decision
 
-Owner decision (29 Dec 2026): GO TRUST-001.
+Owner decision (29 Dec 2026): the project owner approved TRUST-001.
 
 TrustWatch is built as a /trust/ module of the MediaWatch SA site. It rates how far a news outlet meets published criteria for transparency and journalistic practice, regardless of bias. It does not change any MediaWatch bias score.
 

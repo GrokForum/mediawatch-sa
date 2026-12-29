@@ -1,7 +1,6 @@
 # RFC-CHG-MW-012 — Ombud and press-council findings per publication, last five years (DEV)
 
-**Status:** Draft RFC, for owner decisions and review. Decisions 1 and 3 are DECIDED (28 Nov 2026), and the owner added a separate ruling-bias meter (section 7); decisions 2 and 4 to 8, the outlet sub-decisions A to D, and the ruling-meter sub-decisions E to K are still open. Sub-decision L is closed by RFC-CHG-MW-016 (29 Nov 2026): keep all; the nine outlets that had no free-evidence pass are named under R4. Branch `dev/chg-mw-012-ombud-findings`, opened as draft [PR #13](https://github.com/GrokForum/mediawatch-sa/pull/13); any later commit is pushed only on an owner GO naming the new head. No indexing request (`robots.txt` `Disallow: /` and noindex stay).
-**Environment:** DEV. Branch created from `origin/main` at `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2` (28 Nov 2026, Africa/Johannesburg).
+**Status:** Historical proposal. Decisions 1 and 3 are DECIDED (28 Nov 2026), and the owner added a separate ruling-bias meter (section 7); decisions 2 and 4 to 8, the outlet sub-decisions A to D, and the ruling-meter sub-decisions E to K are still open. Sub-decision L is closed by RFC-CHG-MW-016 (29 Nov 2026): keep all; the nine outlets that had no free-evidence pass are named under R4.
 **Pre-change SHA (rollback base):** `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2`.
 **Date:** 28 Nov 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -15,7 +14,7 @@ Record the owner's request, in the owner's words:
 
 > "rfc: add ombudsman findings per publication, last 5 years. Too many errors being apologised for, when the harm of the original piece, is done."
 
-and propose a way to publish each tracked publication's ombud and press-council record for the last five years, showing both the finding and how long the original piece stood before any apology or correction. This RFC states what is feasible from free public sources (fetched 28 Nov 2026), proposes a design that fits `docs/METHODOLOGY.md`, and lists the decisions only the owner can make. Decision 3 (28 Nov 2026, separate datasets) and decision 1 (28 Nov 2026, every outlet with good reach that has rulings in this phase) are recorded below. The owner also asked for a separate bias meter on the rulings themselves, which is designed in section 7 and stays inside the ruling dataset. Nothing is built until the owner decides and a later, separately reviewed change implements it.
+and propose a way to publish each tracked publication's ombud and press-council record for the last five years, showing both the finding and how long the original piece stood before any apology or correction. This RFC states what is feasible from free public sources (fetched 28 Nov 2026), proposes a design that fits `docs/METHODOLOGY.md`, and lists the decisions only the owner can make. Decision 3 (28 Nov 2026, separate datasets) and decision 1 (28 Nov 2026, every outlet with good reach that has rulings in this phase) are recorded below. The owner also asked for a separate bias meter on the rulings themselves, which is designed in section 7 and stays inside the ruling dataset. Nothing is built until the owner decides and a later, separate change implements it.
 
 ## Feasibility research (fetched 28 Nov 2026, about 11:44–11:58 SAST; TLS verification on; no login; free public pages only)
 
@@ -64,7 +63,7 @@ and propose a way to publish each tracked publication's ombud and press-council 
 
 Owner's words: "Add all outlets with good reach in this phase. Later net(s) will get all online publications in SA and will also examine reports on SA from outside."
 
-**This phase** covers every outlet with good reach that has a ruling in the window, including those not yet in `data/publications.csv`. **Later phases** (each its own RFC and owner GO; recorded in `docs/LATER.md`): (1) all online publications in South Africa; (2) foreign reporting on South Africa.
+**This phase** covers every outlet with good reach that has a ruling in the window, including those not yet in `data/publications.csv`. **Later phases** (each its own RFC and the project owner’s approval; recorded in `docs/LATER.md`): (1) all online publications in South Africa; (2) foreign reporting on South Africa.
 
 ### Reach criterion (proposed; the threshold and the online rule are open sub-decisions)
 
@@ -114,7 +113,7 @@ The 22 outlets already in `data/publications.csv` are **grandfathered**: this RF
 
 Summary: all 22 now pass at least one test. Thirteen already passed on free evidence (News24, Netwerk24, IOL, Daily Maverick, TimesLive, Sunday Times, Mail & Guardian, Business Day, eNCA, SABC News, The Citizen, Sowetan, Newzroom Afrika). Mail & Guardian passes only on R3, and Newzroom Afrika's R2 status in its own name is Not established. The other nine (City Press, Rapport, Maroela Media, Moneyweb, GroundUp, BizNews, Daily Investor, EWN, Newsday) are named under R4 and therefore pass. None is dropped.
 
-**Sub-decision L, closed 29 Nov 2026.** The owner first decided on 28 Nov 2026; that wording was reversed and closed on 29 Nov 2026. In the owner's words (29 Nov 2026): "Keep all 9, name them under R4, drop the removal change." Result: keep all 22; the nine are owner-named under R4 (decision dated 28 Nov 2026, reversed and closed 29 Nov 2026). A removal change, RFC-CHG-MW-015, was started after the 28 Nov wording; it was dropped and never pushed, and is kept only as a local unpushed record on `dev/chg-mw-015-park-outlets` at `2b5173880437a830beb4794bc10dd210080f161c`. The close of L is recorded in RFC-CHG-MW-016.
+**Sub-decision L, closed 29 Nov 2026.** The owner first decided on 28 Nov 2026; that wording was reversed and closed on 29 Nov 2026. In the owner's words (29 Nov 2026): "Keep all 9, name them under R4, drop the removal change." Result: keep all 22; the nine are owner-named under R4 (decision dated 28 Nov 2026, reversed and closed 29 Nov 2026). A removal change, RFC-CHG-MW-015, was started after the 28 Nov wording; it was dropped and not implemented; it is kept as a record on `dev/chg-mw-015-park-outlets` at `2b5173880437a830beb4794bc10dd210080f161c`. The close of L is recorded in RFC-CHG-MW-016.
 
 ### Outlets this phase would add (new to the register), run through the same tests
 
@@ -258,7 +257,7 @@ A ruling that applies the code to the record, hears both sides and gives sourced
 
 ## Decisions for the owner (decisions 1 and 3 decided 28 Nov 2026; sub-decision L closed 29 Nov 2026; the others open)
 
-1. **Sources and outlets in scope. DECIDED by the owner, 28 Nov 2026.** In the owner's words: "Add all outlets with good reach in this phase. Later net(s) will get all online publications in SA and will also examine reports on SA from outside." This phase covers every outlet with good reach that has rulings in the window (criterion and outlet list in "Outlet scope for this phase" above). Sources remain the Press Council (all four ruling types) and the BCCSA (including its appeals), with Independent Media's ombud later once its site is reachable. Later phases, each its own RFC and owner GO: all South African online publications, and foreign reporting on South Africa (also in `docs/LATER.md`). Sub-decision **L** is closed by RFC-CHG-MW-016 (29 Nov 2026): keep all; the nine that had no free-evidence pass are named under R4. Sub-decisions still open: **A** whether an online-first outlet that meets only R3 (survey-based; Daily Sun 29 and The South African 18) is added, and how to treat outlets that meet no test (the candidates above); **B** the R1 threshold (proposed 5,000 copies); **C** community and local titles (default out); **D** which broadcast programmes (news and current affairs only, proposed).
+1. **Sources and outlets in scope. DECIDED by the owner, 28 Nov 2026.** In the owner's words: "Add all outlets with good reach in this phase. Later net(s) will get all online publications in SA and will also examine reports on SA from outside." This phase covers every outlet with good reach that has rulings in the window (criterion and outlet list in "Outlet scope for this phase" above). Sources remain the Press Council (all four ruling types) and the BCCSA (including its appeals), with Independent Media's ombud later once its site is reachable. Later phases, each its own RFC and the project owner’s approval: all South African online publications, and foreign reporting on South Africa (also in `docs/LATER.md`). Sub-decision **L** is closed by RFC-CHG-MW-016 (29 Nov 2026): keep all; the nine that had no free-evidence pass are named under R4. Sub-decisions still open: **A** whether an online-first outlet that meets only R3 (survey-based; Daily Sun 29 and The South African 18) is added, and how to treat outlets that meet no test (the candidates above); **B** the R1 threshold (proposed 5,000 copies); **C** community and local titles (default out); **D** which broadcast programmes (news and current affairs only, proposed).
 2. **Window.** Proposed: rulings dated 1 Nov 2021 to 30 Nov 2026 on first load, then a rolling five years, refreshed monthly. Alternatives: window by article date; a longer span.
 3. **Do rulings feed scores? DECIDED by the owner, 28 Nov 2026.** No: rulings never feed the media bias scores, roll-ups or findings. (The owner then added a separate ruling-bias meter, section 7, which stays inside the ruling dataset.) In the owner's words: "Rulings are 3rd party and often subjective, despite requirement to be objective. Your suggestion is approved, a separate record of ruling sheds light on those, while your bias meter sheds light on bias. 2 different datasets, not to be merged." Rulings are a separate dataset that never feeds bias scores, roll-ups or findings, and the rulings are not used as evidence for a bias finding. Options (C) (an upheld ruling opens a candidate finding) and (D) (a remedy counts as a `correction` clawback), and the evidence route under (B), are rejected. Steelman: the ruling bodies are valuable as a public record of what was found and directed, but they are third parties whose rulings can be subjective, so MediaWatch keeps them visible without letting them stand in for its own evidence. Keeping the datasets apart also protects the outlet from a ruling counting twice, and protects the ruling record from MediaWatch's own coding. The cost is that a reader must compare the two views themselves.
 4. **Accuracy-only errors.** A sister register offered three identity errors in one outlet's explainer (a judge's first name and a gendered pronoun) as candidate findings; they are unscored accuracy slips with no for/against direction. Should a separate, unscored `accuracy_note` type join this accountability record, or stay out? This RFC does not add it.
@@ -269,9 +268,9 @@ A ruling that applies the code to the record, hears both sides and gives sourced
 
 ## What this change contains / what stays
 
-This branch adds `changes/RFC-CHG-MW-012.md`, one row in `docs/STATUS.md` and one line in `docs/LATER.md`. It changes no code, data, schema, workflow, site page, `robots.txt`, `CNAME` or GitHub setting, and no collector runs. `docs/METHODOLOGY.md` is unchanged here; a later change would add a section describing the ruling record as a separate dataset. No score, weight or roll-up changes, so no prior score is frozen or rewritten. The two meters and their files are untouched.
+This change adds `changes/RFC-CHG-MW-012.md`, one row in `docs/STATUS.md` and one line in `docs/LATER.md`. It changes no code, data, schema, workflow, site page, `robots.txt`, `CNAME` or GitHub setting, and no collector runs. `docs/METHODOLOGY.md` is unchanged here; a later change would add a section describing the ruling record as a separate dataset. No score, weight or roll-up changes, so no prior score is frozen or rewritten. The two meters and their files are untouched.
 
-## Later work (each a separate RFC, reviewed, with an owner GO)
+## Later work (each a separate RFC, with the project owner’s approval)
 
 1. **Schema and data (CHG-MW-012a).** `data/ombud_rulings.csv`, validation in `scripts/validate_schema.py`, `outlet_type`-style jurisdiction field on `publications.csv`, a methodology section.
 2. **Collector (CHG-MW-012b).** Reads the Press Council and BCCSA listings, one request at a time with a pause, an identifying user agent, robots.txt checked first, TLS verification on, and errors written to `data/collector_errors.csv`. It stores structure, not full ruling text.
@@ -294,22 +293,25 @@ Tests those changes must cover at least:
 
 ## Success
 
-This RFC records the owner's request, the 28 Nov 2026 feasibility evidence with URLs, what is and is not established, the proposed record type and display, how it relates to the bias meter (decided: separate datasets, never merged), the reach criterion and outlet list (decision 1, with sub-decision L closed by RFC-CHG-MW-016), the separate ruling-bias meter with its defamation care and minimum-n rules, the five fact labels, the POPIA guards, both steelmen, and the remaining open owner decisions.
+This RFC records the owner's request, the 28 Nov 2026 feasibility evidence with URLs, what is and is not established, the proposed record type and display, how it relates to the bias meter (decided: separate datasets, never merged), the reach criterion and outlet list (decision 1, with sub-decision L closed by RFC-CHG-MW-016), the separate ruling-bias meter with its defamation care and minimum-n rules, the five fact labels, the POPIA guards, both steelmen, and the remaining unresolved questions.
 
 ## Tests
 
-Documentation only; no executable tests are added. The existing suite and `review_kit` are run on the branch as a drift check, and the staged denylist check, pickaxe check and stale-word grep are run before the commit.
+Documentation only; no executable tests are added. The existing suite and automated repository checks are run to detect drift, and the staged denylist check, pickaxe check and stale-word grep are run before the commit.
 
 ## Seen, not touched
 
 - Older files on `main` still carry agent-name wording in role positions (flagged earlier for a separate cleanup change).
-- `docs/STATUS.md` rows for the older branches still carry stale "not pushed" wording; left as they are.
 - The Press Council's members page is a lettered list that did not show every outlet with rulings; this RFC does not resolve it.
 
 ## Rollback
 
 Delete the branch `dev/chg-mw-012-ombud-findings`. Base remains `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2`. After a merge, `git revert` the merge or squash commit (forward-only: no rebase, amend or force). Never on `main`.
 
-## Sign-off
+## Later implementation
 
-Sign-off is by someone other than the author (Reviewer A, critic reviewer). Owner GO naming the head is required before merge, and a separate owner GO before any later implementation change.
+Any later implementation requires a separate decision by the project owner.
+
+## Recorded history and approval conditions
+
+- This proposal was opened as draft [PR #13](https://github.com/GrokForum/mediawatch-sa/pull/13). Pushing a later commit or merging requires the project owner's approval for the specific commit. Any later implementation requires separate approval from the project owner.

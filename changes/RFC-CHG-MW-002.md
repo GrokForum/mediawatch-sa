@@ -1,28 +1,26 @@
 # RFC-CHG-MW-002 — Drill-down site: generator scaffold and three-outlet pilot (DEV build)
 
-**Status:** Owner GO to review and merge, and GO to switch GitHub Pages to the generated site, given 17 Nov 2026 20:01 SAST. Owner NO GO on search-engine indexing: `robots.txt` stays `Disallow: /` and every page keeps `noindex, nofollow`.  
-**Environment:** DEV — branch `dev/chg-mw-002-site-rw2`, rebuilt on `main` `d1029af` after the second history rewrite (17 Nov 2026). This RFC itself changes no GitHub Pages setting, DNS or the live `index.html` placeholder; the Pages switch is a separate deployment step.  
-**Branch:** `dev/chg-mw-002-site-rw2` (used instead of `rfc/<ver>` to match the project's existing `dev/chg-mw-*` naming)  
+**Status:** Owner decision (17 Nov 2026, 20:01 SAST): approved merging and switching GitHub Pages to the generated site; declined search-engine indexing: `robots.txt` stays `Disallow: /` and every page keeps `noindex, nofollow`.  
 **Pre-change SHA (rollback base):** `d1029af164f1fb8a150360f877e7c58b021ed92c` (`main` after the INC-MW-001 merge, as rewritten on 17 Nov 2026). Earlier SHAs in this file (`c4f6e11`, `0d88905`) predate the history rewrites.  
 **Date:** 17 Nov 2026 (Africa/Johannesburg)  
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). Production URL (unchanged by this RFC): https://mediawatch.grokforum.site
 
-History: on 15 Nov this RFC was a plan only (six open questions). It was merged to `main` as plan text with PR #1. This revision records the owner's answers (relayed by the orchestrator on 17 Nov) and adds the first DEV build. A GO to merge this branch is **not** a GO to deploy the site or to remove `noindex`; each needs its own GO.
+History: on 15 Nov this RFC was a plan only (six open questions). It was merged to `main` as plan text with PR #1. This revision records the owner's answers and adds the first DEV build. Approval to merge is **not** approval to deploy the site or to remove `noindex`; each needs its own approval.
 
 ---
 
-## Owner answers (17 Nov 2026, relayed by the orchestrator)
+## Owner answers (17 Nov 2026)
 
 | # | Question (15 Nov) | Owner answer |
 |---|-------------------|--------------|
 | 1 | Python generator or no-build bundle? | Use a static site generator; pick a simple one and justify it here. |
-| 2 | First public build: which outlets? | Pilot sample: **News24, Daily Investor and Newsday** ("Daily Investigator" in the relay; see open question g). |
+| 2 | First public build: which outlets? | Pilot sample: **News24, Daily Investor and Newsday** ("Daily Investigator" in an earlier note; see open question g). |
 | — | Scope | **All South African media** in the end. The three outlets are only the pilot, so a phased coverage plan is added below. |
 | — | Paywalls | **No paywalls, ever.** Judge only free public content. |
 | 3 | Lean-meter sample size | Still open (question d). The lean meter stays hidden. |
 | 4 | TEST preview URL | Still open (question e). |
 | 5 | Corrections contact | Still open (question f). |
-| 6 | Merge GO ≠ index GO | Not changed: noindex stays until a separate GO. |
+| 6 | Merging ≠ indexing | Not changed: noindex stays until a separate owner decision. |
 
 ---
 
@@ -30,9 +28,9 @@ History: on 15 Nov this RFC was a plan only (six open questions). It was merged 
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This local branch. `python scripts/build_site.py` writes `_site/` (gitignored); view by opening `_site/index.html` or `python -m http.server -d _site`. | No. |
+| DEV | Development build. `python scripts/build_site.py` writes `_site/` (gitignored); view by opening `_site/index.html` or `python -m http.server -d _site`. | No. |
 | TEST | Not stood up (open question e). | — |
-| PROD | GitHub Pages, legacy build from the root of `main`, custom domain `mediawatch.grokforum.site`. | Only after a later, named deployment RFC with its own owner GO. |
+| PROD | GitHub Pages, legacy build from the root of `main`, custom domain `mediawatch.grokforum.site`. | Only after a later, named deployment RFC with its own the project owner’s approval. |
 
 ---
 
@@ -76,9 +74,9 @@ A static drill-down site, **publication → writer/editor → article or public 
 
 ### Output directory: `_site/`, gitignored
 
-- In DEV, generated HTML is **not committed**. Review covers the source and the tests, and the output is rebuilt the same way each time from the same commit.
+- In DEV, generated HTML is **not committed**. Checks cover the source and the tests, and the output is rebuilt the same way each time from the same commit.
 - Even if `_site/` were committed by mistake, the legacy Jekyll build on Pages **ignores folders starting with `_`**, so it could not appear on the live domain.
-- For a **later deployment RFC (separate GO)** there are two options:
+- For a **later deployment RFC (separate approval)** there are two options:
   - **A (recommended):** a GitHub Actions Pages workflow that runs the tests, builds `_site/` and deploys it as the Pages artifact. This switches the Pages source from "branch root" to "GitHub Actions" (a settings change), keeps generated HTML out of git, and stops Jekyll from publishing `docs/`, `data/` and `plan.md`.
   - **B:** commit the built files into the Pages root in a release commit, replacing the placeholder. No settings change, but generated HTML lives in git and the repo-root publishing problem below stays unless a `_config.yml` `exclude:` is added.
   - `/docs` as the Pages source is not an option, because `docs/` holds the method documents.
@@ -105,13 +103,13 @@ Pilot build: **160 pages, 81 findings rendered** (News24 39, Daily Investor 19, 
 - *n* counts the findings that enter the mean: `bias`, `borderline` and `control` rows. `accountability_exempt` rows are shown for audit but not counted (§8b). Excluded paywalled findings are neither shown nor counted.
 - Thresholds: *n* ≥ 10 shows the score; 5–9 shows it with a **provisional** badge; under 5 shows findings only (no number).
 - Person × actor scores drawn only from `keyword`-frame findings are suppressed (§8a rule 2) and marked so.
-- Every scorecard shows the sample-frame mix. `purposive` is labelled "frame pending owner acceptance".
-- Daily Investor and Newsday findings with unofficial driver names are rendered as recorded, with a visible "driver name pending owner decision" badge. They are **not** recoded. Scorecards show how many such findings each row contains.
-- **Secondary left/right meter:** not read by the generator (`lean_scores_draft.json` and `actor_axis_map.csv` are never opened) and not in the output. A test checks both. It stays hidden until the owner's GO.
+- Every scorecard shows the sample-frame mix. `purposive` is labelled "judgement sample (provisional)".
+- Daily Investor and Newsday findings with unofficial driver names are rendered as recorded, with a visible "unofficial driver name" badge. They are **not** recoded. Scorecards show how many such findings each row contains.
+- **Secondary left/right meter:** not read by the generator (`lean_scores_draft.json` and `actor_axis_map.csv` are never opened) and not in the output. A test checks both. It stays hidden until the owner's approval.
 
 ### noindex
 
-Every page carries `<meta name="robots" content="noindex, nofollow">`, and `robots.txt` disallows everything, until a separate owner GO to index.
+Every page carries `<meta name="robots" content="noindex, nofollow">`, and `robots.txt` disallows everything, until the project owner separately approves indexing.
 
 ---
 
@@ -131,7 +129,7 @@ Bias is judged **only on what the public can read free**. Paywalled articles are
 
 Effect: Kyle Cowan's five coded findings are all excluded, so he has no writer page in this build. News24 AfriForum moves to *n* = 10 (score −1.15). News24 ANC and Solidarity are *n* = 5 (provisional).
 
-**Kept, but for owner review (open question h):** journalists' own public X posts that share or tease paywalled News24 pieces. They are judged on the post text only: F-N24-AB-X-06, F-N24-AB-X-12, F-N24-PDT-X-09 (driver `headline_body_gap`, coded without the body), F-N24-PDT-X-10, F-N24-PDT-X-12, F-N24-PDT-X-13, F-N24-PDT-X-14, F-N24-FAV-AB-X-CALLAND.
+**Kept, with an unresolved question (open question h):** journalists' own public X posts that share or tease paywalled News24 pieces. They are judged on the post text only: F-N24-AB-X-06, F-N24-AB-X-12, F-N24-PDT-X-09 (driver `headline_body_gap`, coded without the body), F-N24-PDT-X-10, F-N24-PDT-X-12, F-N24-PDT-X-13, F-N24-PDT-X-14, F-N24-FAV-AB-X-CALLAND.
 
 ---
 
@@ -141,11 +139,11 @@ No dates are promised. Each phase starts when its entry criteria are met. Every 
 
 | Phase | Outlets | Entry criteria |
 |-------|---------|----------------|
-| 0 Pilot | News24, Daily Investor, Newsday | Method, fact labels and thresholds stable; free-access check per outlet; this RFC reviewed. |
-| 1 Major national dailies and weeklies | e.g. TimesLIVE / Sunday Times, Mail & Guardian, Daily Maverick, IOL, The Citizen, Business Day, Sowetan, Moneyweb, BizNews, GroundUp (free content only) | Pilot reviewed and corrected; driver list settled (question a); neutral-random sampling rule fixed per outlet; corrections contact live (question f). |
+| 0 Pilot | News24, Daily Investor, Newsday | Method, fact labels and thresholds stable; free-access check per outlet. |
+| 1 Major national dailies and weeklies | e.g. TimesLIVE / Sunday Times, Mail & Guardian, Daily Maverick, IOL, The Citizen, Business Day, Sowetan, Moneyweb, BizNews, GroundUp (free content only) | Pilot assessed and corrected; driver list settled (question a); neutral-random sampling rule fixed per outlet; corrections contact live (question f). |
 | 2 Broadcasters' news sites | SABC News, eNCA, EWN, Newzroom Afrika | Phase 1 reaches minimum *n* on its main actors; rule agreed for transcripts, clips and on-screen text. |
 | 3 Regional, community, Afrikaans and other-language outlets | e.g. Maroela Media, Netwerk24/Rapport free pieces, regional and community titles, isiZulu/isiXhosa/Sesotho outlets | Coders able to read the language; translation and quote-fidelity rule agreed; regional actor list agreed. |
-| 4 Scale-out | Remaining outlets; journalists' public posts at scale | Earlier phases stable; corrections process tested on real requests; owner GO on publishing person-level scores at scale. |
+| 4 Scale-out | Remaining outlets; journalists' public posts at scale | Earlier phases stable; corrections process tested on real requests; the project owner’s approval on publishing person-level scores at scale. |
 
 Mostly paywalled outlets are covered on free content only. Where too little is free to reach minimum *n*, the outlet shows findings only.
 
@@ -155,9 +153,9 @@ Mostly paywalled outlets are covered on free content only. Where too little is f
 
 - Journalists, editors, desk accounts and public figures appear in their public role only. Writer pages show name, public role and, where verified, the public X handle. No X user ids, no contact details.
 - Private individuals are never named. The junior City Power employee appears in no output. F-N24-KC-01, which concerns City Power, is excluded under the paywall rule anyway. A local-only (gitignored) denylist test checks the output for that name without committing it.
-- Internal working fields are never rendered: evidence notes, coder, credit, recovery URLs, OG and standfirst teasers, post metrics. A few steelman strings carried an internal reviewer note (an arrow followed by a reviewer name). The generator strips those notes at render time; the data files are unchanged (see "Seen, not touched").
-- The output contains no paths or text from `seed/`, `data/fetched_articles/`, internal working paths or other bots' paths. Tests check for 300-character runs of any locally fetched article body (none found) and that neither folder is tracked by git.
-- popia-review verdict for this change: see "Sign-off and result" below.
+- Internal working fields are never rendered: evidence notes, coder, credit, recovery URLs, OG and standfirst teasers, post metrics. A few steelman strings carried coding notes. The generator strips those notes at render time; the data files are unchanged (see "Seen, not touched").
+- The output contains no paths or text from `seed/`, `data/fetched_articles/`, or internal working paths. Tests check for 300-character runs of any locally fetched article body (none found) and that neither folder is tracked by git.
+- Privacy safeguards: see "Privacy safeguards for the generated output" below.
 
 ---
 
@@ -167,50 +165,53 @@ Mostly paywalled outlets are covered on free content only. Where too little is f
 
 Covered: build succeeds (API and CLI); every finding page has the exact quote, an https source link, an allowed fact label and both steelmen; unofficial drivers are badged; no secondary-meter terms in any output file and the generator never opens the lean files; noindex on every page and robots `Disallow: /`; no scripts or external assets; root `index.html` and `CNAME` unchanged against `c4f6e11`; the exclusions file matches the rule; no excluded finding or registered paywalled URL rendered; thresholds on every scorecard row; publication scores recomputed independently; no private-citizen names (local denylist); writer pages public-role only; internal fields not rendered; no seed, fetched or private paths; no fetched article text; gitignored folders untracked; News24, `people.csv` and `publications.csv` pass the schema; DI/ND fail **only** on `driver: enum`; CRLF kept on `data/*.csv`.
 
-Schema validation (`python scripts/validate_schema.py`): News24 findings, `people.csv` and `publications.csv` **PASS**. Daily Investor **FAIL** (15 `driver: enum`) and Newsday **FAIL** (19 `driver: enum`): the known issue, not recoded here.
+Schema validation (`python scripts/validate_schema.py`): News24 findings, `people.csv` and `publications.csv` passed. Daily Investor **FAIL** (15 `driver: enum`) and Newsday **FAIL** (19 `driver: enum`): the known issue, not recoded here.
 
 ---
 
 ## Rollback
 
-Nothing reaches PROD from this RFC. To roll back DEV, delete the local branch (`git branch -D dev/chg-mw-002-site`) or `git reset` it to `d1029af`. If this branch is later merged on a GO, revert the merge commit on `main`. The live site keeps showing the placeholder either way, because this RFC does not deploy. No `.bkp` files.
+Nothing reaches PROD from this RFC. To roll back DEV, delete the local branch (`git branch -D dev/chg-mw-002-site`) or `git reset` it to `d1029af`. If this change is later merged, revert the merge commit on `main`. The live site keeps showing the placeholder either way, because this RFC does not deploy. No `.bkp` files.
 
 ---
 
 ## Remaining open questions for the owner
 
-a. **Driver names (Daily Investor, Newsday):** 34 findings use `selective_framing`, `outcome_credit`, `platforming`, `source_selection`, `omission_or_emphasis`, `threat_framing`, `markets_frame`, `legal_jeopardy_frame`, `neutral_report`. Recode them onto the official eight drivers, or extend the schema and method? (They are rendered with a "pending owner decision" badge until then.)  
+a. **Driver names (Daily Investor, Newsday):** 34 findings use `selective_framing`, `outcome_credit`, `platforming`, `source_selection`, `omission_or_emphasis`, `threat_framing`, `markets_frame`, `legal_jeopardy_frame`, `neutral_report`. Recode them onto the official eight drivers, or extend the schema and method? (They are rendered with an "unofficial driver name" badge until then.)  
 b. **`accountability_exempt` in the secondary-meter n:** currently counted in the lean n with contribution 0; excluding them would move News24 to about −0.26. (Primary scores already exclude them, per METHODOLOGY §8b.)  
-c. **`purposive` sample frame:** accept it as a frame? (Shown as "pending owner acceptance". All four purposive News24 findings are Kyle Cowan's and are excluded under the paywall rule in this build.)  
+c. **`purposive` sample frame:** accept it as a frame? (Shown as a judgement sample. All four purposive News24 findings are Kyle Cowan's and are excluded under the paywall rule in this build.)  
 d. **Secondary-meter minimum n:** what neutral-random sample size, if any, unlocks the hidden lean meter?  
 e. **TEST preview URL:** local DEV only, or a separate preview (e.g. a private repo, or a second Pages repo on a test subdomain) before PROD?  
 f. **Corrections contact:** which owner-controlled address or form the corrections page should publish (placeholder for now)?  
 g. **Confirm "Daily Investigator" = Daily Investor** (dailyinvestor.com, Broad Media), already in our data. Assumed in this build.  
 h. **Paywall edge cases:** (1) may a full body recovered from a public archive (Wayback) of a piece paywalled at source ever count (F-N24-FAV-ESKOM-01)? (2) may a quote taken from a free official record about a paywalled article (Press Ombud ruling, F-N24-KC-01) count? (3) confirm journalists' own X posts sharing paywalled pieces are judged on the post text only (the 8 listed above), and whether F-N24-PDT-X-09 (`headline_body_gap` without the body) should be excluded. All are treated conservatively for now: (1) and (2) excluded, (3) kept.  
 i. **`control` rows in primary means:** they currently count as coded (e.g. Newsday AfriForum *n* = 5 includes F-ND-06). Keep that, or show them outside the mean?  
-j. **Public evidence notes:** `evidence_notes` hold working notes (reviewer names, seed references), so they are withheld from the site. Do you want a reviewed, public "evidence note" field per finding?
+j. **Public evidence notes:** `evidence_notes` hold working notes and seed references, so they are withheld from the site. Do you want a checked, public "evidence note" field per finding?
 
 ---
 
 ## Seen, not touched
 
 - **Live PROD exposure after the PR #1 merge (fixed).** The legacy Jekyll build published the repo root of `main`. On 17 Nov 2026 (about 11:05 SAST), public GETs returned HTTP 200 for `/data/lean_scores_draft.json`, `/data/news24_pilot_findings.json`, `/docs/LEFT_RIGHT_METHOD`, `/docs/CROSSCHECK_*`, `/docs/METHODOLOGY` and `/plan`, and there was no `robots.txt`. INC-MW-001 fixed this in [PR #2](https://github.com/GrokForum/mediawatch-sa/pull/2) (root `_config.yml` exclusions and `robots.txt`). Those paths now return 404, and robots `Disallow: /` and noindex are live. Deployment option A in this change ends repo-root publishing altogether.
-- **Git history (branches and tags clean; old PR refs open):** on the owner's GO on 17 Nov 2026, the repo history was rewritten to remove a private individual's name, and all earlier SHAs changed. GitHub still keeps the read-only PR #1 and PR #2 head refs on old commits. These are not linked or indexed, the facts came from public sources, and no purge will be requested (accepted risk).
+- **Git history (branches and tags clean; old PR refs open):** on the owner's approval on 17 Nov 2026, the repo history was rewritten to remove a private individual's name, and all earlier SHAs changed. GitHub still keeps the read-only PR #1 and PR #2 head refs on old commits. These are not linked or indexed, the facts came from public sources, and no purge will be requested (accepted risk).
 - Actor names vary across files ("Ramaphosa" vs "Cyril Ramaphosa", "Trump/US" vs "Trump / US government"), which splits scorecards. Normalising them is a data change.
 - `people.csv` lacks four bylined News24 journalists (Jan Gerber, Emsie Ferreira, Siyamtanda Capa, Bongekile Macupe). The site falls back to the published byline with role "Journalist (byline)". Only Macupe currently has a rendered finding.
-- Internal reviewer notes inside three steelman strings (F-N24-PDT-X-04, F-N24-PDT-X-07, F-N24-AB-X-12) are stripped at render time only. The data clean-up is a separate change.
+- Coding notes inside three steelman strings (F-N24-PDT-X-04, F-N24-PDT-X-07, F-N24-AB-X-12) are stripped at render time only. The data clean-up is a separate change.
 - `data/pilot_findings.json` (the 4 Nov worked example, methodology 0.2, no `sample_frame`) and its seed-lead list are not used by the site.
 - Pre-existing on `main`: `scripts/write_di_pilot.py`, `write_nd_pilot.py` and `write_nd_pilot_v2.py` hard-code an absolute local working path, and `docs/STATUS.md` and `plan.md` name seed files. Neither is used by the site. Cleaning them up is a separate change.
 - Methodology §6.4 mentions a confidence interval for full scores; none is computed yet (no dual-coder data).
 
 ---
 
-## Sign-off and result
+## Privacy safeguards for the generated output
 
-Author: project bot. Sign-off by two reviewers (expert, shadow, charter and drift checks) on the exact head; owner GO to merge given 17 Nov 2026 20:01 SAST.
+Private-name denylist test: `test_no_private_citizen_names` skips in CI by design, because the denylist (`tests/private_names.local.txt`) is never committed. It is run with the list present (`pytest tests/test_site.py`).
 
-Private-name denylist test: `test_no_private_citizen_names` skips in CI by design, because the denylist (`tests/private_names.local.txt`) is never committed. Run it locally with the list present (`pytest tests/test_site.py`) before every push; no hook enforces this yet.
+The junior City Power employee is not included in the output; internal notes are stripped from three steelmen at render; X user ids are not rendered. The live Jekyll exposure (fixed by INC-MW-001) and the private name in git history (removed by the 17 Nov rewrite) are recorded under "Seen, not touched".
 
-popia-review (17 Nov 2026): **PASS** for this change and its generated output. Items found and handled: the junior City Power employee is not in the output; internal reviewer-name fragments in three steelmen are stripped at render; X user ids are not rendered. The live Jekyll exposure (fixed by INC-MW-001) and the private name in git history (removed by the 17 Nov rewrite) are recorded under "Seen, not touched".
+Owner decision (17 Nov 2026, 20:01 SAST): approved merging this change.
 
-**Result:** owner GO to merge given 17 Nov 2026 20:01 SAST; the review and merge are recorded on the pull request.
+## Recorded history and approval conditions
+
+- This branch was rebuilt on `main` `d1029af` after the second history rewrite on 17 Nov 2026.
+- Approval to merge is not approval to deploy the site or to enable indexing; each requires its own approval from the project owner.

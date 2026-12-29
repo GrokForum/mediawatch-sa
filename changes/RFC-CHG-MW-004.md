@@ -1,7 +1,6 @@
 # RFC-CHG-MW-004 — Public data manifest (DEV)
 
-**Status:** Pushed as PR #5 (`dev/chg-mw-004-manifest`). Under review (reviewer A, reviewer B). Not merged; not deployed. This RFC does not change GitHub Pages settings, DNS, or indexing.  
-**Environment:** DEV — branch `dev/chg-mw-004-manifest` (used instead of `rfc/<ver>` to match the project's existing `dev/chg-mw-*` naming).  
+**Status:** This RFC does not change GitHub Pages settings, DNS, or indexing.
 **Pre-change SHA (rollback base):** `8294282db5e2e9774e89695e8b75e0e4c16a759b` (`main` after PR #3).  
 **Date:** 19 Nov 2026 (Africa/Johannesburg)  
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). Production URL (unchanged by this RFC): https://mediawatch.grokforum.site
@@ -12,9 +11,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This local branch. `python scripts/build_site.py` writes `_site/manifest.json` (gitignored, with the rest of `_site/`). | No. |
+| DEV | Development build. `python scripts/build_site.py` writes `_site/manifest.json` (gitignored, with the rest of `_site/`). | No. |
 | TEST | Not stood up (RFC-CHG-MW-002 open question e). | — |
-| PROD | GitHub Pages, already deploying `_site/` from `pages.yml` on `main` at `8294282`. A merge would start serving `/manifest.json` and a footer build stamp. | Only after a later, named deployment RFC with the owner's own GO on the exact head. |
+| PROD | GitHub Pages, already deploying `_site/` from `pages.yml` on `main` at `8294282`. A merge would start serving `/manifest.json` and a footer build stamp. | Only after a later, named deployment RFC with the owner's own approval. |
 
 ---
 
@@ -94,18 +93,19 @@ Pre-change SHA: `8294282db5e2e9774e89695e8b75e0e4c16a759b`. No Pages settings ch
 
 ## Seen, not touched
 
-- Phase 0 findings this RFC does **not** close: B2 (nightly job — CHG-MW-003), H1 (privacy page and contact — CHG-MW-005; the contact placeholder stays), M4 (no CSP meta), L2 (favicon.ico 404), L4 (one 4.0 s sample). Other sites' findings belong to those bots.
-- The live-check job is not on this branch (it lives on CHG-MW-003). After both merge, a later change can teach the live check to wait for this manifest's `git_sha`.
-- RFC-CHG-MW-002 open questions (a)–(j) stay with reviewer A and the owner, including the corrections contact.
-- No search-engine indexing request, no merge, no Pages settings change, no deploy. PR #5 was opened from this branch; the last remote commit remains `79f1ba61aac02607388b14da20685e0591054464`. Later local commits on this branch, including this review follow-up, have not been pushed. The branch is under review. Not merged; not deployed.
+- Phase 0 findings this RFC does **not** close: B2 (nightly job — CHG-MW-003), H1 (privacy page and contact — CHG-MW-005; the contact placeholder stays), M4 (no CSP meta), L2 (favicon.ico 404), L4 (one 4.0 s sample).
+- The live-check job is not on this change (it lives on CHG-MW-003). After both merge, a later change can teach the live check to wait for this manifest's `git_sha`.
+- RFC-CHG-MW-002 open questions (a)–(j) remained unresolved, including the corrections contact.
+- No search-engine indexing request, no merge, no Pages settings change, no deploy.
 
 
-## Review follow-up (20 Nov 2026)
+## Additional changes (20 Nov 2026)
 
-Manifest tests no longer treat the builder's own `sha256_file` helper as an oracle: each input digest is checked against `hashlib.sha256` of the file bytes and must be 64 lowercase hex characters. The manifest `build.git_sha` must be a 40-character lowercase hex git object name; a short sha or the fallback `unknown` does not pass. This is a local DEV follow-up. The last remote commit on this branch (PR #5) remains `79f1ba61aac02607388b14da20685e0591054464`; the local head is ahead and is not pushed.
+Manifest tests no longer treat the builder's own `sha256_file` helper as an oracle: each input digest is checked against `hashlib.sha256` of the file bytes and must be 64 lowercase hex characters. The manifest `build.git_sha` must be a 40-character lowercase hex git object name; a short sha or the fallback `unknown` does not pass.
 
-Rollback for this follow-up: the merge commit that brought in the CHG-MW-003 cross-host redirect fix (`0964084e03de004383ad1f3ff88e0b682536e1dd` at the time of writing; `git log` on this branch).
+Rollback for this follow-up: the merge commit that brought in the CHG-MW-003 cross-host redirect fix (`0964084e03de004383ad1f3ff88e0b682536e1dd` at the time of writing; `git log` on this change).
 
-## Sign-off
+## Recorded history and approval conditions
 
-Author: the bot. Sign-off is by someone other than the author. Reviewers: reviewer A and reviewer B. The last remote commit on PR #5 is `79f1ba6`. Local work after that SHA is unpushed. Owner GO is required before merge or deploy.
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.
+- Pull request [PR #5](https://github.com/GrokForum/mediawatch-sa/pull/5) included commit `79f1ba61aac02607388b14da20685e0591054464`.

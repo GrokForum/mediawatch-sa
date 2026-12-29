@@ -1,10 +1,10 @@
 # RFC-CHG-MW-036 — Weekly data run 15–22 Dec 2026 (`neutral_random_v5`) (DEV)
 
-**Status:** Local branch `dev/chg-mw-036-data-run-2026-12-15-to-2026-12-22`. On 22 Dec 2026 the branch exists on the authoring box and nowhere else; push, PR, merge and deploy each need an owner GO naming the head.  
-**Base:** `dev/chg-mw-034-data-run-2026-12-10-to-2026-12-15` at `36cde1904839271e0fa2079667cf0e3ba7e8eb08`, because CHG-MW-034 has not been merged into `origin/main` (`7e364897731a4b68e498d1424509bb28bd811ede`) yet. This branch does not build on the unmerged branches 031, 032, 033 or 035.  
+**Status:** Historical change record.
+**Base:** `dev/chg-mw-034-data-run-2026-12-10-to-2026-12-15` at `36cde1904839271e0fa2079667cf0e3ba7e8eb08`, because CHG-MW-034 has not been merged into `origin/main` (`7e364897731a4b68e498d1424509bb28bd811ede`) yet. This change does not build on the unmerged branches 031, 032, 033 or 035.  
 **Pre-change SHA (rollback base):** `36cde1904839271e0fa2079667cf0e3ba7e8eb08` (or `7e364897731a4b68e498d1424509bb28bd811ede` on `origin/main`). Git is the rollback: delete the branch, or revert the squash commit if it is ever merged.  
 **Date:** 22 Dec 2026 (Africa/Johannesburg). Scheduled weekly routine, requested by the owner on 10 Dec 2026.  
-**Environment:** DEV only. `robots.txt` stays `Disallow: /` and every generated page keeps `noindex`. No GitHub Pages, DNS or indexing change.
+**Environment:** `robots.txt` stays `Disallow: /` and every generated page keeps `noindex`.
 
 ## Window
 
@@ -66,8 +66,12 @@ The tracked accounts' X timelines were read for 15–22 Dec 2026 with the X API 
 
 ## Privacy (POPIA)
 
-Public figures are named in their public role only. No private person, victim, suspect, convict or child is named in any new text. **One item is shown under a neutral summary and an "Outlet, date" link text** (view-level rule of 10 Dec 2026): a Citizen regional-court sentencing report for an attempted-murder conviction (`A-CIT-NRV5-2026W52-1`), which names a private convict in the source and identifies the victim by relationship. Its register row is in `tests/headline_withheld.sha256`; the full publisher URL stays in the source cell. Private citizens and children appearing in source texts (a GroundUp clinic report, a GroundUp year-in-photos essay, and a Citizen commercial dispute) are not named in our text. The local private-name list (`tests/private_names.local.txt`, gitignored) was extended for the withheld Citizen sentencing item, and the local view scan was run and re-attested (`tests/view_scan_attestation.json`).
+Public figures are named in their public role only. No private person, victim, suspect, convict or child is named in any new text. **One item is shown under a neutral summary and an "Outlet, date" link text** (view-level rule of 10 Dec 2026): a Citizen regional-court sentencing report for an attempted-murder conviction (`A-CIT-NRV5-2026W52-1`), which names a private convict in the source and identifies the victim by relationship. Its register row is in `tests/headline_withheld.sha256`; the full publisher URL stays in the source cell. Private citizens and children appearing in source texts (a GroundUp clinic report, a GroundUp year-in-photos essay, and a Citizen commercial dispute) are not named in our text. The local private-name list (`tests/private_names.local.txt`, gitignored) was extended for the withheld Citizen sentencing item, and the privacy scan was rerun to update its fingerprint (`tests/view_scan_attestation.json`).
 
 ## Tests
 
 `tests/test_v5_sample.py` checks the rule pin, that the 22 articles match the fetch-status table (headline column blank), that each is coded clean or has a finding, and that both CHG-MW-036 findings follow METHODOLOGY 0.5. Full suite with the local lists present: 212 passed, 10 skipped, 0 failed when the gitignored fetched articles (`data/fetched_articles/`) are present locally (or 211 passed, 11 skipped, 0 failed without them). Indexing stays off: `test_every_page_noindex_and_robots` still asserts `Disallow: /` and `noindex`.
+
+## Recorded history and approval conditions
+
+- Pushing, opening a pull request, merging and deploying each require the project owner's approval for the specific commit.

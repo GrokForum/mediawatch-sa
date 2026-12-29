@@ -8,7 +8,7 @@
     "created_at_sast": "2026-11-05T11:20:00+02:00",
     "scope": "Staff Writer / Newsday desk; @NewsdayZA (verified). EiC Not established.",
     "stop_rule": "~15-20 findings; neutral date sample + counter_pulls; rebuilt from verified fetched HTML URLs",
-    "popia": "PASS draft: public journalists/public figures only",
+    "popia": "Draft privacy conditions: public journalists/public figures only",
     "access_notes": [
       "All sampled bodies full via curl — free; /subscribe and /premium 404.",
       "May empty (pause). Sample weights Jul–Oct post-relaunch.",
@@ -2209,7 +2209,7 @@
     {
       "article_id": "A-ND-NRV4-2026W51-2",
       "reason": "coded_clean",
-      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired. A headline_body_gap finding first proposed for this page was withdrawn after independent review: 'struggles to achieve 1%' is idiom for growth stuck around 1%, which the body supports.",
+      "note": "Coded under METHODOLOGY 0.5 from a free fetch of the neutral_random_v4 draw. No FOR/AGAINST driver fired. A headline_body_gap finding initially considered for this page was not recorded: 'struggles to achieve 1%' is idiom for growth stuck around 1%, which the body supports.",
       "sample_frame": "neutral_random",
       "algorithm_id": "neutral_random_v4",
       "visible_scope": "full_text"

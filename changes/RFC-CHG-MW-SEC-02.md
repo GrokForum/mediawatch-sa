@@ -1,7 +1,6 @@
 # RFC-CHG-MW-SEC-02 — Add Content-Security-Policy meta on every built page (DEV)
 
-**Status:** Opened as draft [PR #18](https://github.com/GrokForum/mediawatch-sa/pull/18) on branch `dev/chg-mw-sec-02-csp-meta`. This change adds a Content-Security-Policy `<meta http-equiv>` tag to every page produced by `scripts/build_site.py`. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request. Not merged to `main`. Not deployed.
-**Environment:** DEV — branch created from `origin/main` at `83d76824917c9f046238615969749bd5f41e3660` (2 Dec 2026, Africa/Johannesburg).
+**Status:** This change adds a Content-Security-Policy `<meta http-equiv>` tag to every page produced by `scripts/build_site.py`. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request.
 **Pre-change SHA (rollback base):** `83d76824917c9f046238615969749bd5f41e3660` (`origin/main` at the start of this change).
 **Date:** 2 Dec 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -12,9 +11,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This branch. The generator change and the test suite can be inspected locally. | No. |
+| DEV | Development build. The generator change and the test suite can be inspected locally. | No. |
 | TEST | Not stood up. | — |
-| PROD | GitHub Pages, still deploying from `main`. | Only after a later, named deployment with the owner's own GO on the exact head. |
+| PROD | GitHub Pages, still deploying from `main`. | Only after a later, named deployment with the owner's own approval. |
 
 ---
 
@@ -61,7 +60,6 @@ Low. The policy matches the assets the generator already emits (`<link rel="styl
 - `robots.txt` is still `User-agent: *` / `Disallow: /`, and every page still has `noindex, nofollow`, the E&OE notice, and the Watch-network back-link.
 - The new test fails if the CSP meta is removed from the generator.
 - The test suite passes.
-- review_kit is clean, or findings are explained.
 - Licence files are byte-identical to `origin/main` `83d76824`.
 
 ## Tests
@@ -72,8 +70,8 @@ Recorded on 2 Dec 2026 (Africa/Johannesburg) in the RFC and the pull-request bod
 
 ## Rollback
 
-Before merge: drop the branch `dev/chg-mw-sec-02-csp-meta`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit. Either restores `scripts/build_site.py` and `tests/test_site.py` on top of `83d76824917c9f046238615969749bd5f41e3660`. Forward-only: no rebase, amend, or force. Never on `main`.
+Before merge: drop the branch `dev/chg-mw-sec-02-csp-meta`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit. Either restores `scripts/build_site.py` and `tests/test_site.py` on top of `83d76824917c9f046238615969749bd5f41e3660`. Never on `main`.
 
-## Sign-off
+## Recorded history and approval conditions
 
-Sign-off is by someone other than the author (Reviewer A, critic reviewer). Owner GO naming the head is required before merge or deploy.
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.

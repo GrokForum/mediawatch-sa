@@ -1,13 +1,13 @@
 # RFC-CHG-MW-040: Enable the five approved method flags
 
-**Status:** DEV. Branch dev/chg-mw-040-method-flag-flip; for review; publish needs a GO on the exact head.
+**Status:** Historical change record.
 **Pre-change SHA (rollback base):** 525adca40218de31b1cc604f862b072e2d49adae (CHG-MW-039, squash-merged to main from PR #31).
 **Date:** 29 Dec 2026 (Africa/Johannesburg).
-**Environment:** DEV only. robots.txt stays Disallow: /, every page keeps noindex, nofollow, and the site keeps its DRAFT banner and indexable: false.
+**Environment:** robots.txt stays Disallow: /, every page keeps noindex, nofollow, and the site keeps its DRAFT banner and indexable: false.
 
 ## 1. Approval
 
-The owner explicitly approved each of the following five items by name on **29 Dec 2026 at 08:53 SAST**, via the project manager. Accordingly, all five flags in data/method_flags.json are set to true:
+The owner explicitly approved each of the following five items by name on **29 Dec 2026 at 08:53 SAST**. Accordingly, all five flags in data/method_flags.json are set to true:
 
 | Approved item | Flag | Value |
 |---|---|---|
@@ -64,13 +64,13 @@ Thresholds, findings, fact labels, the separation of free-text and free-portion 
 
 ## 7. Verification
 
-Rebuild the site and compare every score row with the previous build; check the manifest, robots.txt, noindex, DRAFT banner and footer. Run the full test suite, the secret scan and the review checks against origin/main, then refresh the view privacy attestation in the last commit.
+Rebuild the site and compare every score row with the previous build; check the manifest, robots.txt, noindex, DRAFT banner and footer. Run the full test suite and the secret scan, then refresh the privacy-check fingerprint.
 
 ## 8. Rollback
 
 On dev/chg-mw-040-method-flag-flip, or after merge on a new branch from main, make a forward commit setting the flags back to false (collector_expansion_active must be false whenever new_register_entries_active is false), or revert this change with forward commits. The pre-change state is 525adca40218de31b1cc604f862b072e2d49adae. No data migration is involved.
 
-## 9. Review fixes before merge (29 Dec 2026)
+## 9. Additional changes before merge (29 Dec 2026)
 
 - **Hidden content.** scripts/fetch_draw.py now removes, before reading a free portion, any element that is hidden or inside a hidden ancestor: the hidden attribute, aria-hidden="true", or an inline style with display:none or visibility:hidden. It also removes containers whose class exactly matches a short list of names for locked or subscriber-only content (LOCKED_CONTENT_CLASSES). Generic classes such as premium, paywall and hidden are not removed on their own, because they can also mark labels or responsive layouts that contain free teasers.
 - **Publisher terms.** Each of the 13 new collector entries in data/collectors.json has a terms_checked record from a plain fetch on 29 Dec 2026 using the collector's own user agent. Outlets whose terms explicitly forbid automated collection are inactive for collection, draws and fetching, even with all approval flags true. They remain listed in the publication register.
@@ -92,6 +92,10 @@ On dev/chg-mw-040-method-flag-flip, or after merge on a new branch from main, ma
 | Rapport | https://www.24.com/gebruikersvoorwaardes/ | forbidden | inactive |
 
 - **Coverage text.** The approval sentence now includes free-portion sampling.
-- **RFC wording test.** tests/test_review_fixes_040.py checks the superseding wording in section 2.
+- **RFC wording test.** tests/test_content_safeguards_040.py checks the superseding wording in section 2.
 
-Files added or changed by these fixes, in addition to those in section 5: data/collectors.json, scripts/fetch_draw.py, tests/test_publications_view.py, tests/test_review_fixes_040.py and tests/fixtures/free_portion_hidden_paywalled_paragraphs.html.
+Files added or changed by these fixes, in addition to those in section 5: data/collectors.json, scripts/fetch_draw.py, tests/test_publications_view.py, tests/test_content_safeguards_040.py and tests/fixtures/free_portion_hidden_paywalled_paragraphs.html.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit.

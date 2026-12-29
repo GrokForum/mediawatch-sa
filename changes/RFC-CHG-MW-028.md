@@ -1,7 +1,6 @@
 # CHG-MW-028 — A structured source-availability field on every finding (proposal)
 
-**Status:** PROPOSED. A proposal only. Nothing in this RFC is implemented beyond the 21 Basson X findings in CHG-MW-027. Adopting it needs an independent review and the owner's GO.
-**Environment:** DEV (no host, database, mailbox or DNS involved).
+**Status:** PROPOSED. A proposal only. Nothing in this RFC is implemented beyond the 21 Basson X findings in CHG-MW-027. Adopting it needs the project owner’s approval.
 **Pre-change SHA (for any later implementation):** the head of `origin/main` when work starts; CHG-MW-027 was cut from `02d996600689c5468b7a66ec184044b865f8d208`.
 **Date:** 9 Dec 2026 (Africa/Johannesburg)
 
@@ -22,13 +21,13 @@ Only `unavailable` is implemented today (CHG-MW-027). The other values are propo
 
 ## Who sets it
 
-An author of a data change sets it, with the check date and the evidence in the change record. A reviewer different from the author verifies the check (the link, the API response or the archive result) and that the record exists. It is never set by a build step, a scheduled job or an automated crawler: a transient error must not mark a source unavailable. The owner decides any wording change and any third-party archive submission.
+An author of a data change sets it, with the check date and the evidence in the change record. A second, separate check verifies (the link, the API response or the archive result) and that the record exists. It is never set by a build step, a scheduled job or an automated crawler: a transient error must not mark a source unavailable. The owner decides any wording change and any third-party archive submission.
 
 ## Evidence rules
 
-- `unavailable` and `altered` need a local record of the quote with its timestamp, from the original read. If none exists the finding is flagged for review instead of keeping its label.
-- The fact label of the finding describes the claim, not whether the link opens. It does not change because a source is gone. A label may change only if the evidence behind it was the live page and no record exists; that is a separate, explained, reviewed decision.
-- Archive copies (for example Wayback) are recorded only when they already exist. Submitting a new capture is a publish-type action and needs the owner's GO.
+- `unavailable` and `altered` need a local record of the quote with its timestamp, from the original read. If none exists the finding is flagged for reassessment instead of keeping its label.
+- The fact label of the finding describes the claim, not whether the link opens. It does not change because a source is gone. A label may change only if the evidence behind it was the live page and no record exists; that is a separate, explained decision.
+- Archive copies (for example Wayback) are recorded only when they already exist. Submitting a new capture is a publish-type action and needs the owner's approval.
 - No motive is inferred. The generated text says the reason is as labelled, and a source must back any reason stronger than `Not established`.
 
 ## How the site shows it
@@ -63,5 +62,9 @@ Implementing this beyond the Basson findings, an automated link checker, third-p
 ## Open questions for the owner
 
 1. Is `altered` wanted now, or only `unavailable`?
-2. Should a finding with `unavailable` and no local record be hidden from the built site until reviewed, or shown with a "not preserved" note?
+2. Should a finding with `unavailable` and no local record be hidden from the built site until checked, or shown with a "not preserved" note?
 3. How often should the register recheck sources, and who runs it?
+
+## Recorded history and approval conditions
+
+- Adopting this proposal requires the project owner's approval.

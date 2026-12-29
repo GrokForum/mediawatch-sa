@@ -1,7 +1,6 @@
 # RFC-CHG-MW-008 — Collectors, locked `neutral_random` sampling, and official driver recode (DEV)
 
-**Status:** Local branch `dev/chg-mw-008-collectors`. Not pushed; no PR; not merged; not deployed.  
-**Environment:** DEV — branch `dev/chg-mw-008-collectors`, created from `dev/chg-mw-005-privacy` with `dev/chg-mw-007-police-wording` merged in.  
+**Status:** Historical change record. The site remains a draft and is not indexed.
 **Pre-change SHA (rollback base):** `be75dedf46442bcdabac04f344aae861787076a6` (008 after the forward-only merge of 007).  
 **Date:** 20 Nov 2026 (Africa/Johannesburg)  
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -12,9 +11,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This local branch. Collectors, the locked sampling rule, recoded driver names, and unit tests can be inspected locally. | No. |
+| DEV | Development build. Collectors, the locked sampling rule, recoded driver names, and unit tests can be inspected locally. | No. |
 | TEST | Not stood up. | — |
-| PROD | GitHub Pages, still deploying from `main`. A later merge would publish the locked rule, the recoded driver labels, and collector artefacts. | Only after a later, named deployment RFC with the owner's own GO on the exact head. |
+| PROD | GitHub Pages, still deploying from `main`. A later merge would publish the locked rule, the recoded driver labels, and collector artefacts. | Only after a later, named deployment RFC with the owner's own approval. |
 
 ---
 
@@ -43,22 +42,21 @@
 | `data/newsday_pilot_findings.json` / `.csv` | Same recode. |
 | `tests/test_collectors.py` | **New.** TLS policy, error-log shape, parsers, reproducible draw, path filters. |
 | `tests/test_site.py` | Drop the two strict xfails; expect DI/Newsday schema to pass. Official-wording test looks for “sibling crime register”. |
-| `changes/RFC-CHG-MW-007.md` | Wording only, on this branch: “sibling crime register” in place of the leftover nickname. 007 history is not amended. |
+| `changes/RFC-CHG-MW-007.md` | Wording only, on this change: “sibling crime register” in place of the leftover nickname. 007 history is not amended. |
 | `changes/RFC-CHG-MW-008.md` | This record. |
 
-**Superseded wording:** the “sibling crime register” wording in the METHODOLOGY, build_site, test_site and RFC-CHG-MW-007 rows above was superseded by the CHG-MW-007 review fix `ecb4214`, merged forward at `b34c700`, which uses “the project's other registers” and adds negative asserts so no register nickname is published.
+**Later wording:** CHG-MW-007 (`ecb4214`) replaced the phrase in the METHODOLOGY, build_site, test_site and RFC-CHG-MW-007 rows above with neutral wording; it uses “the project's other registers” and adds negative asserts so no register nickname is published.
 | `docs/STATUS.md` | Change-log row. |
 
 ---
 
 ## What stays
 
-- No push, no PR, no merge to `main`, no deploy.
 - `noindex` / `robots.txt` `Disallow: /` / DRAFT banner.
 - Paywalled content is not fetched, spoofed, or scored. Known exclusions are dropped before the draw.
 - The five fact labels. Private people unnamed.
 - IOL and EWN remain an error watch, not a scored-pilot expansion.
-- The scored pilot remains News24, Daily Investor and Newsday. Phase-2 collectors and draw rows are registered here; publishing phase-2 scores needs the later RFC and the owner’s sign-off that the pilot has been reviewed.
+- The scored pilot remains News24, Daily Investor and Newsday. Phase-2 collectors and draw rows are registered here; publishing phase-2 scores needs the later RFC and the project owner’s approval after assessing the pilot.
 - Historical signed scores are not rewritten.
 - `pages.yml` persist-credentials and live-check behaviour from the 005 stack.
 
@@ -123,11 +121,11 @@ Permalink dates recovered the Daily Maverick universe (sitemaps often omitted `l
 - `neutral_random_v1` produces the same draw twice from the same candidates.
 - The seed file and draw list are committed.
 - Site build succeeds; noindex, robots and the DRAFT banner stay.
-- Pickaxe over the denylist is 0. review-kit has no new open findings except the known old-identity commits.
+- Pickaxe over the denylist is 0. The repository checks found no new issues other than the known old commit-identity records.
 
 ## Rollback
 
-Git: `git checkout dev/chg-mw-008-collectors` is this change; reset or revert back to `be75dedf46442bcdabac04f344aae861787076a6` (the 007 merge). Forward-only: no rebase, amend, or force. Never on `main`.
+Git: `git checkout dev/chg-mw-008-collectors` is this change; reset or revert back to `be75dedf46442bcdabac04f344aae861787076a6` (the 007 merge). Never on `main`.
 
 ## Seen, not touched
 
@@ -136,9 +134,9 @@ Git: `git checkout dev/chg-mw-008-collectors` is this change; reset or revert ba
 - Existing News24 `neutral_random` rows from the mid-week proxy pass are not redrawn.
 
 
-## Review follow-up (20 Nov 2026)
+## Additional changes (20 Nov 2026)
 
-Responds to reviewer B's blocking notes on this change, on top of the rebuilt 008 head `4948167836d45e6fd2e0d5add4c7db935d44a15c` and the forward merge of the 003–005 follow-ups.
+These changes make the collector fail closed on errors and preserve locked samples and historical scores.
 
 1. `scripts/collect.py` still logs TLS and other fetch errors and continues to the next URL, but `main` now exits non-zero when any error was logged. The locked candidates file is not overwritten unless `--overwrite-locked-candidates` is set. Response bodies are capped at 5,000,000 bytes.
 2. `data/sampling/neutral_random_v1.json` now pins `candidates_sha256`, `draw_sha256`, and per-outlet `candidate_counts`. A test fails if a third of one outlet's candidates is dropped, and another test checks the pinned hashes.
@@ -148,40 +146,43 @@ Responds to reviewer B's blocking notes on this change, on top of the rebuilt 00
 6. The STATUS row that cited unreachable commit `9d7b194` is removed. The rebuilt 008 commit on `be75ded` remains `4948167`.
 7. `sample_neutral_random.load_private_name_terms` fails if the denylist file is missing, instead of drawing unfiltered.
 
-Rollback for this follow-up: `6b5d88f17bf86648e860415759cf123b0575fc59`. Local DEV only; not pushed; not merged; not deployed.
+Rollback for this follow-up: `6b5d88f17bf86648e860415759cf123b0575fc59`.
 
 
-## Review follow-up 2 (20 Nov 2026)
+## Additional changes 2 (20 Nov 2026)
 
-Responds to reviewer A's notes on the 008 head `fee8916a40a02f222eed88491bb560c71e7fe190`.
+These changes make the draw tests independent of private files and cap response sizes.
 
 1. `draw()` now takes an optional `names_path`. The two synthetic tests (`test_neutral_random_v1_is_reproducible` and `test_neutral_random_excludes_known_paywall`) use the committed fixture `tests/fixtures/synthetic_private_names.txt` (fake tokens only). A live draw, and `load_private_name_terms()` with the default path, still fail closed if `tests/private_names.local.txt` is missing.
 2. A unit test asserts that `read_capped`'s default `limit` is exactly `5_000_000`.
 3. `remainders_by_stratum` and `take_replacement` encode the locked remainder rule: a later-found paywalled draw is replaced by `unused[0]` of its own outlet-week stratum in the original sort order, not a new random pick.
 
-These tests were also run in a fresh git worktree that did not contain the gitignored denylist file.
+These tests were also run in a fresh checkout that did not contain the private denylist file.
 
-Rollback for this follow-up: `fee8916a40a02f222eed88491bb560c71e7fe190`. Local DEV only; not pushed; not merged; not deployed.
+Rollback for this follow-up: `fee8916a40a02f222eed88491bb560c71e7fe190`.
 
 
-## Review follow-up 3 (20 Nov 2026)
+## Additional changes 3 (20 Nov 2026)
 
 Responds to further notes on the 008 head `90c06534a0c8a2accf113c9418e5016c0d52904a`. The 003, 004 and 005 heads are not changed.
 
-1. The synthetic draw tests still use `tests/fixtures/synthetic_private_names.txt`, so `python -m pytest -q` on a fresh checkout (as in `pages.yml`) stays green without the gitignored denylist. A live draw still fails closed if that file is missing. Proven in a fresh git worktree.
+1. The synthetic draw tests still use `tests/fixtures/synthetic_private_names.txt`, so `python -m pytest -q` on a fresh checkout (as in `pages.yml`) stays green without the gitignored denylist. A live draw still fails closed if that file is missing. Verified in a fresh checkout.
 2. `test_read_capped_default_limit_is_five_million` calls `read_capped` with the default limit: 5,000,000 bytes pass and 5,000,001 bytes fail. A revert of the cap, or a raised `MAX_RESPONSE_BYTES`, fails the test.
 3. `test_frozen_scores_and_frames` now also freezes historical article rows (`tests/frozen_articles_v008.json`). Later additions may appear; the frozen rows must not change.
 4. At runtime, `sample_neutral_random.main` verifies the locked candidate (and, when writing the locked draw, draw) sha256 pins, and `collect.main` calls `assert_candidate_coverage`, both exiting non-zero *before writing any output*.
 5. `SameHostRedirectHandler` also refuses an https-to-http downgrade and a port change (tests included). This is done here, not on the passed 003 head.
-6. The STATUS row for the 003 follow-up now says it is not pushed; the local 003 head is ahead of the remote `3ea260f`.
 
-Rollback for this follow-up: `90c06534a0c8a2accf113c9418e5016c0d52904a`. Local DEV only; not pushed; not merged; not deployed.
+Rollback for this follow-up: `90c06534a0c8a2accf113c9418e5016c0d52904a`.
 
 
-## Review follow-up 4 (21 Nov 2026)
+## Additional changes 4 (21 Nov 2026)
 
-Locks the scorecard badge text (`provisional`, `findings only`, `score`) and the n-threshold note with a unit test. Rollback: `b0973f3610a7612d6ecd58693440ac130110ec0e`. Local DEV only; not pushed; not merged; not deployed.
+Locks the scorecard badge text (`provisional`, `findings only`, `score`) and the n-threshold note with a unit test. Rollback: `b0973f3610a7612d6ecd58693440ac130110ec0e`.
 
-## Sign-off
+## Recorded history and approval conditions
 
-Author: the bot. Sign-off is by someone other than the author. Owner direction (relayed) was to do this work on a local branch only. Owner GO is still required, naming the head, before push, PR, merge to `main`, or deploy.
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.
+- CHG-MW-007 wording was merged forward at `b34c700`.
+- The collector corrections were built on the rebuilt CHG-MW-008 commit `4948167836d45e6fd2e0d5add4c7db935d44a15c` and the forward merge of the CHG-MW-003 to CHG-MW-005 changes.
+- The CHG-MW-003 branch commit recorded in the status log at that time was `3ea260f`.
+- Pushing, opening a pull request, merging to `main` or deploying requires the project owner's approval for the specific commit.

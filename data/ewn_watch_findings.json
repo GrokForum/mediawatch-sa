@@ -8,7 +8,7 @@
     "created_at_sast": "2026-11-20T10:59:00+02:00",
     "scope": "EWN Q2 2026/27 murder year-on-year figure (Tsholo Tsoku)",
     "stop_rule": "Owner-directed error log of the Q2 2026/27 murder year-on-year figure; one free article per outlet",
-    "popia": "PASS draft: public journalists and public officials in their public role only; no private individuals named",
+    "popia": "Draft privacy conditions: public journalists and public officials in their public role only; no private individuals named",
     "access_notes": [
       "Both articles were free to read in full on 20 Nov 2026 (WebFetch and curl). No paywall."
     ],

@@ -221,7 +221,7 @@ def test_new_risky_headlines_need_review():
             bad.append((a["id"], "hard pattern"))
         elif RISKY.search(h) and a["id"] not in reviewed:
             bad.append((a["id"], "risky wording, not yet reviewed"))
-    assert not bad, f"headlines need a human privacy review (withhold, or list the id in {REVIEWED.name}): {bad}"
+    assert not bad, f"headlines need a privacy check by a person (withhold, or list the id in {REVIEWED.name}): {bad}"
 
 
 @pytest.mark.skipif(not LOCAL.exists(), reason="local raw patterns file not present")

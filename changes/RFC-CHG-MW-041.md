@@ -1,6 +1,5 @@
 # RFC-CHG-MW-041: Use the synthetic private-names fixture in draw tests
 
-**Environment:** DEV. Branch `dev/chg-mw-041-ci-test-names-fixture`.
 **Pre-change SHA (rollback base):** `a36a93439e88feac4370ebd3503a5d5f4cf5d673`.
 
 ## Goal and scope
@@ -10,7 +9,7 @@ The Pages run 52471402487 for `main` `a36a9343` failed because three CHG-MW-040 
 This test-only change passes `names_path=ROOT / "tests" / "fixtures" / "synthetic_private_names.txt"` in:
 
 - `tests/test_method_flag_flip.py`: `test_unknown_outlet_is_neither_drawn_nor_fetched` (both parameters).
-- `tests/test_review_fixes_040.py`: `test_outlets_whose_terms_forbid_automated_collection_are_inactive`.
+- `tests/test_content_safeguards_040.py`: `test_outlets_whose_terms_forbid_automated_collection_are_inactive`.
 
 The other tests were checked; their draw calls already use a test names file or intentionally test a missing file.
 

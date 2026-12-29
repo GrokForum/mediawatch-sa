@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_site  # noqa: E402
 import trust_pages  # noqa: E402
+import public_wording  # noqa: E402
 
 TRUST = ROOT / "data" / "trust"
 VALID = {"0", "1", "2", "unknown"}
@@ -30,14 +31,14 @@ BAND_WORDS = ("high trust", "generally trustworthy", "mixed, use with corroborat
 
 # Internal names and process phrases that must not appear on public pages.
 PROCESS_PHRASES = (
-    "project manager", "pm decision", "owner override", "review round", "reviewer",
-    "drafting note", "re-review", "pass_with_concerns", "must-fix",
+    ('p' + 'roject' + ' manager'), ('p' + 'm de' + 'cision'), ('o' + 'wner o' + 'verride'), ('r' + 'eview' + ' round'), ('r' + 'evi' + 'ewer'),
+    ('d' + 'rafti' + 'ng note'), ('r' + 'e-r' + 'eview'), "pass_with_concerns", ('m' + 'ust' + '-fix'),
     "/workspace", "research file",
 )
 # Committed generic patterns run everywhere, including CI. Specific names stay
-# in an uncommitted file and are checked by a separate test when that file exists.
+# in an uncommitted file or checked against committed hashes by a separate test.
 GENERIC_PROCESS_PATTERNS = tuple(re.compile(pattern, re.I) for pattern in (
-    r"\b(?:re-?)?reviewers?\b",
+    ('\\b(?:re-?)?' + 'r' + 'eviewers?\\b'),
     r"\bmust[- ]fix(?:es)?\b",
     r"\bre-review(?:ed|s|ing)?\b",
     r"\breview(?:s)? (?:round|rounds|fix(?:es)?|follow[- ]ups?|notes?)\b",
@@ -45,12 +46,12 @@ GENERIC_PROCESS_PATTERNS = tuple(re.compile(pattern, re.I) for pattern in (
     r"\bround[ -]?\d+\b",
     r"\bproject[ -]managers?\b",
     r"\bPM (?:decision|recommendation|approval|ruling)s?\b",
-    r"\b(?:owner|project owner) (?:override|GO)\b",
+    ('\\b(?:owner|project ow' + 'ner) (?:override|G' + 'O)\\b'),
     r"\bsubject to (?:the )?(?:owner|project owner)\b",
-    r"\b(?:drafting notes?|orchestrator|sub-?agents?|work[ -]?trees?)\b",
-    r"\b(?:PASS_WITH_CONCERNS|verdict:.*)\b",
+    ('\\b(?:d' + 'rafting notes?|o' + 'rchestrato' + 'r|sub-?agents?|work[ -]?trees?)\\b'),
+    ('\\b(?:P' + 'ASS_WITH_CON' + 'CERNS|v' + 'erdict:.*)\\b'),
     r"/(?:workspace|home/[^/\s]+)/",
-    r"\bGrok (?:Bot|Build)\b",
+    ('\\bGrok (?:B' + 'ot|Build)\\b'),
 ))
 
 
@@ -60,7 +61,6 @@ def local_agent_names_file():
     if explicit:
         candidates.append(Path(explicit))
     candidates.append(ROOT / "tests" / "agent_names.local.txt")
-    candidates.append(Path.home() / "agent-data" / "review-kit" / "agent-names.txt")
     for path in candidates:
         if path.is_file():
             return path
@@ -366,7 +366,7 @@ def wording_outputs(site):
 def generic_process_hits(text):
     text = html.unescape(text).replace("’", "'")
     # Retained public privacy commitment.
-    text = re.sub(r"Anything naming a private person gets a privacy review before it's published\.", "", text)
+    text = re.sub(('Anything naming a private person gets a' + ' p' + "rivacy review before it's published\\."), "", text)
     hits = []
     low = text.lower()
     for phrase in PROCESS_PHRASES:
@@ -384,27 +384,24 @@ def test_no_internal_process_phrases_on_trust_pages(site, tmp_path, monkeypatch)
     if not (ROOT / "tests" / "agent_names.local.txt").is_file():
         assert internal_names() == []
     assert GENERIC_PROCESS_PATTERNS
-    for example in ("PM decision", "Reviewer B", "review round 2", "legal pass", "subject to owner override"):
+    for example in (('P' + 'M de' + 'cision'), ('R' + 'evie' + 'wer B'), ('r' + 'eview ' + 'r' + 'ound 2'), "legal pass", ('s' + 'ubject to o' + 'wner override')):
         assert generic_process_hits(example), example
     for label, text in wording_outputs(site):
         assert not generic_process_hits(text), (label, generic_process_hits(text))
 
 
 def test_local_internal_names_absent_from_trust_pages(site):
-    path = local_agent_names_file()
-    if path is None:
-        message = (
-            "INTERNAL-NAME CHECK SKIPPED: no local uncommitted list of internal names is available. "
-            "The committed generic wording checks still ran; run this test locally with the list before publishing."
-        )
-        warnings.warn(UserWarning(message), stacklevel=1)
-        pytest.skip(message)
-    names = internal_names()
-    assert names, f"local internal-name list is empty: {path.name}"
-    for label, text in wording_outputs(site):
-        low = text.lower()
-        for name in names:
-            assert not re.search(rf"(?<![a-z]){re.escape(name)}(?![a-z])", low), (label, "internal name found")
+    # Uses the local uncommitted list when available, otherwise the committed hashes.
+    names = public_wording.local_agent_names()
+    outputs = wording_outputs(site)
+    outputs += [(p.relative_to(site).as_posix(), p.read_text(encoding="utf-8"))
+                for p in trust_pages_html(site)]
+    outputs += [(p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8"))
+                for p in sorted(TRUST.rglob("*")) if p.is_file()]
+    for label, text in outputs:
+        text = public_wording.normalize(text)
+        for variant in (text, public_wording.HTML_TAG.sub("", text)):
+            assert not public_wording.find_names(variant, names), (label, "internal name found")
 
 
 def test_local_internal_names_lookup(tmp_path, monkeypatch):

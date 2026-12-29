@@ -10,7 +10,7 @@
     "user_agent_spoofing": false,
     "tls_verification": true,
     "scoring_model": "actor_for_against",
-    "left_right_meter": "deferred_off_pending_owner_go",
+    "left_right_meter": "deferred_off",
     "fact_labels": [
       "Proven",
       "Established",

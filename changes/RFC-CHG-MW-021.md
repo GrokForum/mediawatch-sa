@@ -1,7 +1,7 @@
 # CHG-MW-021 — Move the licences to AGPL-3.0 (software) and CC BY-SA 4.0 (data and text)
 
-**Status:** DRAFT. Pull request open for review. Not merged. Merge needs two plain PASS verdicts on the same head and the owner's GO.
-**Environment:** DEV. Licence and documentation files only. Does not point at a production host, database, mailbox or DNS. Merging changes files that GitHub Pages serves at the site root (`/LICENSE`, `/LICENSE-DATA`, `/COMMERCIAL.md`, `/README.md`), so the merge needs the owner's GO on the exact head. No page, host, DNS, `CNAME` or `robots.txt` change.
+**Status:** Historical change record for the licence change.
+**Environment:** Does not point at a production host, database, mailbox or DNS. No page, host, DNS, `CNAME` or `robots.txt` change.
 **Pre-change SHA (rollback base):** `d8afbc62283382e3ff257532f785e86ba415d1cf` (`origin/main` when this change started, 5 Dec 2026, Africa/Johannesburg).
 **Date:** 5 Dec 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (publishes at https://mediawatch.grokforum.site/, unchanged by this record).
@@ -36,16 +36,16 @@ Copies already published under the earlier licences (PolyForm Noncommercial Lice
 
 `scripts/`, `site/`, `data/`, `tests/`, `.github/`, `CNAME`, `robots.txt` and the generated pages are untouched. `robots.txt` stays `Disallow: /` and noindex stays. The frozen article fixtures and headline/article metadata stay with the outlets.
 
-## Supersedes
+## Replaces
 
-This record supersedes `changes/RFC-CHG-MW-020.md` (CHG-MW-020), the draft that confirmed the PolyForm Noncommercial / CC BY-NC-SA set. That file gets a one-line "Superseded" marker and is otherwise left as history.
+This record replaces `changes/RFC-CHG-MW-020.md` (CHG-MW-020), the draft that confirmed the PolyForm Noncommercial / CC BY-NC-SA set. That file carries a one-line marker identifying this replacement and remains as history.
 
 ## How success is proven
 
 1. `cmp LICENSE` against the gnu.org text is byte-identical; the last 20,138 bytes of `LICENSE-DATA` equal the creativecommons.org legalcode text.
 2. `git grep -i -E 'polyform|non-?commercial|NC-SA|revenue share'` finds no stale licence wording outside the verbatim `LICENSE` text, the change records, STATUS history rows and the earlier-versions wording. Mentions of other publishers' non-commercial terms in source registers are unrelated.
 3. Repository tests pass from a clean export (counts in the pull request).
-4. The review kit runs clean on the diff (output in the pull request).
+4. Automated repository checks find no issues.
 5. After merge, `gh api repos/GrokForum/mediawatch-sa/license` reports AGPL-3.0. This cannot be proven before merge: GitHub detects the licence on the default branch only. The `LICENSE-DATA` header means CC BY-SA is shown as a second file, not the repository licence.
 
 ## Rollback
@@ -58,4 +58,8 @@ MediaWatch is published from this repository by GitHub Pages; there is no separa
 
 Third-party code and data: no vendored third-party code under a licence that conflicts with AGPL-3.0 was found in the tracked tree. Python dependencies are used, not redistributed. Official and third-party source material keeps its own terms and is not relicensed.
 
-**Result:** PENDING. SUCCEEDED or FAILED is written here after review and merge.
+**Result:** No separate result was recorded in this document.
+
+## Recorded history and approval conditions
+
+- Merging changes files that GitHub Pages serves at the site root (`/LICENSE`, `/LICENSE-DATA`, `/COMMERCIAL.md`, `/README.md`), so merging requires the project owner's approval for the specific commit.

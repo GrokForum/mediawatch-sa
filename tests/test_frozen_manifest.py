@@ -1,4 +1,4 @@
-"""Cheap CI tamper checks (CHG-MW-030b, reviewer non-blocking item 6).
+"""Cheap CI tamper checks (CHG-MW-030b).
 
 These run in CI with no local files. A legitimate change to a pinned value must rerun
 scripts/build_frozen_manifest.py in the same commit and explain it in its RFC.
