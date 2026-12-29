@@ -1,7 +1,6 @@
 # RFC-CHG-MW-011 — Add Politicsweb as a tracked opinion outlet (DEV)
 
-**Status:** Draft, under review. Branch `dev/chg-mw-011-politicsweb`; it is pushed and opened as a draft PR only on an owner GO naming the head. Not merged; not deployed. No indexing request (`robots.txt` `Disallow: /` and noindex stay).
-**Environment:** DEV — branch created from `origin/main` at `1dcd5b7fcac0cd76d19f80d6b6ecead464cc5014`, then forward-merged `origin/main` at `14f60a7c1ee925811ae9106398df6cf45c5b4f2a` (27 Nov 2026, Africa/Johannesburg).
+**Status:** Proposal as recorded for this change. No indexing request (`robots.txt` `Disallow: /` and noindex stay).
 **Pre-change SHA (rollback base):** `14f60a7c1ee925811ae9106398df6cf45c5b4f2a` (current `main` after the forward-merge).
 **Date:** 22 Nov 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -21,7 +20,7 @@ Record the owner's decision that Politicsweb (https://www.politicsweb.co.za) is 
 
 ## Proposed `outlet_type` field
 
-Add a column `outlet_type` to `data/publications.csv` in a later, reviewed change. Suggested values:
+Add a column `outlet_type` to `data/publications.csv` in a later, separate change. Suggested values:
 
 | Value | Meaning |
 |-------|---------|
@@ -54,7 +53,7 @@ Politicsweb would be `opinion`. The public publication page would show that labe
 
 ## What this change contains / what stays
 
-This branch adds only `changes/RFC-CHG-MW-011.md`. No collector, no `publications.csv` edit, no `plan.md` or `docs/STATUS.md` edit, no merge to main, no deploy, no indexing request. Die Gewete and The Common Sense stay outside the tracked-outlet list unless the owner later says otherwise (TCS appears here only as a source Politicsweb sometimes reprints).
+This change adds only `changes/RFC-CHG-MW-011.md`. No collector, no `publications.csv` edit, no `plan.md` or `docs/STATUS.md` edit, no merge to main, no deploy, no indexing request. Die Gewete and The Common Sense stay outside the tracked-outlet list unless the owner later says otherwise (TCS appears here only as a source Politicsweb sometimes reprints).
 
 ## Success
 
@@ -73,8 +72,13 @@ This RFC is documentation only and adds no executable tests. The later implement
 
 ## Rollback
 
-Delete the branch `dev/chg-mw-011-politicsweb`. Base remains `14f60a7c1ee925811ae9106398df6cf45c5b4f2a`. Forward-only: no rebase, amend, or force. Never on `main`.
+Delete the branch `dev/chg-mw-011-politicsweb`. Base remains `14f60a7c1ee925811ae9106398df6cf45c5b4f2a`. Never on `main`.
 
-## Sign-off
+## Later implementation
 
-Sign-off is by someone other than the author (Reviewer A, critic reviewer). Owner GO naming the head is required before merge or deploy. Implementation (collector and `outlet_type` field) comes in a later, separately reviewed change.
+Implementation (collector and `outlet_type` field) requires a later, separate change.
+
+## Recorded history and approval conditions
+
+- The branch was created from `origin/main` at `1dcd5b7fcac0cd76d19f80d6b6ecead464cc5014` and then forward-merged `origin/main` at `14f60a7c1ee925811ae9106398df6cf45c5b4f2a` on 27 Nov 2026.
+- Pushing, opening a pull request, merging or deploying requires the project owner's approval for the specific commit.

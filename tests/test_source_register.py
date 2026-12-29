@@ -75,7 +75,7 @@ def test_policy_has_no_bypass_and_keeps_actor_meter_primary():
     assert p["user_agent_spoofing"] is False
     assert p["tls_verification"] is True
     assert p["scoring_model"] == "actor_for_against"
-    assert p["left_right_meter"] == "deferred_off_pending_owner_go"
+    assert p["left_right_meter"] == "deferred_off"
     assert p["fact_labels"] == FACT_LABELS
     blob = json.dumps(REG).lower()
     for needle in ("verify=false", "cert_none", "unverified", "bypass_enabled", "archive.ph", "12ft"):

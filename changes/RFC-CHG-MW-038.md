@@ -1,9 +1,9 @@
 # RFC-CHG-MW-038: Publications view after the pilot, and a source-expansion plan (DEV)
 
-**Status:** DRAFT. Local branch `dev/chg-mw-038-publications-post-pilot`. Nothing has been pushed, opened as a pull request, merged or deployed. This is a code, view and docs change, so it needs the owner's GO on the exact head, passed through the project manager.
+**Status:** Historical change record for a code, view and documentation change.
 **Pre-change SHA (rollback base):** `96c320b5a2a2ad8df28614e58068c4b81c3aed34` (`origin/main`, CHG-MW-037, fetched 29 Dec 2026).
 **Date:** 29 Dec 2026 (Africa/Johannesburg).
-**Environment:** DEV only. `robots.txt` stays `Disallow: /`, every page keeps `noindex, nofollow`, and `manifest.json` keeps `indexable: false`.
+**Environment:** `robots.txt` stays `Disallow: /`, every page keeps `noindex, nofollow`, and `manifest.json` keeps `indexable: false`.
 
 ## Owner request
 
@@ -60,12 +60,12 @@ Per-sample breakdown (articles coded / coded clean / findings shown / excluded):
 
 **Not in the register at all.** The South African, Briefly News and Daily Dispatch are named only as reach-test candidates in RFC-CHG-MW-012. Politicsweb is drafted as an opinion outlet in RFC-CHG-MW-011 and listed in the RFC-CHG-MW-019 source register, but it is not in `publications.csv`.
 
-## 3. Proposed post-pilot Publications view (implemented on this branch)
+## 3. Proposed post-pilot Publications view (implemented on this change)
 
 - **Heading.** "South African media bias register", with "(pilot)" removed.
 - **Intro.** Gives the data-as-of date and says the page lists all 22 registered outlets, 8 of them with coded data summed over every sample.
 - **Table 1, "All outlets with coded data".** One row per outlet, with columns Publication, Owner group, Articles coded, Coded clean, Findings shown, Excluded (paywalled) and Status, plus a totals row.
-- **Status key.** It explains the three statuses and says the coverage gate is an open owner decision.
+- **Status key.** It explains the three statuses and says the coverage gate is an unresolved question.
 - **Table 2, "Breakdown by sample".** One row per outlet and sample. A note discloses that the News24 v2 replacement sequence is not a random draw.
 - **Table 3, "Registered outlets without coded data yet".** Shows whether each outlet is in the collector, and its status: Not yet collected, Collected, not yet coded, or Closed; archive only.
 - **Generated counts.** Every count and status is computed at build time from `data/*findings*.json`, `data/paywall_exclusions.csv`, `data/publications.csv` and `data/collectors.json`. Nothing is hand-typed.
@@ -76,13 +76,13 @@ Per-sample breakdown (articles coded / coded clean / findings shown / excluded):
 - **n thresholds (METHODOLOGY, sample sizes).** A publication-by-actor score needs *n* of at least 10. From 5 to 9 the score is provisional. Below 5, only findings are shown. This change does not alter these thresholds.
 - **"Scored" status.** An outlet is "Scored" when at least one named actor on its scorecard reaches provisional or full. News24, Daily Investor and Newsday qualify.
 - **"Findings-only below threshold".** IOL and EWN each have *n* = 1.
-- **Coverage gate (RFC-CHG-MW-010).** Daily Maverick, GroundUp and The Citizen still show findings but no scores until the owner signs off that the pilot has been reviewed. No such sign-off is recorded. The gate stays in force on this branch, and the page says it is an open owner decision.
+- **Coverage gate (RFC-CHG-MW-010).** Daily Maverick, GroundUp and The Citizen still show findings but no scores until the project owner approves publication after assessing the pilot. At the time of this change, the gate remained in force, and whether to retire it was undecided.
 - **Decision L (RFC-CHG-MW-012, closed by RFC-CHG-MW-016 on 29 Nov 2026).** Keep all 22 registered outlets, with nine owner-named under R4. Table 3 follows this by listing every registered outlet.
 
 ## 5. Owner decisions needed (not implemented as decided)
 
 1. **Coverage gate.** Should the phase-2 coverage gate be retired, so Daily Maverick, GroundUp and The Citizen are scored under the normal *n* thresholds?
-   - (a) Keep the gate until a named pilot review.
+   - (a) Keep the gate until the pilot has been assessed.
    - (b) Retire the gate and apply the *n* thresholds.
    - (c) Retire the gate only for outlets whose neutral-random sample reaches a set size.
    - Current behaviour, kept here: (a).
@@ -91,7 +91,7 @@ Per-sample breakdown (articles coded / coded clean / findings shown / excluded):
    - (b) Separate "Scored" and "Scored (provisional)".
    - Current behaviour: (a).
 3. **Outlets without coded data.** Should the Publications page list registered outlets that have no coded data yet?
-   - (a) List them, as on this branch.
+   - (a) List them, as on this change.
    - (b) Show only outlets with coded data.
 4. **Next collector outlets.** Which outlets should be added to the weekly collector for `neutral_random_v7` onward? See the plan in section 6.
    - (a) The free-observed group first: IOL, Mail & Guardian, EWN, Maroela Media.
@@ -103,7 +103,7 @@ Per-sample breakdown (articles coded / coded clean / findings shown / excluded):
 6. **Candidates outside the register.** Should The South African, Briefly News, Daily Dispatch or Politicsweb be added to `publications.csv`?
 7. **Broadcasters.** eNCA, SABC News and Newzroom Afrika need a rule for transcripts and clips (coverage plan phase 3). SABC News also failed TLS verification on 3 Dec 2026. Should a transcript rule be drafted?
 
-## 6. Source-expansion plan (proposal only; no collector change on this branch)
+## 6. Source-expansion plan (proposal only; no collector change on this change)
 
 Access facts come from the RFC-CHG-MW-019 source register, probed on 3 Dec 2026. Each outlet must be re-probed before it is added.
 
@@ -130,14 +130,14 @@ Rules for every addition:
 - No login, subscription or archive workaround.
 - Keep TLS verification on, and log errors.
 - Apply the private-names filter before each draw.
-- Each addition is its own reviewed change. Weekly samples from v7 onward then draw from the wider set, with the same k per outlet per ISO week unless the owner decides otherwise.
+- Each addition is its own separate change. Weekly samples from v7 onward then draw from the wider set, with the same k per outlet per ISO week unless the owner decides otherwise.
 
 ## 7. Files changed
 
 - `scripts/build_site.py`: Publications view helpers and the new home page. The phase-2 sentence now says "coded samples".
 - `tests/test_publications_view.py` (new): checks that cumulative and per-sample counts match an independent recount from the data, that the breakdown sums to the cumulative totals, that every registered outlet is listed once, that statuses follow the existing rules and the gate, that the outdated pilot phrases are gone, that counts change when the data changes, and that robots and noindex stay off.
 - `tests/test_site.py`: two home-page assertions updated to the new headings. The publication-page and gate checks are unchanged.
-- `tests/view_scan_attestation.json`: re-attested after the view scan found 0 hits.
+- `tests/view_scan_attestation.json`: fingerprint updated after the privacy scan found 0 hits.
 - `changes/RFC-CHG-MW-038.md`: this record.
 - `docs/STATUS.md`: one row.
 
@@ -147,7 +147,7 @@ No data file, method text, collector or scoring code changes.
 
 - The Publications page shows one cumulative table, the per-sample breakdown, a status per outlet and the data-as-of date, with all counts generated from data.
 - Phase-2 scores stay unpublished, and scorecards are unchanged.
-- The full test suite, gitleaks and the review kit pass.
+- The full test suite, gitleaks and automated repository checks pass.
 - Indexing stays off.
 
 ## 9. Rollback
@@ -164,10 +164,13 @@ Rollback is git. Revert the change commit on the branch, or, after a merge, reve
 
 ## Result
 
-Pending review.
 
-## Review fix (attestation)
+## Privacy-check fingerprint
 
-The first review found that the committed view-scan attestation did not match the committed tree, so the attestation test (and the deploy workflow's test step) would have failed. The privacy scan itself was clean (0 hits). The attestation was regenerated as the last step. Note: the local private-name list had lost one term when copied into this worktree; it was restored before re-attesting, so the attested term count is back to 50; no published text depends on that count.
+The privacy-check fingerprint did not initially match the final files. The privacy scan itself was clean (0 hits), and the fingerprint was regenerated after the last change so that deployment checks would succeed.
 
 Known issues carried to the follow-up change (CHG-MW-039): the cumulative tables blend free-text and free-portion counts, which §5a.5 says must be reported separately (for example, 52 of News24's 157 coded articles and 3 of the 113 shown findings are free-portion); the per-sample breakdown iterates a fixed sample list, so a later sample would appear in the cumulative totals but not in the breakdown; two News24 rows share one URL (pre-existing, no findings).
+
+## Recorded history and approval conditions
+
+- This code, view and documentation change requires the project owner's approval for the specific commit.

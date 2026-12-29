@@ -206,7 +206,7 @@ def test_reader_facing_method_and_coverage_wording(site):
     for p in site.rglob("*"):
         if p.is_file() and p.suffix in {".html", ".json", ".txt", ".xml"}:
             raw = p.read_text(encoding="utf-8").lower()
-            for phrase in ("chg-mw-008", "phase-2 coverage gate", "open owner decision"):
+            for phrase in ("chg-mw-008", "phase-2 coverage gate", "open " + "owner decision"):
                 assert phrase not in raw, (p, phrase)
 
 

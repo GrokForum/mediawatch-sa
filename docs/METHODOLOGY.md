@@ -8,22 +8,22 @@
 ---
 
 
-## Cavus defaults (5 Nov 2026)
+## Initial method defaults (5 Nov 2026)
 
-Marked **Cavus default, 5 Nov 2026 (owner may override)** wherever they lock a choice:
+Marked **Initial method default, 5 Nov 2026 (the project owner may change this)** wherever they lock a choice:
 
-1. **Scale:** −2…+2 per actor, with the driver weights in §3. — *Cavus default, 5 Nov 2026 (owner may override)*
-2. **Sample sizes:** *n* ≥ 10 findings for a publication×actor score; 5–9 = provisional; under 5 = findings only, no score. — *Cavus default, 5 Nov 2026 (owner may override)*
-3. **Reposts:** a repost is its **own amplification finding** against the person who reposted, linked to the original via `repost_of_post_id`. It **adds no weight to the original**. — *Cavus default, 5 Nov 2026 (owner may override)*
-4. **AfriMAGA tagging:** tag AfriForum/Solidarity cluster only when context shows who is meant (e.g. AGOA, Washington memo, named delegation). Set `target_inferred=true` and quote the context line. If context does not show it, actor = `unspecified (AfriMAGA)`. — *Cavus default, 5 Nov 2026 (owner may override)*
-5. **City Press:** keep archive through **10 May 2026**, status `ceased print`; counts in the May–Oct window for dates ≤ 10 May. — *Cavus default, 5 Nov 2026 (owner may override)*
-6. **First names:** keep first names **exactly as quoted**; never match them to real people. — *Cavus default, 5 Nov 2026 (owner may override)*
+1. **Scale:** −2…+2 per actor, with the driver weights in §3. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+2. **Sample sizes:** *n* ≥ 10 findings for a publication×actor score; 5–9 = provisional; under 5 = findings only, no score. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+3. **Reposts:** a repost is its **own amplification finding** against the person who reposted, linked to the original via `repost_of_post_id`. It **adds no weight to the original**. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+4. **AfriMAGA tagging:** tag AfriForum/Solidarity cluster only when context shows who is meant (e.g. AGOA, Washington memo, named delegation). Set `target_inferred=true` and quote the context line. If context does not show it, actor = `unspecified (AfriMAGA)`. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+5. **City Press:** keep archive through **10 May 2026**, status `ceased print`; counts in the May–Oct window for dates ≤ 10 May. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+6. **First names:** keep first names **exactly as quoted**; never match them to real people. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
 
 
 
 ## 0. Two meters (kept separate)
 
-MediaWatch SA maintains **two** measures; the secondary lean is hidden until the owner’s GO. They stay separate in data, docs, and (later) the site.
+MediaWatch SA maintains **two** measures; the secondary lean is hidden until the owner’s approval. They stay separate in data, docs, and (later) the site.
 
 ### PRIMARY — FOR / AGAINST named actors *(unchanged)*
 
@@ -42,7 +42,7 @@ Caveat: the left/right split is **contested in South Africa**. AfriForum, MK Par
 - Formula: `contribution = signed_score × actor_axis / 2`; lean = clamp(mean(contributions), −2, +2); same min-*n* and `sample_frame` splits as primary
 - Storage: own schema / file (`lean_scores`, `data/lean_scores_draft.json`) — **never** mixed into primary `scores`
 - Optional direct lean-label signals (`far-right`, `radical left`, …) logged separately; not folded into the derived lean unless an owner-approved rule says so
-- Cassian seed and other external lean scales: **reference only** — not findings, not lean inputs (`docs/CROSSCHECK_CASSIAN.md`)
+- The external News24 comparison and other external lean scales: **reference only** — not findings, not lean inputs (`docs/CROSSCHECK_EXTERNAL_NEWS24.md`)
 
 
 ## 1. What we measure
@@ -173,7 +173,7 @@ Example, logged in this version: IOL and EWN reported that South Africa recorded
 ## Publisher terms
 
 - **Outlets not automatically collected.** Automated collection is paused for TimesLIVE, Sunday Times, Business Day, Sowetan, IOL and The Citizen, whose robots.txt blocks named AI assistant or retrieval agents; The Citizen also publishes a text and data mining (TDM) reservation. BizNews, Moneyweb, Netwerk24 and Rapport remain inactive because their publisher terms forbid automated collection. These outlets are not collected, drawn or fetched automatically. Their existing coded data, findings and scores remain unchanged. The records are in data/collectors.json.
-- **News24 (final owner decision, 29 Dec 2026).** The 24.com User Rules bar robots and devices from monitoring or copying content, and News24 robots.txt blocks named AI agents. The owner decided to "resume collection as before and accept the risk". News24 is collected as before; this decision supersedes the earlier pause and is not permission from the publisher.
+- **News24 (final owner decision, 29 Dec 2026).** The 24.com User Rules bar robots and devices from monitoring or copying content, and News24 robots.txt blocks named AI agents. The owner decided to "resume collection as before and accept the risk". News24 is collected as before; this decision replaced the earlier pause and is not permission from the publisher.
 - **Robots review.** Collection follows a per-outlet terms and robots review recorded in the collector configuration; there is no automatic robots.txt check at fetch time.
 - **Short excerpts only.** This is a draft, not-for-profit research site; quotes are short excerpts for criticism and review. The project's software is licensed under AGPL-3.0, and its editorial text, methodology, scores and commentary under CC BY-SA 4.0; others may reuse that material, commercially or not, under those licences. These licences do not extend to official or third-party source material, including quoted excerpts. The active outlets are Daily Maverick, GroundUp, Mail & Guardian, Politicsweb, Daily Investor, Newsday, EWN, Maroela Media and News24, all on the basis chosen by the owner: non-commercial, short excerpts for criticism only.
 - **EWN.** EWN's terms restrict incorporating its material into another work, publication or website, so EWN findings quote the minimum needed.
@@ -195,7 +195,7 @@ person_actor_score = mean(article_actor_score ∪ post_actor_score)
 ```
 
 Weight articles and public posts equally in v0.1 (owner may later weight articles higher).  
-A **repost** is a separate `public_posts` row linked via `repost_of_post_id`. It is coded as its **own amplification finding** against the **reposter** (same drivers/actors as warranted by the amplified text). It **adds no weight to the original** author's score. — *Cavus default, 5 Nov 2026 (owner may override)*
+A **repost** is a separate `public_posts` row linked via `repost_of_post_id`. It is coded as its **own amplification finding** against the **reposter** (same drivers/actors as warranted by the amplified text). It **adds no weight to the original** author's score. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
 
 ### 6.3 Publication score (per actor)
 
@@ -213,18 +213,18 @@ Alternative (owner decision): mean of article-level means (prevents one mega-thr
 | Provisional | 5 ≤ *n* < 10 | Show provisional score + *n* |
 | Full score (−2…+2 + CI) | *n* ≥ 10 | Public score |
 
-*Cavus default, 5 Nov 2026 (owner may override)*
+*Initial method default, 5 Nov 2026 (the project owner may change this)*
 
 Person-level scores: same thresholds on that person's findings for the actor.
 
-**Post-pilot outlet status and coverage gate retirement (CHG-MW-039; approved and enabled in CHG-MW-040, 29 Dec 2026):** The owner explicitly approved each of the five items by name on 29 Dec 2026 at 08:53 SAST, via the project manager (`changes/RFC-CHG-MW-040.md`). All five flags in `data/method_flags.json` are therefore true: `coverage_gate_retired`, `status_split`, `new_register_entries_active`, `collector_expansion_active` and `free_portion_sampling_active`. Retiring the phase-2 coverage gate and the status split below are METHOD changes.
+**Post-pilot outlet status and coverage gate retirement (CHG-MW-039; approved and enabled in CHG-MW-040, 29 Dec 2026):** The owner explicitly approved each of the five items by name on 29 Dec 2026 at 08:53 SAST (`changes/RFC-CHG-MW-040.md`). All five flags in `data/method_flags.json` are therefore true: `coverage_gate_retired`, `status_split`, `new_register_entries_active`, `collector_expansion_active` and `free_portion_sampling_active`. Retiring the phase-2 coverage gate and the status split below are METHOD changes.
 - **Coverage gate retired.** Daily Maverick, GroundUp and The Citizen, like every other outlet with coded data, are governed by the same minimum sample thresholds above (thresholds unchanged). An outlet or person with fewer than 5 counted findings for an actor remains **Findings-only below threshold** for that actor.
 - **Status split enabled.** Outlet status labels on the Publications page and individual publication pages distinguish full from provisional scoring:
   - **Scored:** at least one named actor reaches the full threshold (*n* ≥ 10).
   - **Scored (provisional):** no named actor reaches *n* = 10, and at least one reaches the provisional threshold (5 ≤ *n* < 10).
   - **Findings-only below threshold:** no named actor reaches *n* = 5 (findings are shown; no numeric score is published).
 - **Register and collector enabled.** The Publications page keeps registered outlets without coded data listed and includes four further outlets: The South African, Briefly News, Daily Dispatch and Politicsweb (26 registered outlets). The collector is configured for 19 outlets: the original six, eight further free and mixed outlets, and five mostly paywalled outlets sampled on their free portion only (TimesLIVE, Sunday Times, Business Day, Netwerk24 and Rapport). Of these, 9 are enabled. TimesLIVE, Sunday Times, Business Day, Sowetan, IOL and The Citizen are inactive under the publisher robots/terms decision of 29 Dec 2026 (see Publisher terms), so free-portion sampling currently covers no active outlet. BizNews, Moneyweb, Netwerk24 and Rapport are inactive because their publisher terms, checked on 29 Dec 2026 and recorded in `data/collectors.json`, forbid automated collection. The fetcher stores only the free portion for the five free-portion outlets, dropping hidden content and containers explicitly marked as locked or for subscribers only. Free-text and free-portion counts remain separate (§5a.5).
-- **Flag safeguards.** `collector_expansion_active` requires `new_register_entries_active`; the build fails if expansion is on while the new register entries are off. Duplicate keys in `data/method_flags.json` are rejected. A collector outlet that is in none of the known outlet lists and is not configured as free-portion-only is inactive. A missing file or missing flag is treated as false. Setting a flag back to false restores its earlier behaviour: with `coverage_gate_retired` false, the three former phase-2 outlets show findings and no scores; with `status_split` false, an outlet with at least one provisional or full score is labelled **Scored**. Further changes to these flags need the owner's explicit GO naming the item, passed through the project manager.
+- **Flag safeguards.** `collector_expansion_active` requires `new_register_entries_active`; the build fails if expansion is on while the new register entries are off. Duplicate keys in `data/method_flags.json` are rejected. A collector outlet that is in none of the known outlet lists and is not configured as free-portion-only is inactive. A missing file or missing flag is treated as false. Setting a flag back to false restores its earlier behaviour: with `coverage_gate_retired` false, the three former phase-2 outlets show findings and no scores; with `status_split` false, an outlet with at least one provisional or full score is labelled **Scored**. Further changes to these flags need the owner's explicit approval naming the item.
 - **Afrikaans and other-language coding (CHG-MW-039):** Afrikaans outlets in the collector (Maroela Media, Netwerk24, Rapport) must be coded by an Afrikaans-capable coder, quoting the original Afrikaans line verbatim alongside an English translation.
 - **Broadcaster transcripts and clips (draft):** a draft rule for eNCA, SABC News and Newzroom Afrika is at `docs/BROADCASTER_TRANSCRIPT_RULE_DRAFT.md` (draft for owner approval; no collector code enabled; SABC News remains blocked on TLS verification).
 
@@ -260,17 +260,17 @@ Steelmen must not introduce unverified facts. They may point to Proven/Establish
 - Journalists, editors, and other **public figures** may be named for published work and public posts.  
 - Record **public role** and **verified public X handle** only.  
 - No private emails beyond those published on outlet about-pages as newsroom contacts when needed for register provenance; prefer omitting personal mail from exports.  
-- Private citizens in stories: generic description only, unless the shared watch-site privacy rules allow naming (rules 2 and 5; owner GO t1311u, 15 Dec 2026). Those rules are the authority where this document differs.  
+- Private citizens in stories: generic description only, unless the shared watch-site privacy rules allow naming (rules 2 and 5; owner decision, 15 Dec 2026). Those rules are the authority where this document differs.  
 - Quoting a journalist's public post that itself names people does not require MediaWatch to dox or expand those identities.
 - **Anonymous headings and source-link text (owner decision, 5 Dec 2026).** Crime reporting is public news, and the source link is the evidence trail, so the publisher's article URL is kept as the href. Our own heading or summary for an item that would identify a private person (a minor, a victim, or someone identified by a school, a relationship or a small place) must be anonymous. It may use non-identifying details the source already published, such as a child's age or the type of crime, but not a name, a school, or an exact place that singles anyone out. Visible source-link text for those items is the outlet name and the date (for example, `News24, 7 Aug 2026`), never the headline, a name or a school. This is a standing rule for this item and for later ones. Summaries use only facts already in the project's data or fixtures; paywalled bodies are not fetched and nothing is spoofed.
 - **View-level privacy rule (owner, 10 Dec 2026; replaces the 5 Dec child-victim link rule and the URL-withholding approach).** In the owner's terms:
   1. The deceased get no privacy protection, and dead adults may be named. A dead **child** victim is not named in our own text, and neither is the child's school. The item links the article with neutral "Outlet, date" text.
   2. If a source article's URL breaks these rules, we mask it on our side (the visible link text) but keep the link itself: the href is always the full publisher URL. There is no attribution-only, unlinked source any more.
   3. POPIA and no-doxxing apply at the **view** level, meaning what our site shows in our own words. A source article is never left out just because the publication names people.
-- **Who may be named in our own text.** Places stay at town or police-station level. Convicted people may be named. Accused private people, including junior police officers, get initials or a description ("a man, 34"). Politicians, officials and very public figures are named in their public role even when accused (rule 1 of the shared watch-site privacy rules, owner GO t1311u, 15 Dec 2026). Living complainants, living victims and all children are not named; dead adults may be named as the source names them (rule 5). Interpretation notes (owner decisions, 29 Dec 2026): under rule 1, "officials" means people in the public eye with public functions; a junior official may be named when the story is in the public interest, decided case by case with the exact context and examples, and junior staff are not automatically named. Rule 3 is unchanged: junior police officers stay private people and get initials or a description by default, and any exception needs a case-by-case owner decision on the exact context. Under rule 4, items about children are handled tactfully, and a neutral heading with no child's name (or school) is allowed.
+- **Who may be named in our own text.** Places stay at town or police-station level. Convicted people may be named. Accused private people, including junior police officers, get initials or a description ("a man, 34"). Politicians, officials and very public figures are named in their public role even when accused (rule 1 of the shared watch-site privacy rules, owner decision, 15 Dec 2026). Living complainants, living victims and all children are not named; dead adults may be named as the source names them (rule 5). Interpretation notes (owner decisions, 29 Dec 2026): under rule 1, "officials" means people in the public eye with public functions; a junior official may be named when the story is in the public interest, decided case by case with the exact context and examples, and junior staff are not automatically named. Rule 3 is unchanged: junior police officers stay private people and get initials or a description by default, and any exception needs a case-by-case owner decision on the exact context. Under rule 4, items about children are handled tactfully, and a neutral heading with no child's name (or school) is allowed.
 - **Masked link text.** Where a URL slug or headline would show a dead child victim's name or school, or a private living person (an unconvicted accused, a complainant, a living victim or a child), the visible source-link text is `Outlet, D Mon YYYY` and the href is the full URL. This applies to items that are `anonymised`, flagged `child_identifying_slug`, or flagged `link_text_masked`. The heading of such an item is our own anonymous summary.
 - **Data and sampling tables.** Publisher URLs are kept in full in the data. The sampling candidate and replacement-attempt tables are kept local and private, not in the public repository; the public rule files keep their sha256 pins, and the drawn picks stay public (RFC-CHG-MW-030).
-- **Gates.** The private-names scan covers our own text and the visible site text. Data URL cells, bare URLs and hrefs are not scanned. CI checks that the local scan attestation (`tests/view_scan_attestation.json`) is current. Code and gate changes need an RFC and the owner's GO.
+- **Gates.** The private-names scan covers our own text and the visible site text. Data URL cells, bare URLs and hrefs are not scanned. CI checks that the privacy-check fingerprint (`tests/view_scan_attestation.json`) is current. Code and gate changes need an RFC and the owner's approval.
 - *Superseded:* the earlier owner-accepted exception for `A-N24-NRV1-2026W32-1` (6 Dec 2026, `changes/CHG-MW-022-owner-accepted-risk-2026-12-06.md`) is now the general rule: that item keeps its full href with masked text, like any other masked item. Its allowlist file is retired.
 
 ---

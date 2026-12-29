@@ -46,7 +46,7 @@ Spot-check = 1–2 live article/section fetches plus Wayback availability where 
 - Rapport-origin pieces sometimes appear in English on News24 (still paywalled). Free route is the same Media24 pattern — IA only if unlocked body was crawled.
 
 ### Sunday Times / TimesLIVE (Arena)
-- Spot-check (2026-11-05 politics/Sunday Times news URLs): full article HTML readable without login on sampled live pages (election/wire-style). Homepage still carries heavy “subscribe/premium/paywall” chrome — **metered or selective** wall likely on exclusives.
+- Spot-check (2026-11-05 politics/Sunday Times news URLs): full article HTML readable without login on sampled live pages (election/news-agency-style). Homepage still carries heavy “subscribe/premium/paywall” chrome — **metered or selective** wall likely on exclusives.
 - Free routes: many digital news pages currently open; Wayback; PressReader (Sunday Times commonly in SA city library PressReader catalogues).
 
 ### Business Day (Arena)

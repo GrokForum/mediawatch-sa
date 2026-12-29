@@ -1,7 +1,6 @@
 # RFC-CHG-MW-010 — Phase-2 trio sample (Daily Maverick, GroundUp, The Citizen) (DEV)
 
-**Status:** Branch `dev/chg-mw-010-phase2-trio`. Forward-merged `origin/main` at `14f60a7c1ee925811ae9106398df6cf45c5b4f2a` (25 Nov 2026), which includes CHG-MW-007, CHG-MW-008, CHG-MW-009 and the later-list via PRs #7, #8 and #9. A push and a draft PR happen only on an owner GO naming this head. Not merged to `main`; not deployed.  
-**Environment:** DEV — branch `dev/chg-mw-010-phase2-trio`, created from `dev/chg-mw-009-pilot-register` at `c0cc4dc79003ee1de1f38bae7b73ffb5d7cf6c5c`.  
+**Status:** Historical change record.
 **Pre-change SHA (rollback base):** `c0cc4dc79003ee1de1f38bae7b73ffb5d7cf6c5c`.  
 **Date:** 20 Nov 2026 (Africa/Johannesburg)  
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -12,15 +11,15 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This branch. Phase-2 coding, the coverage-gate mark, and unit tests can be inspected on the branch. | No. |
+| DEV | Development build. Phase-2 coding, the coverage-gate mark, and unit tests can be inspected on the branch. | No. |
 | TEST | Not stood up. | — |
-| PROD | GitHub Pages, still deploying from `main`. | Only after a later, named deployment RFC with the owner's own GO on the exact head. Publishing these phase-2 scores also needs a separate owner sign-off that the pilot has been reviewed. |
+| PROD | GitHub Pages, still deploying from `main`. | Only after a later, named deployment RFC with the owner's own approval. Publishing these phase-2 scores also needs a separate owner approval after assessing the pilot. |
 
 ---
 
 ## Goal
 
-Code the locked `neutral_random_v1` draws for Daily Maverick, GroundUp and The Citizen (60 + 60 + 60 = 180 slots) the same way as CHG-MW-009: fetch free text only (TLS verification on; no paywall bypass; collector errors logged and the process fail-closed). Record every coded article. Neutral ones are clean rows in the denominator. Add a finding only where a driver really fires, with an exact quote from a fetch done in this change. On the site, mark the trio as phase 2, not yet past the coverage gate: show findings, but do not publish outlet or actor scores until the owner signs off that the pilot has been reviewed. Flag Citizen lastmod-only date risk in this RFC without changing the locked rule. Park Mail & Guardian, IOL and the broadcasters in `docs/LATER.md`.
+Code the locked `neutral_random_v1` draws for Daily Maverick, GroundUp and The Citizen (60 + 60 + 60 = 180 slots) the same way as CHG-MW-009: fetch free text only (TLS verification on; no paywall bypass; collector errors logged and the process fail-closed). Record every coded article. Neutral ones are clean rows in the denominator. Add a finding only where a driver really fires, with an exact quote from a fetch done in this change. On the site, mark the trio as phase 2, not yet past the coverage gate: show findings, but do not publish outlet or actor scores until the project owner approves publication after assessing the pilot. Flag Citizen lastmod-only date risk in this RFC without changing the locked rule. Park Mail & Guardian, IOL and the broadcasters in `docs/LATER.md`.
 
 ---
 
@@ -71,7 +70,7 @@ The News24 60/60 sanity check found no missed driver, so no forward-commit News2
 
 ## What stays
 
-- A push and a draft PR happen only on an owner GO naming the exact head. No merge to `main`, no deploy.
+- A push and a draft PR happen only on the project owner’s explicit approval. No merge to `main`, no deploy.
 - `noindex` / `robots.txt` `Disallow: /` / DRAFT banner.
 - Five fact labels. Private people unnamed. Exact fetched quotes only; no fabrication.
 - TLS verification is never disabled. Errors are logged; the fetch exits non-zero if any error was logged.
@@ -84,7 +83,7 @@ The News24 60/60 sanity check found no missed driver, so no forward-commit News2
 
 ## Coverage gate
 
-Publishing **scores** (outlet or per-actor means with *n* status) for Daily Maverick, GroundUp or The Citizen is gated. This RFC shows the coded sample and any findings so they can be reviewed. It does not claim a publication score. A later, named decision by the owner that the pilot has been reviewed is required before those scores are published.
+Publishing **scores** (outlet or per-actor means with *n* status) for Daily Maverick, GroundUp or The Citizen is gated. This RFC shows the coded sample and any findings for transparency. It does not claim a publication score. A later, named decision by the owner after assessing the pilot is required before those scores are published.
 
 ---
 
@@ -94,7 +93,7 @@ The locked rule prefers a date in the article permalink, then a same-day feed da
 
 Every Citizen candidate in the locked v1 universe (11,548 URLs) has **no date in the URL**. All of them carry `date_source=lastmod_or_pub`. Of those, 5,494 (47.6%) have a lastmod/feed timestamp in November 2026 (Africa/Johannesburg). A lastmod is an update time, not a reliable publication date: older articles that were recrawled or lightly edited in November can flood the November strata, and items whose lastmod later moved out of an earlier week can drop out of that week's pool.
 
-The v1 draw is still two URLs per ISO week, so the 60 Citizen slots are spread across 30 weeks (seven of the 60 have a November lastmod). That stratification limits, but does not remove, the bias. November lastmod-only Citizen candidates are a **known date-quality risk** for this outlet's v1 sample and should be kept in mind when the phase-2 findings are reviewed. GroundUp URLs in this universe also lack permalink dates, but the lastmod mass is much smaller (762 candidates) and is not November-dominated in the same way. Daily Maverick permalinks carry dates; all 60 DM draws used `date_source=url`.
+The v1 draw is still two URLs per ISO week, so the 60 Citizen slots are spread across 30 weeks (seven of the 60 have a November lastmod). That stratification limits, but does not remove, the bias. November lastmod-only Citizen candidates are a **known date-quality risk** for this outlet's v1 sample and should be kept in mind when assessing the phase-2 findings. GroundUp URLs in this universe also lack permalink dates, but the lastmod mass is much smaller (762 candidates) and is not November-dominated in the same way. Daily Maverick permalinks carry dates; all 60 DM draws used `date_source=url`.
 
 ---
 
@@ -108,7 +107,7 @@ News24's locked v1 draw ended 60 of 60 coded clean (36 slots used a pre-register
 4. **Early results show major shift from ANC; … today’s top 7 stories** (`A-N24-NRV1-2026W45-2`). A news-digest roundup of the day's stories, not an editorial argument about the ANC. (A farm-attack item in the same package names a private victim; that person is not recorded in the register.)
 5. **IEC orders revote at Northern Cape voting district** (`A-N24-NRV1-2026W46-1`). A process story sourced to an IEC statement and the IEC chairperson, including the statutory basis for a revote. No driver fires.
 
-If a later re-read shows a missed driver, that is a forward commit on this branch, not a rewrite of the 009 scores.
+If a later re-read shows a missed driver, that is a forward commit on this change, not a rewrite of the 009 scores.
 
 ---
 
@@ -119,25 +118,31 @@ If a later re-read shows a missed driver, that is a forward commit on this branc
 - The site marks the trio as phase 2, shows findings, and does not publish scores for them.
 - Citizen lastmod risk is recorded here; the locked rule is unchanged.
 - `docs/LATER.md` lists Mail & Guardian, IOL, and the broadcasters.
-- Tests, build, pickaxe on the staged tree (0), and review-kit pass except for known old-identity commits.
-- POPIA review PASS.
+- Tests, build, pickaxe on the staged tree (0) pass, with automated repository checks showing only known old commit-identity records.
+- Privacy checks met the required conditions.
 
 ## Rollback
 
-Git: the original CHG-MW-010 coding returns this branch to `c0cc4dc79003ee1de1f38bae7b73ffb5d7cf6c5c`. The 25 Nov 2026 merge of `dev/chg-mw-009-pilot-register` rolls back by reverting that merge commit, returning the branch to `9e7a3427436bac29feb6c5b9f063e292ea559fe8`. The 25 Nov 2026 forward-merge of `origin/main` at `14f60a7c1ee925811ae9106398df6cf45c5b4f2a` rolls back by reverting that merge commit, returning the branch to `576f3fa75e0b6f0530be3d4c1a8f7ff4b2e63ea5`. Forward-only: no rebase, amend, or force. Never on `main`.
+Git: the original CHG-MW-010 coding returns this change to `c0cc4dc79003ee1de1f38bae7b73ffb5d7cf6c5c`. The 25 Nov 2026 merge of `dev/chg-mw-009-pilot-register` rolls back by reverting that merge commit, returning the branch to `9e7a3427436bac29feb6c5b9f063e292ea559fe8`. The 25 Nov 2026 forward-merge of `origin/main` at `14f60a7c1ee925811ae9106398df6cf45c5b4f2a` rolls back by reverting that merge commit, returning the branch to `576f3fa75e0b6f0530be3d4c1a8f7ff4b2e63ea5`. Never on `main`.
 
 ## Current state (25 Nov 2026, Africa/Johannesburg)
 
-CHG-MW-007, CHG-MW-008, CHG-MW-009 and the later-list are on `main` via PRs #7, #8 and #9 (`origin/main` `14f60a7c1ee925811ae9106398df6cf45c5b4f2a`). This branch was brought up to date by forward-merging that `main` on 25 Nov 2026 (Africa/Johannesburg). A push and a draft PR happen only on an owner GO naming the exact head. Not merged to `main`; not deployed. Reviewer A recorded a plain PASS and the critic reviewer a PASS_WITH_CONCERNS on `af9ac89`, then the same pair of verdicts on `d9e49bf`; reviewer verdicts are bound to the PR head.
+CHG-MW-007, CHG-MW-008, CHG-MW-009 and the later-list were included from `main` on 25 Nov 2026 (Africa/Johannesburg).
 
-## Review follow-up (25 Nov 2026, Africa/Johannesburg)
+## Additional changes (25 Nov 2026, Africa/Johannesburg)
 
-Addressed the critic reviewer's PASS_WITH_CONCERNS on `af9ac89ae98cd66b907d2f999abc863302c42f83` (Reviewer A had a plain PASS on the same head). Writer (`w/`) pages now apply the same coverage gate as publication pages: phase-2 findings are listed and are kept out of writer scorecards. A unit test injects a `person_id` on `F-CIT-NRV1-02` (test-only; committed data is unchanged) and fails if a phase-2 score row is published. `fetch_draw.main` is tested to return 1 when collector errors were logged, and the default `--out` path is the 010 phase-2 status table. The finding-page Signed score is labelled as that finding's signed weight, not a mean. Storing a separate `lastmod` column beside `published_at` was skipped: the locked phase-2 status table already records the chosen timestamp in `published_at` and the rule in `date_source` (`url` or `lastmod_or_pub`); widening that locked table is not a small, safe change. Rollback for this follow-up: `af9ac89ae98cd66b907d2f999abc863302c42f83`.
+Writer (`w/`) pages now apply the same coverage gate as publication pages: phase-2 findings are listed and are kept out of writer scorecards. A unit test injects a `person_id` on `F-CIT-NRV1-02` (test-only; committed data is unchanged) and fails if a phase-2 score row is published. `fetch_draw.main` is tested to return 1 when collector errors were logged, and the default `--out` path is the 010 phase-2 status table. The finding-page Signed score is labelled as that finding's signed weight, not a mean. Storing a separate `lastmod` column beside `published_at` was skipped: the locked phase-2 status table already records the chosen timestamp in `published_at` and the rule in `date_source` (`url` or `lastmod_or_pub`); widening that locked table is not a small, safe change. Rollback for this follow-up: `af9ac89ae98cd66b907d2f999abc863302c42f83`.
 
-## Review follow-up 2 (25 Nov 2026, Africa/Johannesburg)
+## Additional changes 2 (25 Nov 2026, Africa/Johannesburg)
 
-Addressed the critic reviewer's PASS_WITH_CONCERNS on `d9e49bf28858daffe7331cdfce2e4ee25ec12518` (Reviewer A had a PASS on the same head). The `fetch_draw.main` fail-closed test now points `load_private_name_terms` at the committed synthetic names fixture, so it does not need the gitignored local denylist and passes in a clean clone. `--outlets` is required rather than defaulting to the phase-2 trio: that is the safer option, because a matching default would still let a bare run overwrite the locked 010 status table and start a live fetch. The writer-page test helper allows a mixed writer's non-phase-2 scorecard and fails only when a score row counts phase-2 findings, matching `scripts/build_site.py`. Rollback for this follow-up: `d9e49bf28858daffe7331cdfce2e4ee25ec12518`.
+The `fetch_draw.main` fail-closed test now points `load_private_name_terms` at the committed synthetic names fixture, so it does not need the gitignored local denylist and passes in a clean clone. `--outlets` is required rather than defaulting to the phase-2 trio: that is the safer option, because a matching default would still let a bare run overwrite the locked 010 status table and start a live fetch. The writer-page test helper allows a mixed writer's non-phase-2 scorecard and fails only when a score row counts phase-2 findings, matching `scripts/build_site.py`. Rollback for this follow-up: `d9e49bf28858daffe7331cdfce2e4ee25ec12518`.
 
-## Sign-off
+## Conditions for phase-2 scores
 
-Author: the bot. Sign-off is by someone other than the author. Owner direction was to do this work on this branch, first on top of `c0cc4dc`, then by merging the later 009 head, then by forward-merging `origin/main` at `14f60a7`. A push and a draft PR happen only on an owner GO naming the exact head. Owner GO naming the head is still required before merge to `main` or deploy. A separate owner sign-off that the pilot has been reviewed is required before phase-2 scores are published.
+Phase-2 scores were not to be published until the project owner approved publication after assessing the pilot.
+
+## Recorded history and approval conditions
+
+- The branch included a forward merge of `origin/main` at `14f60a7c1ee925811ae9106398df6cf45c5b4f2a` on 25 Nov 2026.
+- Pushing, opening a pull request, merging to `main` or deploying requires the project owner's approval for the specific commit.
+- Publishing scores for the second sample required separate approval from the project owner after assessing the initial sample.

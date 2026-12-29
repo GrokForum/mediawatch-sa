@@ -7,7 +7,7 @@
 
 ## 1. Decision
 
-Owner decision (29 Dec 2026): GO TRUST-001.
+Owner decision (29 Dec 2026): the project owner approved TRUST-001.
 
 TrustWatch is built as a /trust/ module of the MediaWatch SA site. It rates how far a news outlet meets published criteria for transparency and journalistic practice, regardless of bias. It does not change any MediaWatch bias score.
 

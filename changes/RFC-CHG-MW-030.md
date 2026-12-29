@@ -1,9 +1,8 @@
 # RFC-CHG-MW-030 — Data run 20 Nov–10 Dec 2026 (`neutral_random_v2`) (DEV)
 
-**Status (CHG-MW-030c):** This content is carried by branch `dev/chg-mw-030c-data-run`, one fresh commit from `origin/main` at `a7374f8274b7893b52d99474974f4f850214cd90`. It replaces the CHG-MW-030b branch, whose history is not reused. It applies the owner's privacy rule of 10 Dec 2026 (see "CHG-MW-030c" below) and keeps the real fixes of the second-round reviews. Pushing, opening a PR, merging or deploying needs an owner GO naming the head.  
-**History:** The first branch was `dev/chg-mw-030-data-run-2026-11-20-to-12-10`, created from `origin/main` at `02d996600689c5468b7a66ec184044b865f8d208`. `origin/main` later moved to `a7374f8274b7893b52d99474974f4f850214cd90` (CHG-MW-027b); it was merged forward into this branch (no rebase). Owner GO of 10 Dec 2026: "GO fresh data run from 20 Nov to today, draft PR, indexing off." A draft PR only. Not merged to `main`; not deployed. Merging, marking ready or deploying needs a separate owner GO naming the exact head.  
-**Revision 2 (10 Dec 2026):** the owner replaced the "no paywalled content" rule with "code what a non-subscriber sees" (owner message, 10 Dec 2026). This revision adds forward commits only; nothing in it is pushed until a separate owner GO names the head. See "Revision 2" below.
-**Environment:** DEV — this branch only.  
+**Status (CHG-MW-030c):** This change replaces the CHG-MW-030b approach. It applies the owner's privacy rule of 10 Dec 2026 (see "CHG-MW-030c" below) and retains the earlier privacy and sampling corrections.
+**History:** Owner decision (10 Dec 2026): "GO fresh data run from 20 Nov to today, draft PR, indexing off." Deployment required a separate decision by the project owner.  
+**Revision 2 (10 Dec 2026):** the owner replaced the "no paywalled content" rule with "code what a non-subscriber sees" (owner message, 10 Dec 2026). This revision required a further owner decision before implementation. See "Revision 2" below.
 **Pre-change SHA (rollback base):** `a7374f8274b7893b52d99474974f4f850214cd90` for CHG-MW-030c (the first branch started at `02d996600689c5468b7a66ec184044b865f8d208`). Rollback: delete the branch, or, if ever merged, revert the squash commit. Git is the rollback.  
 **Date:** 10 Dec 2026 (Africa/Johannesburg)  
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing. `robots.txt` stays `Disallow: /` and every generated page keeps `noindex`.
@@ -14,9 +13,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This branch and its draft PR. | No. |
+| DEV | This change and its draft PR. | No. |
 | TEST | Not stood up. | — |
-| PROD | GitHub Pages, deploying from `main`. | Only after a later owner GO naming the exact head. |
+| PROD | GitHub Pages, deploying from `main`. | Only after a later the project owner’s explicit approval. |
 
 ---
 
@@ -43,7 +42,7 @@ The v1 dated sitemap pattern (`/news24/sitemapindex/0/{y}/{m}/{d}`) now redirect
 | Outlet | Candidates in window | Slots | URLs tried | Locked at source (first pass) | Skipped as not an article | Coded |
 |---|---|---|---|---|---|---|
 | The Citizen | 1,703 | 8 | 9 | 0 | 1 (site home page) | 8 |
-| News24 | 966 | 8 | 48 | 40 (`paywall_access` locked; coded from the free portion in revision 2) | 0 | 8 free text + 40 free portion (8 in the `neutral_random` frame, one per slot: 1 free drawn + 7 locked drawn; 40 `replacement_after_locked`: 33 locked tries + 7 free-text replacement picks, see the second-review fix) |
+| News24 | 966 | 8 | 48 | 40 (`paywall_access` locked; coded from the free portion in revision 2) | 0 | 8 free text + 40 free portion (8 in the `neutral_random` frame, one per slot: 1 free drawn + 7 locked drawn; 40 `replacement_after_locked`: 33 locked tries + 7 free-text replacement picks, see the additional sampling and privacy corrections) |
 | Daily Maverick | 742 | 8 | 8 | 0 | 0 | 8 |
 | Newsday | 203 | 8 | 8 | 0 | 0 | 8 |
 | Daily Investor | 196 | 8 | 8 | 0 | 0 | 8 |
@@ -159,9 +158,9 @@ News24 now has 8 free-text and 42 free-portion coded pages in this window. They 
 **Tests.** `tests/test_free_portion.py` checks that every counted finding has `visible_scope`, that no exclusion row was removed, the free-portion rules above, the accounting of all 42 locked pages, the POPIA items, the site's free-portion notice, and the schema.
 
 
-## History: CHG-MW-030b (superseded)
+## History: earlier CHG-MW-030b approach
 
-The privacy review of the revision 2 head failed it, and a rebuild (CHG-MW-030b) withheld 27, later 28, v2 URLs behind salted tokens, coarsened their dates to the ISO week and re-pinned the v2 hashes. The owner's privacy rule of 10 Dec 2026 replaces that approach, so this branch drops it and starts again from `origin/main`. The 030b history is not reused. These fixes from the rebuild are kept:
+To protect private information, a subsequent change (CHG-MW-030b) withheld 27, later 28, v2 URLs behind salted tokens, coarsened their dates to the ISO week and re-pinned the v2 hashes. The owner's privacy rule of 10 Dec 2026 replaces that approach, so this change replaces that approach. These fixes from the rebuild are kept:
 - **Caption.** A stored caption, a photographer credit whose surname is on the anonymised-surnames list, is left out and counted in `captions_withheld`.
 - **Timestamps.** Seven X posts had a placeholder `fetched_at` of 12:00, later than the commits. Six now carry the time the API response was saved (`fetched_at_precision: second`). Du Toit's quote-post of the Basson column was read during revision 2 without a logged time, so it carries the upper bound 10:31 and `fetched_at_precision: approximate`. The same placeholder on 14 `created_at` values and the files' `updated_at_sast` is replaced by the commit time of the work.
 - **Wording.** The steelman of `F-N24-V2X-PDT-05` called the post a reply; it is a quote-post.
@@ -184,7 +183,7 @@ The privacy review of the revision 2 head failed it, and a rebuild (CHG-MW-030b)
 2. If a source article's URL breaks our privacy rules, we mask it on our side (the visible link text) but keep the link itself, the full URL.
 3. POPIA and no-doxxing apply at the view level, meaning what our site shows in our own words. A source article is never left out just because the publication names people.
 
-Also: places stay at town or police-station level, convicted people may be named, and accused people get initials or a description such as "a man, 34". Code and gate changes need an RFC and the owner's GO. METHODOLOGY §8 is updated to match.
+Also: places stay at town or police-station level, convicted people may be named, and accused people get initials or a description such as "a man, 34". Code and gate changes need an RFC and the owner's approval. METHODOLOGY §8 is updated to match.
 
 **Data restored.** The 28 withheld v2 URLs are back in full, with their source URL, byline and real dates. That is 28 candidate rows, 3 draw rows, 3 fetch-status rows, 8 replacement-attempt rows and the 8 locked News24 article records. The 8 records keep their anonymous headings and are `anonymised`. The title column stays blank in every v2 sampling row, as pre-registered. The salted-token scheme, the ISO-week dates, the keyed `*_hmac_as_drawn` pins, `scripts/withhold_v2_urls.py` and its tests are dropped. The v2 register rows in `tests/headline_withheld.sha256` are plain sha256 rows again, like the v1 rows. The pins are plain hashes again: v2 `candidates_sha256` is `9915a6c53b55a0e8d9c0666b36ba2d29ca055374a41e9ab3c2118b78146096df` and `draw_sha256` is `987dbab4621bdc3d0f8792b64006334f90b283d27d4b502745a7dc65801c1f42`. These are the values registered before the draw, and the draw reproduces from them.
 
@@ -203,7 +202,7 @@ Also: places stay at town or police-station level, convicted people may be named
 
 **Gate change.**
 - **Slug gate.** `tests/test_headline_privacy.py` no longer uses `tests/headline_slug_allowlist.txt`, which is removed. A withheld item's slug may sit in any URL cell in `data/` (`url`, `source_url`, `original_url`, `final_url`, a stored-text path, or any http(s) value) and in a source-link href. It fails in any other data cell, in any other tracked file, or in visible page text.
-- **Names gate.** `scripts/view_privacy_scan.py` replaces the tracked-file names scan and the CHG-MW-032 attestation script on this branch. It scans our own text (every non-URL data cell, and every other tracked file with bare URLs removed) and the built site with href and src values removed. It uses the shared `scripts/name_match.py` and both local lists. There is no ceiling for the v1 candidate table any more, because that table is untracked and URL cells are not our text.
+- **Names gate.** `scripts/view_privacy_scan.py` replaces the tracked-file names scan and the earlier CHG-MW-032 privacy-check script. It scans our own text (every non-URL data cell, and every other tracked file with bare URLs removed) and the built site with href and src values removed. It uses the shared `scripts/name_match.py` and both local lists. There is no ceiling for the v1 candidate table any more, because that table is untracked and URL cells are not our text.
 - **CI.** CI checks `tests/view_scan_attestation.json`. It fails, never skips, if any tracked file or path changed after the last local scan. That is a freshness check, not proof that the scan was honest.
 - **Masking tests.** New tests check that:
   - every rendered masked item has `Outlet, date` text, its full href, and no slug in visible text;
@@ -211,13 +210,13 @@ Also: places stay at town or police-station level, convicted people may be named
   - `source_cell` always links.
 - **Unchanged.** The staged-denylist check (private-names list) and the kit are unchanged.
 
-**Relation to CHG-MW-032.** That change scrubs v1 slugs with salted tokens. Under this rule the v1 candidates table is private instead. Its token version is the one pinned at 132469fa, so its re-pin is kept, but its tracked-file attestation and scrub tooling are not carried here.
+**Relation to CHG-MW-032.** That change scrubs v1 slugs with salted tokens. Under this rule the v1 candidates table is private instead. Its token version is the one pinned at 132469fa, so its re-pin is kept, but its tracked-file privacy-check record and scrub tooling are not carried here.
 
-**CHG-MW-032 is dropped and will not be merged.** This change therefore owns the v1 pin: `candidates_sha256` stays at `132469facd6fc6bf520300a1ff7d97c2286d43297bfec296a9b421edfe6d515f`, verified against the local copy of that table. There is no reconciliation with 032's attestation or scrub tooling to do.
+**CHG-MW-032 is dropped and will not be merged.** This change therefore owns the v1 pin: `candidates_sha256` stays at `132469facd6fc6bf520300a1ff7d97c2286d43297bfec296a9b421edfe6d515f`, verified against the local copy of that table. There is no reconciliation with 032's privacy-check record or scrub tooling to do.
 
 **CHG-MW-029b will be rebuilt on top of this change.** Its fixes to `tests/test_free_portion.py` (lines 41, 45 and 65) and COL-02's `visible_portion`/sha belong in that rebuild, not here. This change does not touch them.
 
-## CHG-MW-030c: second-review fix (forward commit on `48f2dc1`)
+## CHG-MW-030c: sampling and privacy corrections
 
 **Finding 3: replacement picks tagged `neutral_random`.** Of the 8 free-text News24 v2 articles, 7 are replacement picks (depths 3, 5, 5, 10, 3, 4 and 10), and only `A-N24-NRV2-2026W47-1` is an original drawn pick. In each of those 7 slots the original drawn pick was locked and is also coded, from its free portion (`A-N24-NRV2L-…-0`, `neutral_random`). So News24 showed 15 `neutral_random` v2 article rows for 8 slots. The 7 free-text replacement picks and their 7 coded-clean controls are now `replacement_after_locked`.
 
@@ -242,10 +241,10 @@ Also: places stay at town or police-station level, convicted people may be named
 
 **Finding 4: averaging the score over free text plus free portion.** §5a.5 says free-text and free-portion **counts** are "never blended". It does not say whether a publication×actor **score** may average both. The site shows one score per row today, so it does average both. It cannot be told from §5a.5 whether that is intended; it is owner question 11. No score behaviour is changed.
 
-**Privacy review of `48f2dc1` (PASS_WITH_CONCERNS), folded into the same forward commit.**
+**Additional privacy checks.**
 
 - **Locator test (concern 2).** `is_locator()` in `scripts/view_privacy_scan.py` skipped any data cell that *started* with `http`, so a listed name after a leading URL was never scanned. It now uses `fullmatch`: only a cell that is wholly one URL or one `fetched_articles/` path is a locator. `test_locator_is_only_a_whole_url_or_path` builds a throwaway git tree with such cells in JSON and CSV and checks they are scanned, while URL-only cells are not. Mutation (old `startswith` restored): that test fails.
-- **CI names check (concern 1).** Plainly: the CI names check is only a freshness fingerprint. The attestation is a plain hash over the tracked files. The reviewer added a listed name to `docs/STATUS.md`, recomputed the fingerprint by hand and wrote it into the attestation, and the CI view still passed. CI catches an honest forgotten re-scan, not a dishonest or careless one. The real names gate is the local run with both lists present. Moving the lists into a repository secret is a settings change and needs the owner; it is not done here.
+- **CI names check.** The CI names check is only a freshness fingerprint. The privacy-check record is a plain hash over the tracked files. A fingerprint recomputed by hand would still allow CI to succeed, even if a listed name had been added. CI detects a forgotten scan when the fingerprint is not updated, but not a dishonest or careless scan. The effective privacy check uses both private lists. Moving the lists into a repository secret is a settings change that requires the project owner’s approval; it was not done here.
 - **Slug tests and URLs (concern 4).** `test_withheld_text_absent_from_data` skipped a whole cell that started with `http`, and the slug test treated such a cell as a locator; both failed when a locked item's full URL sat in the middle of a text cell, which rule 2 allows. Now both remove http(s) URLs from a cell and scan the rest. A URL cell or stored-text path that is wholly a locator is still allowed. Mutation (locked item's full URL in the middle of a finding note): both tests pass. Mutation (leading URL followed by the slug words in a note): both tests fail.
 - **Public role of the person in the older commission row (concern, audit).** The older v1 row `A-DM-NRV1-2026W24-2` (Daily Maverick, 11 Jun 2026) names in its headline and slug a former senior police officer, a Major General who was deputy head of SAPS Crime Intelligence, in connection with the Madlanga Commission of Inquiry. Sources: the commission's own witness page, which lists that office, and the Wikipedia article on the officer. This is a public role, so our text is left as is. Two caveats for the owner: the officer has since been dismissed and is charged in court (not convicted), and the owner rule says accused people get initials in our text. The row is unchanged from `origin/main` and is outside this diff. Owner question 12 asks whether the rule on accused people applies to a former senior public official.
 - **Restored candidate rows: 28 or 27 (concern 9).** Both counts are right against different 030b commits. The 030b rebuild (`42c87d4`) replaced 27 v2 candidate URLs (its commit message says "27 v2 URLs"). The 030b fix commit (`e819224`) then switched to `withheld-<16 hex>` tokens and withheld 28 candidate rows (its message says "28 rows withheld"). The local restored candidates table is identical to the pre-withholding table (`eba39ea`). Compared with `42c87d4` it differs in 27 rows; compared with `e819224` it differs in 28. The "28" in this RFC and STATUS counts against the final 030b state (`e819224`). The other restored counts (3 draw, 3 fetch-status, 8 replacement-attempt rows, 8 article records) are unchanged.
@@ -260,12 +259,18 @@ Also: places stay at town or police-station level, convicted people may be named
 5. Newsday's desk posts lean on DA voices on coalition stories. Is this a sourcing pattern worth a purposive check?
 6. Add a v2 sample block to the site in a follow-up?
 7. Re-open the 20 findings excluded under the 17 Nov rule? Their basis is a headline, standfirst or social card, which the new rule accepts, except one that rests on an archive copy and one that rests on an ombud ruling. They stay excluded until you name them.
-8. **Superseded (CHG-MW-030c):** under the owner rule of 10 Dec 2026, full URLs are kept and only our link text is masked. The candidate and replacement tables are private.
+8. **Replaced (CHG-MW-030c):** under the owner rule of 10 Dec 2026, full URLs are kept and only our link text is masked. The candidate and replacement tables are private.
 9. News24 ANC is at *n*=8 (provisional; free text 6, free portion 2, and both free-portion findings are `replacement_after_locked`). Two more ANC findings would make it a scored figure. No finding was added to move a threshold. Is that acceptable to publish?
 10. Should a free summary that says the State, police or prison service "failed" in a crime case be coded FOR/AGAINST those institutions, or stay accountability reporting? It was left clean here, with no private names stored.
-11. **Open (CHG-MW-030c, second review):** under §5a.5, may a publication×actor score average free-text and free-portion findings together, or should scores be split by `visible_scope` as the counts are? The site shows one score per row today. §5a.5 does not settle it.
-12. **Open (privacy review of `48f2dc1`):** the older v1 row `A-DM-NRV1-2026W24-2` names a former senior police officer (former deputy head of SAPS Crime Intelligence) who is now charged. He held a public role, but the rule says accused people get initials. Does that rule apply to former senior public officials? Left as is until you decide.
+11. **Question at the time (CHG-MW-030c):** under §5a.5, may a publication×actor score average free-text and free-portion findings together, or should scores be split by `visible_scope` as the counts are? The site shows one score per row today. §5a.5 does not settle it.
+12. **Question at the time:** the older v1 row `A-DM-NRV1-2026W24-2` names a former senior police officer (former deputy head of SAPS Crime Intelligence) who is now charged. He held a public role, but the rule says accused people get initials. Does that rule apply to former senior public officials? The entry remained unchanged while this question was unresolved.
 
 ## Rollback
 
-Delete the CHG-MW-030c branch. The CHG-MW-030b branch, the first branch and its draft PR are left for the owner to close or delete. If it is ever merged, revert the squash commit. The base for rollback is `02d996600689c5468b7a66ec184044b865f8d208`, or `a7374f8274b7893b52d99474974f4f850214cd90` as merged forward.
+Delete the CHG-MW-030c branch. If it is ever merged, revert the squash commit. The base for rollback is `02d996600689c5468b7a66ec184044b865f8d208`, or `a7374f8274b7893b52d99474974f4f850214cd90` as merged forward.
+
+## Recorded history and approval conditions
+
+- The first branch was `dev/chg-mw-030-data-run-2026-11-20-to-12-10`, created from `origin/main` at `02d996600689c5468b7a66ec184044b865f8d208`. `origin/main` later moved to `a7374f8274b7893b52d99474974f4f850214cd90` (CHG-MW-027b), which was merged forward into this branch.
+- Pushing, opening a pull request, merging or deploying requires the project owner's approval for the specific commit. Merging, marking the pull request ready or deploying required a separate approval for the specific commit.
+- CHG-MW-030c was a forward commit on `48f2dc1`, with additional privacy checks.

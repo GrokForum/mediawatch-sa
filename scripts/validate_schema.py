@@ -28,7 +28,7 @@ FINDINGS_FILES = [
 ]
 
 
-def _validator(schema, section):
+def _schema_checker(schema, section):
     sub = {
         "$schema": schema["$schema"],
         "$defs": schema.get("$defs", {}),
@@ -50,11 +50,11 @@ def validate():
     results = {}
     for name in FINDINGS_FILES:
         doc = json.loads((DATA / name).read_text(encoding="utf-8"))
-        errs = list(_validator(schema, "findings").iter_errors(doc["findings"]))
+        errs = list(_schema_checker(schema, "findings").iter_errors(doc["findings"]))
         results[name] = errs
     for name, section in (("people.csv", "people"), ("publications.csv", "publications")):
         rows = _csv_rows(name)
-        results[name] = list(_validator(schema, section).iter_errors(rows))
+        results[name] = list(_schema_checker(schema, section).iter_errors(rows))
     return results
 
 

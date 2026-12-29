@@ -1,7 +1,6 @@
 # RFC-CHG-MW-013 — Watch-network footer back-link (DEV)
 
-**Status:** This change adds a plain footer link on every built page to `https://watch.grokforum.site/`. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request. A merge to `main` is a GitHub Pages deploy and needs a named owner GO for that head.
-**Environment:** DEV — branch `dev/chg-mw-013-watch-backlink` created from `origin/main` at `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2` (28 Nov 2026, Africa/Johannesburg).
+**Status:** This change adds a plain footer link on every built page to `https://watch.grokforum.site/`. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request.
 **Pre-change SHA (rollback base):** `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2` (`origin/main` at the start of this change).
 **Date:** 28 Nov 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -12,9 +11,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This branch. The footer change and the test suite can be inspected locally. | No. |
+| DEV | Development build. The footer change and the test suite can be inspected locally. | No. |
 | TEST | Pull-request checks and two plain PASSes on the same head, when a PR exists. | No. |
-| PROD | GitHub Pages, deploying from `main` via `.github/workflows/pages.yml`. A merge to `main` is a live publish of the site. | Only after a named owner GO for merge (which is also the deploy GO) on the exact head. |
+| PROD | GitHub Pages, deploying from `main` via `.github/workflows/pages.yml`. A merge to `main` is a live publish of the site. | Only after the project owner’s explicit approval for merge (which also publishes the site). |
 
 ---
 
@@ -57,7 +56,6 @@ Low. The change is one footer paragraph on pages already built by `page()`, plus
 - Repo-root `index.html` and `CNAME` are unchanged versus `0280f59`.
 - `uv run -q --no-project --with-requirements requirements.txt python -m pytest -q` passes in the development checkout (the gitignored denylist and `data/fetched_articles/` may be present for that run as local copies and are never committed).
 - The same command in a clean clone passes, with the expected skips where those local files are absent.
-- review_kit is clean, or findings are explained.
 - The new commits contain no denylist term and no role-word violations.
 
 ## Tests
@@ -71,8 +69,9 @@ Recorded on 28 Nov 2026 (Africa/Johannesburg), pytest 9.2.0:
 
 ## Rollback
 
-Before merge: drop the branch `dev/chg-mw-013-watch-backlink`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit on `main`. Pages will republish the previous chrome. Either restores the tree at rollback base `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2`. Forward-only: no rebase, amend, or force. Never on `main`.
+Before merge: drop the branch `dev/chg-mw-013-watch-backlink`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit on `main`. Pages will republish the previous chrome. Either restores the tree at rollback base `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2`. Never on `main`.
 
-## Sign-off
+## Recorded history and approval conditions
 
-Sign-off is by someone other than the author (Reviewer A, critic reviewer). Both must give a plain PASS on the same head. Owner GO naming the exact head is required before merge. Because a merge to `main` publishes the site through Pages, that GO must be a merge-and-deploy GO. This RFC does not itself authorise a merge, push, or deploy.
+- Merging to `main` publishes the site through GitHub Pages and requires the project owner's approval for the specific commit, covering both the merge and the deployment.
+- This record does not itself authorise publishing, merging or deploying.

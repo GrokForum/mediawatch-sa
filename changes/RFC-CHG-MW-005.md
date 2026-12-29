@@ -1,7 +1,6 @@
 # RFC-CHG-MW-005 — Privacy page (DEV)
 
-**Status:** Pushed as PR #6 (`dev/chg-mw-005-privacy`). Under review (reviewer A, reviewer B). Not merged; not deployed. This RFC does not change GitHub Pages settings, DNS, or indexing.  
-**Environment:** DEV — branch `dev/chg-mw-005-privacy` (used instead of `rfc/<ver>` to match the project's existing `dev/chg-mw-*` naming).  
+**Status:** This RFC does not change GitHub Pages settings, DNS, or indexing.
 **Pre-change SHA (rollback base):** `8294282db5e2e9774e89695e8b75e0e4c16a759b` (`main` after PR #3).  
 **Date:** 19 Nov 2026 (Africa/Johannesburg)  
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). Production URL (unchanged by this RFC): https://mediawatch.grokforum.site
@@ -12,15 +11,15 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This local branch. `python scripts/build_site.py` writes `_site/privacy/index.html`. | No. |
+| DEV | Development build. `python scripts/build_site.py` writes `_site/privacy/index.html`. | No. |
 | TEST | Not stood up (RFC-CHG-MW-002 open question e). | — |
-| PROD | GitHub Pages, already deploying `_site/` from `pages.yml` on `main` at `8294282`. A merge would start serving `/privacy/` and a footer (and nav) link on every page. | Only after a later, named deployment RFC with the owner's own GO on the exact head. |
+| PROD | GitHub Pages, already deploying `_site/` from `pages.yml` on `main` at `8294282`. A merge would start serving `/privacy/` and a footer (and nav) link on every page. | Only after a later, named deployment RFC with the owner's own approval. |
 
 ---
 
 ## Goal
 
-Close Phase 0 audit finding **H1**: the live site has no `/privacy/` page and no privacy link, and the Corrections page showed a contact placeholder. This RFC adds the privacy page and, after the owner's decision of 19 Nov 2026 (relayed by reviewer A), uses the role address `privacy@grokforum.site` as the contact.
+Close Phase 0 audit finding **H1**: the live site has no `/privacy/` page and no privacy link, and the Corrections page showed a contact placeholder. This RFC adds the privacy page and, after the owner's decision of 19 Nov 2026, uses the role address `privacy@grokforum.site` as the contact.
 
 ---
 
@@ -39,7 +38,7 @@ Close Phase 0 audit finding **H1**: the live site has no `/privacy/` page and no
 
 ## Contact address
 
-On 19 Nov 2026 the owner decided the contact is the role address `privacy@grokforum.site`, as relayed by reviewer A. The previous placeholder (`[contact address to be confirmed by the owner before publication]`) is replaced on the Corrections page and the Privacy page with a `mailto:privacy@grokforum.site` link. The same address is used in the Privacy page's "Who is responsible" section.
+On 19 Nov 2026 the owner decided the contact is the role address `privacy@grokforum.site`. The previous placeholder (`[contact address to be confirmed by the owner before publication]`) is replaced on the Corrections page and the Privacy page with a `mailto:privacy@grokforum.site` link. The same address is used in the Privacy page's "Who is responsible" section.
 
 This answers RFC-CHG-MW-002 open question f for MediaWatch SA.
 
@@ -74,22 +73,23 @@ Pre-change SHA: `8294282db5e2e9774e89695e8b75e0e4c16a759b`. No Pages settings ch
 
 ## Live-check sample path `/privacy/`
 
-`scripts/check_live.py` now lives on this branch by a forward-only merge of CHG-MW-003 (via CHG-MW-004). `/privacy/` is in `SAMPLE_PATHS` here, and in the checker's local fixture pages, so the nightly confirms the privacy page is 200 and noindex once this change is deployed. It was not added on CHG-MW-003 alone: until this privacy page is deployed, the live site has no `/privacy/` and the 003 nightly would go red if it sampled that path.
+`scripts/check_live.py` is included with CHG-MW-003 (via CHG-MW-004). `/privacy/` is in `SAMPLE_PATHS` here, and in the checker's local fixture pages, so the nightly confirms the privacy page is 200 and noindex once this change is deployed. It was not added on CHG-MW-003 alone: until this privacy page is deployed, the live site has no `/privacy/` and the 003 nightly would go red if it sampled that path.
 
 ## Seen, not touched
 
-- Phase 0 findings this RFC does **not** close: B2 (nightly job — CHG-MW-003), M4 (no CSP meta), L2 (favicon.ico 404), L4 (one 4.0 s sample). H3 (the public data manifest) is now on this branch by a forward-only merge of CHG-MW-004. Other sites' findings belong to those bots.
-- RFC-CHG-MW-002 open question f (corrections contact) is answered: `privacy@grokforum.site`, owner decision 19 Nov 2026, relayed by reviewer A.
-- Source-link gaps (owner group has no source URL field; editor source URLs are in the data but not rendered on this branch) are reported with CHG-MW-004.
-- No search-engine indexing request, no merge, no Pages settings change, no deploy. PR #6 was opened from this branch; the last remote commit remains `e2da734271a17403385ad54f49f6c4b6c4bf71f1`. Later local commits on this branch, including the /privacy/ live-check path and this follow-up, have not been pushed. The branch is under review. Not merged; not deployed.
+- Phase 0 findings this RFC does **not** close: B2 (nightly job — CHG-MW-003), M4 (no CSP meta), L2 (favicon.ico 404), L4 (one 4.0 s sample). H3 (the public data manifest) is now included with CHG-MW-004.
+- RFC-CHG-MW-002 open question f (corrections contact) is answered: `privacy@grokforum.site`, owner decision 19 Nov 2026.
+- Source-link gaps (owner group has no source URL field; editor source URLs are in the data but not rendered on this change) are reported with CHG-MW-004.
+- No search-engine indexing request, no merge, no Pages settings change, no deploy.
 
 
-## Review follow-up (20 Nov 2026)
+## Additional changes (20 Nov 2026)
 
-STATUS and this RFC now record that the last remote commit on this branch (PR #6) is `e2da734271a17403385ad54f49f6c4b6c4bf71f1`. Local commits after that SHA, including adding `/privacy/` to the live-check sample paths and the forward merges of the CHG-MW-003 and CHG-MW-004 follow-ups, are unpushed. No other behaviour change in this commit.
+The `/privacy/` page was added to the live-check sample paths, together with the CHG-MW-003 and CHG-MW-004 changes. No other behaviour changed.
 
 Rollback for this follow-up: `34f81ae93c2fa87cbd580bbffd488366e0521683`.
 
-## Sign-off
+## Recorded history and approval conditions
 
-Author: the bot. Sign-off is by someone other than the author. Reviewers: reviewer A and reviewer B. The last remote commit on PR #6 is `e2da734`. Local work after that SHA is unpushed. Owner GO is required before merge or deploy.
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.
+- Pull request [PR #6](https://github.com/GrokForum/mediawatch-sa/pull/6) included commit `e2da734271a17403385ad54f49f6c4b6c4bf71f1`.

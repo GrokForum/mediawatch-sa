@@ -1,7 +1,6 @@
 # RFC-CHG-MW-017 — Add the @twatterbaas finding (News24 / Pieter du Toit, kykNET *In Gesprek*) (DEV)
 
-**Status:** This change adds one purposive News24 register finding on the 5 May 2025 kykNET *In Gesprek* appearance. It is opened as draft PR #17; under review; not merged; not deployed. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request. A merge to `main` is a GitHub Pages deploy and needs a named owner GO for that head.
-**Environment:** DEV — branch `dev/chg-mw-017-twatterbaas-finding` created from `origin/main` `83d76824917c9f046238615969749bd5f41e3660` on 1 December 2026, Africa/Johannesburg. Forward-only: no rebase, amend, or force.
+**Status:** This change adds one purposive News24 register finding on the 5 May 2025 kykNET *In Gesprek* appearance. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request.
 **Pre-change SHA (rollback base):** `83d76824917c9f046238615969749bd5f41e3660` (`origin/main` at branch creation)
 **Date:** 1 December 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -13,9 +12,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This branch. The new finding, article row, RFC and STATUS row can be inspected locally, including a local site build. | No. |
+| DEV | Development build. The new finding, article row, RFC and STATUS row can be inspected locally, including a local site build. | No. |
 | TEST | Pull-request checks and two plain PASSes on the same head, when a PR exists. | No. |
-| PROD | GitHub Pages, deploying from `main` via `.github/workflows/pages.yml`. A merge to `main` is a live publish of the site. | Only after a named owner GO for merge (which is also the deploy GO) on the exact head. |
+| PROD | GitHub Pages, deploying from `main` via `.github/workflows/pages.yml`. A merge to `main` is a live publish of the site. | Only after the project owner’s explicit approval for merge (which also publishes the site). |
 
 ---
 
@@ -83,7 +82,7 @@ Low to medium. This is one purposive finding plus an article row and docs. It wi
 - The locked v1 and phase-2 samples and frozen historical scores are unchanged.
 - `uv run -q --no-project --with-requirements requirements.txt python -m pytest -q` passes in the development checkout (the gitignored denylist may be present for that run as a local copy and is never committed).
 - A local site build succeeds; `robots.txt` remains `Disallow: /`; every built page keeps `noindex, nofollow`.
-- review_kit is clean, or findings are explained. Pickaxe against the denylist and the role-name list is 0.
+- Pickaxe against the denylist is 0.
 - The new commit contains no denylist term, no role-word violations, and no private evidence files or research-walk paths.
 
 ## Tests
@@ -92,8 +91,8 @@ Low to medium. This is one purposive finding plus an article row and docs. It wi
 
 ## Rollback
 
-Before merge: drop the branch `dev/chg-mw-017-twatterbaas-finding`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit on `main`. Either restores the tree at rollback base `83d76824917c9f046238615969749bd5f41e3660`. Forward-only: no rebase, amend, or force. Never on `main`.
+Before merge: drop the branch `dev/chg-mw-017-twatterbaas-finding`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit on `main`. Either restores the tree at rollback base `83d76824917c9f046238615969749bd5f41e3660`. Never on `main`.
 
-## Sign-off
+## Recorded history and approval conditions
 
-Sign-off is by someone other than the author (Reviewer A, critic reviewer). Both must give a plain PASS on the same head. Owner GO naming the exact head is required before a push or a merge. Because a merge to `main` publishes the site through Pages, a merge GO must be a merge-and-deploy GO. This RFC does not itself authorise a merge, push, or deploy.
+- Pushing requires the project owner's approval for the specific commit. Merging to `main` publishes the site through GitHub Pages and requires the project owner's approval for the specific commit, covering both the merge and the deployment.

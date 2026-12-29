@@ -1,4 +1,4 @@
-"""CHG-MW-040 review fixes: hidden free-portion content, publisher terms and RFC wording."""
+"""CHG-MW-040: hidden free-portion content, publisher terms and RFC wording."""
 import json
 import re
 import sys

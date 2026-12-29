@@ -2,7 +2,7 @@
 
 **Status:** DRAFT FOR OWNER APPROVAL (docs only; no collector or scoring code implemented).
 **Date:** 29 December 2026 (Africa/Johannesburg).
-**Change:** CHG-MW-039 (project-manager recommendation, 29 Dec 2026). This draft takes effect only with the owner's explicit GO naming it.
+**Change:** CHG-MW-039 (proposal, 29 Dec 2026). This draft takes effect only with the owner's explicit approval naming it.
 **Scope:** Broadcasters' news sites and broadcast clips: **eNCA** (`enca`), **SABC News** (`sabc_news`), and **Newzroom Afrika** (`newzroom_afrika`).
 
 ---

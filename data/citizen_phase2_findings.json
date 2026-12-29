@@ -7,8 +7,8 @@
     "publication": "citizen",
     "created_at_sast": "2026-11-20T21:20:00+02:00",
     "updated_at_sast": "2026-12-22T22:15:00+02:00",
-    "scope": "Locked neutral_random_v1 draw (algorithm_id neutral_random_v1), 60 slots. Phase 2: findings are visible; outlet and per-actor scores are not published until the owner signs off that the pilot has been reviewed.",
-    "popia": "PASS draft: public journalists and public figures in their public role only; private people unnamed.",
+    "scope": "Locked neutral_random_v1 draw (algorithm_id neutral_random_v1), 60 slots. Second sample: findings are visible; outlet and per-actor scores are not published until the project owner approves publication of the initial sample scores.",
+    "popia": "Draft privacy conditions: public journalists and public figures in their public role only; private people unnamed.",
     "chg_mw_010": {
       "algorithm_id": "neutral_random_v1",
       "window": "2026-05-01/2026-11-20",

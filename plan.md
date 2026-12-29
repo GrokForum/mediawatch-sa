@@ -44,7 +44,7 @@ This file is the hub. Supporting artefacts:
 | TimesLIVE | EN | Arena Holdings — Established |
 | Sunday Times | EN | Arena Holdings — Established |
 | Mail & Guardian | EN | Independent (Karjieker / Fakude post-MDIF) — Established |
-| City Press | EN | Media24 — **ceased print 10 May 2026**; archive through that date counts in window (*Cavus default*) |
+| City Press | EN | Media24 — **ceased print 10 May 2026**; archive through that date counts in window (*Initial method default*) |
 | Business Day | EN | Arena Holdings — Established |
 | eNCA | EN | eMedia Investments — Established |
 | SABC News | EN/multi | SABC (public) — Established |
@@ -62,7 +62,7 @@ Editors-in-chief and source URLs: see `data/publications.csv` (date_checked 2026
 
 ### Actors in scope (first window)
 
-AfriForum, Solidarity, SAAI, ANC, DA, EFF, MK Party, GNU partners as named, Trump / US government, COSATU (when used as framing parallel). Expand only with owner sign-off.
+AfriForum, Solidarity, SAAI, ANC, DA, EFF, MK Party, GNU partners as named, Trump / US government, COSATU (when used as framing parallel). Expand only with owner approval.
 
 ### Sampling method (reproducible)
 
@@ -71,7 +71,7 @@ AfriForum, Solidarity, SAAI, ANC, DA, EFF, MK Party, GNU partners as named, Trum
 1. **Query construction (per outlet, per month May–Oct 2026):**  
    site search / outlet archive for each actor keyword set, e.g.  
    `AfriForum OR Solidarity OR "AfriSol" OR AfriMAGA` · `Trump AND (South Africa OR AGOA OR Afrikaner)` · `DA AND (GNU OR Cabinet)` · party names as exact.  
-2. **Inclusion:** news, analysis, investigations, editorials and named columns under the outlet brand. Exclude pure wire reprints unless the outlet adds framing (headline, standfirst, bullets).  
+2. **Inclusion:** news, analysis, investigations, editorials and named columns under the outlet brand. Exclude pure news-agency reprints unless the outlet adds framing (headline, standfirst, bullets).  
 3. **Stratified draw:** for each outlet×month, take up to **12** hits: prefer politics / national desk; if >12, sample every *k*-th by publish time so early/late month are covered. Cap **60 articles per outlet** for the 6-month pilot (~10/month).  
 4. **Public posts:** for named editors/writers in `people.csv`, pull posts in the window that mention actors or loaded labels; code as `public_posts` (same finding schema). Press Code / social guidance applies as context, not as a finding by itself.  
 5. **Double-read:** 10% of findings get a second coder; disagreement → escalate (no silent average).  
@@ -163,7 +163,7 @@ Bios on X name News24 (Proven, X API 5 Nov 2026).
 - **Quotes:** NYT breaking post on Democrats capturing Senate control (id 2117842738288738621).  
 - **Metrics (5 Nov 2026 fetch):** ~57.1k views, 984 likes, 237 reposts, 308 replies.  
 - **Coded findings (draft):**  
-  - Actor tagging under Cavus default: Post A lacks AGOA/memo/delegation context → prefer **`unspecified (AfriMAGA)`** unless paired with Case 1 context; first names kept as quoted, never resolved. Direction **AGAINST** — Driver **loaded_label** — label existence **Proven**.  
+  - Actor tagging under the initial method default: Post A lacks AGOA/memo/delegation context → prefer **`unspecified (AfriMAGA)`** unless paired with Case 1 context; first names kept as quoted, never resolved. Direction **AGAINST** — Driver **loaded_label** — label existence **Proven**.  
   - Actor **Trump / US government** — Direction **AGAINST** (celebrating midterm rebuke as "tide has turned") — Driver **framing** — Opinion; factual midterm outcome separate (**Established** via quoted NYT item, not re-audited here).
 
 ### Post B — du Toit, "AfriMAGA made a bet…" (Basson reposted)
@@ -216,26 +216,26 @@ Ownership line from same seed (Established except IOL share sizes): IOL / EWN / 
 
 ## 6. Locked defaults and remaining owner questions
 
-### Cavus defaults (applied 5 Nov 2026; owner may override)
+### Initial method defaults (applied 5 Nov 2026; the project owner may change these)
 
-1. **Scale:** −2…+2 per actor, with current driver weights. — *Cavus default, 5 Nov 2026 (owner may override)*
-2. **Sample sizes:** ≥10 findings → score; 5–9 → provisional; under 5 → findings only, no score. — *Cavus default, 5 Nov 2026 (owner may override)*
-3. **Reposts:** own amplification finding against the reposter, linked to the original; **adds no weight to the original**. — *Cavus default, 5 Nov 2026 (owner may override)*
-4. **AfriMAGA:** tag AfriForum/Solidarity only when context shows who is meant (AGOA, Washington memo, named delegation); set `target_inferred=true` and quote the context line; else actor = `unspecified (AfriMAGA)`. — *Cavus default, 5 Nov 2026 (owner may override)*
-5. **City Press:** keep archive to **10 May 2026**, flagged ceased print; counts in window. — *Cavus default, 5 Nov 2026 (owner may override)*
-6. **First names:** keep exactly as quoted; never match to real people. — *Cavus default, 5 Nov 2026 (owner may override)*
+1. **Scale:** −2…+2 per actor, with current driver weights. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+2. **Sample sizes:** ≥10 findings → score; 5–9 → provisional; under 5 → findings only, no score. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+3. **Reposts:** own amplification finding against the reposter, linked to the original; **adds no weight to the original**. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+4. **AfriMAGA:** tag AfriForum/Solidarity only when context shows who is meant (AGOA, Washington memo, named delegation); set `target_inferred=true` and quote the context line; else actor = `unspecified (AfriMAGA)`. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+5. **City Press:** keep archive to **10 May 2026**, flagged ceased print; counts in window. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+6. **First names:** keep exactly as quoted; never match to real people. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
 
 ### Still open
 
-1. Cassian's News24 bias meter seed: present at `seed/cassian-news24-bias-meter.md` (gitignored). **Reference only** — 0 findings imported; **not** used as lean inputs (`docs/CROSSCHECK_CASSIAN.md`).
+1. External News24 bias meter: retained privately. **Reference only** — 0 findings imported; **not** used as lean inputs (`docs/CROSSCHECK_EXTERNAL_NEWS24.md`).
 2. Whether publication roll-up should mean findings or mean of article-means (METHODOLOGY still defaults to mean of findings).
 
 ---
 
 ## 7. Immediate next steps
 
-1. Owner sign-off on open questions above.  
-2. ~~Drop Cassian bias-meter export into `seed/` and map columns → schema.~~ Done as reference-only; do **not** map into findings or lean_scores.  
+1. owner approval on open questions above.  
+2. ~~Assess the external News24 bias meter and map columns → schema.~~ Done as reference-only; do **not** map into findings or lean_scores.  
 3. Re-fetch URLs for AGOA notes #1–4, #6 (in/near window) and promote from leads to full findings.  
 4. Begin May–Oct 2026 News24 article sample on AfriForum / Solidarity / US–SA.  
 5. Stand up SQLite from `schema.sql` and load CSVs + pilot JSON.
@@ -248,5 +248,5 @@ Ownership line from same seed (Established except IOL share sizes): IOL / EWN / 
 - Map: `data/actor_axis_map.csv` (cite platforms; mark contested; AfriForum / MK / GNU hard)
 - Draft scores: `data/lean_scores_draft.json` (News24 + Basson/du Toit/Cowan, Daily Investor, Newsday)
 - Schema: `lean_scores` / `lean_score_runs` — never mixed with primary `scores`
-- Cassian seed: reference only; not lean input
-- Everything remains draft; **do not git push** until owner says so
+- External News24 bias meter: reference only; not lean input
+- The site remains a draft; publication requires the project owner’s approval.

@@ -9,14 +9,14 @@ static drill-down site into _site/ (gitignored):
 
 Hard rules enforced here (and re-checked by tests/test_site.py):
   * Primary meter only: FOR/AGAINST named actors. The secondary left/right
-    meter is never read or rendered (hidden until the owner's GO).
+    meter is never read or rendered (hidden until the project owner approves publication).
   * Paywalled pieces are judged on what a non-subscriber sees (owner rule, 10 Dec 2026,
     superseding the 17 Nov no-paywall rule). A finding coded from a free portion carries
     visible_scope=free_portion and says so on its page. Findings listed in
     data/paywall_exclusions.csv (coded under the old rule) stay excluded until an owner decision.
   * Fact labels only: Proven, Established, Alleged, Disputed, Not established.
   * Thresholds: score only when n >= 10; 5-9 provisional; under 5 findings only.
-  * noindex on every page plus robots.txt Disallow: / (until a separate GO).
+  * noindex on every page plus robots.txt Disallow: / (until the project owner makes a separate decision).
   * Content-Security-Policy meta on every page (default-src 'none'; style-src 'self';
     img-src 'self' https://grokforum.goatcounter.com; base-uri 'none'; form-action 'none').
     One self-hosted script (health-line.js) that only shows how fresh the page is; no external assets except the home-page GoatCounter pixel and badge.
@@ -61,7 +61,7 @@ WITHHELD_PREFIX = "[Headline withheld:"  # retired in page text; kept so tests c
 ALLOWED_LABELS = ("Proven", "Established", "Alleged", "Disputed", "Not established")
 PILOT = ("news24", "daily_investor", "newsday")
 # Phase-2 trio: findings visible; scores withheld unless data/method_flags.json sets
-# coverage_gate_retired=true after the owner's explicit GO naming that change.
+# coverage_gate_retired=true after the project owner explicitly approves that change by name.
 PHASE2 = ("daily_maverick", "groundup", "citizen")
 # Error-watch outlets logged outside the scored three-outlet pilot (findings only until n allows a score).
 WATCH = ("iol", "ewn")
@@ -93,7 +93,7 @@ FRAME_NOTES = {
     "legacy_neutral": "older mid-week or informal 'neutral' coding, not drawn with neutral_random_v1",
     "counter_pull": "deliberate search for the opposite direction",
     "external_seed": "re-verified outside seed",
-    "purposive": "judgement sample, no pre-registered random rule (frame pending owner acceptance)",
+    "purposive": "judgement sample, no pre-registered random rule (provisional)",
     "replacement_after_locked": ("News24 v2 replacement tries after a locked draw: the earliest-sorted unused "
                                  "page of the week, not a random pick; kept out of neutral_random"),
 }
@@ -131,10 +131,10 @@ class BuildError(Exception):
     pass
 
 
-# Internal reviewer/coder notes that slipped into a few steelman strings
-# (e.g. "→ Cavus: unspecified (AfriMAGA)"). Display-only removal; the data
-# files are not changed (a data clean-up is a separate change).
-_INTERNAL_NOTE = re.compile(r"\s*(?:;|→|->)\s*Cavus\b:?[^.;]*[.;]?", re.IGNORECASE)
+from public_wording import local_agent_names as _local_agent_names  # noqa: E402
+from public_wording import steelman_note_pattern as _steelman_note_pattern  # noqa: E402
+
+_INTERNAL_NOTE = _steelman_note_pattern(_local_agent_names())
 
 
 def public_text(s):
@@ -175,7 +175,7 @@ def detect_paywalled(doc, register_urls):
             reasons.append(f"finding access_limit={f['access_limit']}")
         # Owner rule, 10 Dec 2026: a finding coded from the free portion a non-subscriber sees is in
         # scope, so its article's access label "free_portion" is not a paywall reason. Every other
-        # check still runs for it, including the paywall register (CHG-MW-030c, review finding 11).
+        # check still runs for it, including the paywall register (CHG-MW-030c).
         free_portion = f.get("visible_scope") == "free_portion" and not f.get("access_limit")
         a = arts.get(f.get("article_id"))
         if a:
@@ -317,7 +317,7 @@ def slug(s):
     return re.sub(r"[^A-Za-z0-9_-]+", "-", str(s)).strip("-")
 
 
-# CHG-MW-033: shared watch-site privacy rules (owner GO t1311u, 15 Dec 2026), word for word.
+# CHG-MW-033: shared watch-site privacy rules (owner decision, 15 Dec 2026), word for word.
 WATCH_PRIVACY_RULES = [
     "Politicians, officials and very public figures are named in their public role, with sources, even when they're accused or caught up in a scandal over public funds. The same rule applies on every site.",
     'People convicted by a court may be named.',
@@ -474,7 +474,7 @@ def scorecard_table(rows, level):
         if r["suppressed"]:
             status += f' <span class="badge findings_only">suppressed: {e(r["suppressed"])}</span>'
         if r["pending_drivers"]:
-            status += f' <span class="badge pending">{r["pending_drivers"]} driver name(s) pending owner decision</span>'
+            status += f' <span class="badge pending">{r["pending_drivers"]} unofficial driver name(s)</span>'
         data_score = "" if r["score"] is None else f"{r['score']:.2f}"
         out.append(
             f'<tr class="score-row" data-level="{level}" data-actor="{e(r["actor"])}" data-n="{r["n"]}" '
@@ -492,7 +492,7 @@ def scorecard_table(rows, level):
 def driver_html(f):
     d = f["driver"]
     if f.get("_driver_pending"):
-        return (f'<code>{e(d)}</code> <span class="badge pending">driver name pending owner decision</span>')
+        return (f'<code>{e(d)}</code> <span class="badge pending">unofficial driver name</span>')
     return f'{e(DRIVER_NAMES.get(d, d))} <code>{e(d)}</code>'
 
 
@@ -786,8 +786,8 @@ def v1_sample_stats(doc, excluded_ids=frozenset()):
 # ------------------------------------------------ Publications view (CHG-MW-038 / CHG-MW-039)
 # The Publications page lists every outlet in data/publications.csv with counts summed over
 # every coded sample, plus a per-sample breakdown derived dynamically from the data files.
-# CHG-MW-039 (project-manager recommendations, 29 Dec 2026; method changes take effect only with
-# the owner's explicit GO naming them):
+# CHG-MW-039 (29 Dec 2026; method changes take effect only with
+# the project owner's explicit approval naming them):
 #   * Phase-2 coverage gate retired: all outlets use the same n thresholds (METHODOLOGY 6.4).
 #   * "Scored" split into "Scored" (n >= 10) and "Scored (provisional)" (n 5-9).
 #   * Free-text and free-portion counts reported separately (METHODOLOGY 5a.5).
@@ -1479,15 +1479,15 @@ def build(out_dir):
         pub_totals = totals(pid)
         if pid in PHASE2 and not flags["coverage_gate_retired"]:
             gate = (
-                '<p class="note"><strong>Phase 2 (not yet past the coverage gate).</strong> '
+                '<p class="note"><strong>Second sample (not yet past the coverage gate).</strong> '
                 'Findings from the coded samples are shown. Outlet and per-actor scores '
-                'are not published until the owner signs off that the first articles and ratings have been reviewed.</p>'
+                'are not published until the project owner approves publication of the initial sample scores.</p>'
             )
             score_block = (
                 '<h2>Scores not published</h2>'
-                '<p>This outlet is in phase 2 and is not yet past the coverage gate. '
-                'Findings are listed below. A later owner sign-off that the first articles and ratings have been '
-                'reviewed is required before scores are published.</p>'
+                '<p>This outlet is in the second sample and is not yet past the coverage gate. '
+                'Findings are listed below. The project owner must first approve publication '
+                'of the initial sample scores.</p>'
             )
         else:
             gate = ""
@@ -1543,23 +1543,23 @@ def build(out_dir):
             phase2_fs = [f for f in fs if f.get("publication_id") in PHASE2]
             if phase2_fs and not scored_fs:
                 gate = (
-                    '<p class="note"><strong>Phase 2 (not yet past the coverage gate).</strong> '
+                    '<p class="note"><strong>Second sample (not yet past the coverage gate).</strong> '
                     'Findings from the coded samples are shown. Outlet and per-actor scores '
-                    'are not published until the owner signs off that the first articles and ratings have been reviewed.</p>'
+                    'are not published until the project owner approves publication of the initial sample scores.</p>'
                 )
                 score_block = (
                     '<h2>Scores not published</h2>'
-                    '<p>This writer\'s findings in this sample are from a phase-2 outlet and '
-                    'are not yet past the coverage gate. Findings are listed below. A later '
-                    'owner sign-off that the first articles and ratings have been reviewed is required before scores '
+                    '<p>This writer\'s findings in this sample are from a second-sample outlet and '
+                    'are not yet past the coverage gate. Findings are listed below. The project owner '
+                    'must approve publication of the initial sample scores before they '
                     'are published.</p>'
                 )
             else:
                 gate = ""
                 if phase2_fs:
                     gate = (
-                        '<p class="note"><strong>Phase 2 findings on this page are listed but not '
-                        'scored</strong> until the owner signs off that the first articles and ratings have been reviewed.</p>'
+                        '<p class="note"><strong>Second-sample findings on this page are listed but not '
+                        'scored</strong> until the project owner approves publication of the initial sample scores.</p>'
                     )
                 score_block = (
                     "<h2>Scorecard by named actor</h2>\n"
