@@ -5829,7 +5829,7 @@
       "fact_label": "Proven",
       "steelman_for": "Assistant editor amplifying a peer commentator on lobbying consequences.",
       "steelman_against": "RT endorses manufactured-victimhood causal blame.",
-      "evidence_notes": "Repost coding rule.",
+      "evidence_notes": "Repost coding rule. The repost counts against the reposter only and adds no weight to the original post.",
       "byline": "Pieter Du Toit",
       "weight": 1,
       "signed_score": -1,

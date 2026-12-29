@@ -1,5 +1,5 @@
 {
-  "description": "Generic wording rules for published pages, repository files and displayed analysis. Specific names, if any, are supplied separately by an uncommitted local file.",
+  "description": "Generic wording rules for published pages, repository files and displayed analysis. Specific names are checked against committed hashes or an optional uncommitted local file.",
   "case_insensitive": [
     "\\b(?:re-?)?reviewers?\\b",
     "\\bmust[- ]fix(?:es)?\\b",
@@ -11,6 +11,7 @@
     "\\bround[ -]?\\d+\\b",
     "\\b(?:fix|wording|drafting|approval) rounds?\\b",
     "\\bsign[- ]?off\\b",
+    "\\bsign(?:s|ed|ing)[- _]?off\\b",
     "\\bproject[ -]managers?\\b",
     "\\bvia (?:the )?PM\\b",
     "\\bPM (?:decision|recommendation|approval|ruling)s?\\b",
@@ -56,20 +57,16 @@
   ],
   "steelman_note_prefixes": [
     "(?:the\\s+)?(?:privacy\\s+|independent\\s+|internal\\s+)?reviewers?(?:\\s+[A-Z]\\b)?(?:['’]s)?\\b",
-    "PM(?:\\s+(?:decision|recommendation|approval|note))?s?\\b",
-    "project[ -]manager(?:\\s+(?:decision|recommendation|note))?s?\\b",
+    "PM(?:s)?(?:\\s+(?:decision|recommendation|approval|ruling|note)s?\\b|:)",
+    "project[ -]manager(?:s)?(?:\\s+(?:decision|recommendation|approval|note)s?\\b|:)",
     "(?:subject\\s+to\\s+)?(?:the\\s+)?(?:project\\s+)?owner(?:['’]s)?\\s+(?:override|approval|decision)\\b",
     "must[- ]fix(?:es)?\\b",
     "(?:internal|coding|drafting|review)\\s+(?:note|comment|round|fix)s?\\b",
     "(?:review|fix|wording)\\s+round(?:\\s+\\d+)?\\b",
-    "(?:TODO|FIXME|NOTE)\\b",
-    "(?:pending|awaiting)\\s+(?:the\\s+)?(?:project\\s+)?owner(?:['’]s)?(?:\\s+decision)?\\b"
+    "(?:pending|awaiting)\\s+(?:the\\s+)?(?:project\\s+)?owner(?:['’]s)?(?:\\s+decision)?\\b",
+    "(?:TODO|FIXME|NOTE)\\s*:?\\s*(?:(?:internal|coding|drafting|review)\\s+(?:note|comment|round|fix)s?|(?:the\\s+)?reviewers?|must[- ]fix|pending\\s+(?:the\\s+)?(?:project\\s+)?owner|sign(?:s|ed|ing)?[- ]?off)\\b"
   ],
-  "steelman_legacy_notes": [
-    "\\w+\\s*:?\\s+unspecified\\s*\\([^)]*\\)",
-    "\\w+\\s*:\\s*unspecified\\s*\\([^)]*\\)",
-    "\\w+\\s*:\\s*counts\\s+against\\s+[^.;]*?\\s+only\\b"
-  ],
+  "steelman_legacy_notes": [],
   "retained_owner_quotations": [
     "GO fresh data run from 20 Nov to today, draft PR, indexing off.",
     "GO all 7"
@@ -91,6 +88,7 @@
     "Via the PM.",
     "Built in a worktree by the executor.",
     "Drafting notes.",
+    "The project owner signs off the scores.",
     "Under review"
   ],
   "steelman_detection_examples": [
@@ -104,26 +102,27 @@
   "crawler_pattern": "\\bauthor bot\\b|\\bbots?\\b(?![- ]blocking)",
   "repository_technical_exceptions": {
     "scripts/check_live.py": [
-      "PASS"
+      "PASS and 1 on FAIL. Standard library only. Never writes to git and never",
+      "        \"verdict\": \"PASS\" if ok else \"FAIL\",",
+      "    return 0 if payload[\"verdict\"] == \"PASS\" else 1"
     ],
     "scripts/check_staged_denylist.py": [
       "check_staged_denylist: PASS",
       "check_staged_denylist: BLOCK"
     ],
     "scripts/validate_schema.py": [
-      "\"PASS\""
+      "            status = \"PASS\" if s[\"errors\"] == 0 else \"FAIL\""
     ],
     "scripts/view_privacy_scan.py": [
       "view-scan: BLOCK"
     ],
     "tests/test_check_live.py": [
       "assert payload[\"verdict\"] == \"PASS\""
-    ],
-    "scripts/public_wording.py": [
-      "shared = Path.home() / \"agent-data\" / \"review-kit\" / \"agent-names.txt\""
-    ],
-    "tests/test_privacy_rules.py": [
-      "SHARED_RULES_HEADING = (\"# Watch sites: privacy rules (owner GO 15 Dec 2026, t1311u) - apply on every \""
+    ]
+  },
+  "repository_technical_name_exceptions": {
+    "scripts/validate_schema.py": [
+      "593fee3bd8abe5541294ad84154f2cf0af192974a1f5c0aa0b2a367a184d05bd"
     ]
   }
 }

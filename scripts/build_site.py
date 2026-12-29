@@ -92,7 +92,7 @@ FRAME_NOTES = {
     "legacy_neutral": "older mid-week or informal 'neutral' coding, not drawn with neutral_random_v1",
     "counter_pull": "deliberate search for the opposite direction",
     "external_seed": "re-verified outside seed",
-    "purposive": "judgement sample, no pre-registered random rule",
+    "purposive": "judgement sample, no pre-registered random rule (provisional)",
     "replacement_after_locked": ("News24 v2 replacement tries after a locked draw: the earliest-sorted unused "
                                  "page of the week, not a random pick (CHG-MW-030b); kept out of neutral_random"),
 }
@@ -1649,14 +1649,14 @@ def build(out_dir):
     drivers = "".join(f"<li>{e(v)} <code>{e(k)}</code></li>" for k, v in DRIVER_NAMES.items())
     frames = "".join(f"<li><code>{e(k)}</code>: {e(v)}</li>" for k, v in FRAME_NOTES.items())
     if flags["coverage_gate_retired"]:
-        coverage_gate_text_method = "The earlier phase-2 coverage gate has been retired (approved 29 Dec 2026). Every outlet with coded data uses these thresholds, which are unchanged."
+        coverage_gate_text_method = "The earlier second-sample coverage gate has been retired (approved 29 Dec 2026). Every outlet with coded data uses these thresholds, which are unchanged."
     else:
         coverage_gate_text_method = "The phase-2 coverage gate remains in force: Daily Maverick, GroundUp and The Citizen show findings, but their scores are not published until the project owner approves publication of the pilot scores."
     method = f"""<h1>Method</h1>
 <h2>What is measured</h2>
 <p>Each finding answers one question: relative to a <strong>named actor</strong>, does this published line (or a public post by a named newsroom figure) work <strong>FOR</strong> or <strong>AGAINST</strong> that actor, and by which driver? Signed scores run from &minus;2 to +2 per actor.</p>
 <h2>Drivers</h2><ul>{drivers}</ul>
-<p class="note">Daily Investor and Newsday findings use the official closed driver set. Unofficial names used in the first pilot coding were recoded in CHG-MW-008; historical weights and signed scores were not rewritten.</p>
+<p class="note">Daily Investor and Newsday findings use the official closed driver set. Unofficial names used when coding the initial sample were recoded in CHG-MW-008; historical weights and signed scores were not rewritten.</p>
 <h2>Fact labels (closed set)</h2><ul>{labels}</ul>
 <h2>Thresholds</h2>
 <p>A score is shown only when <em>n</em> &ge; 10 counted findings for that outlet or writer and actor. With 5&ndash;9 it is marked provisional. Under 5, only the findings are shown. Writer scores drawn only from keyword searches are suppressed.</p>
@@ -1716,7 +1716,7 @@ def build(out_dir):
 
     if flags["coverage_gate_retired"]:
         coverage_gate_text = (
-            'The earlier phase-2 coverage gate has been retired. Every outlet with coded data, including '
+            'The earlier second-sample coverage gate has been retired. Every outlet with coded data, including '
             'Daily Maverick, GroundUp and The Citizen, uses the same minimum-sample thresholds in '
             '<a href="../method/index.html">Methodology</a> (<em>n</em> &ge; 10 for a full score, '
             '5&ndash;9 provisional, under 5 findings only). These thresholds are unchanged.'
@@ -1769,7 +1769,7 @@ def build(out_dir):
         )
 
     coverage = f"""<h1>Coverage plan</h1>
-<p>The register has moved past its initial pilot and now covers South African media on an ongoing weekly cadence (normally Monday mornings, SAST). {coverage_gate_text}</p>
+<p>The register has moved past its initial sample and now covers South African media on an ongoing weekly cadence (normally Monday mornings, SAST). {coverage_gate_text}</p>
 {approval_text}
 <p>{coverage_status_text}</p>
 <ol>

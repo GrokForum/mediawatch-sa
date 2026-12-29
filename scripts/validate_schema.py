@@ -68,7 +68,7 @@ def summarise(results):
             if path:
                 rows.add(path[0])
             field = path[1] if len(path) > 1 else "(row)"
-            kinds[f"{field}: {e.schema_path[-1] if e.schema_path else None}"] += 1
+            kinds[f"{field}: {e.validator}"] += 1
         out[name] = {"errors": len(errs), "rows_with_errors": len(rows), "by_field": dict(kinds)}
     return out
 

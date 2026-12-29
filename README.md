@@ -6,7 +6,7 @@ Status: **draft, work in progress.** Scores are provisional and not yet validate
 
 - `plan.md`: the plan
 - `docs/METHODOLOGY.md`: scoring method
-- `data/`: schema, registers and pilot findings
+- `data/`: schema, registers and findings from the initial sample
 
 ## Build and test locally (DEV)
 

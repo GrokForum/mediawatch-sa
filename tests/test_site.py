@@ -450,6 +450,17 @@ def test_internal_fields_never_rendered(site):
             assert note[:40] not in blob, f["id"]
     for word in ("evidence_notes", "mediawatch-sa-pilot", "mediawatch-sa-foundation", "casebook"):
         assert word.lower() not in blob.lower(), word
+    import public_wording
+    selected = public_wording.local_agent_names()
+    assert not public_wording.find_names(public_wording.normalize(blob), selected), "internal name on site"
+    for page in pages(out):
+        source = public_wording.normalize(text_of(page))
+        variants = (
+            public_wording.HTML_TAG.sub("", source),
+            public_wording.HTML_TAG.sub(" ", source),
+        )
+        for variant in variants:
+            assert not public_wording.find_names(variant, selected), page.relative_to(out).as_posix()
 
 
 def test_no_seed_or_fetched_or_private_paths_in_output(site):
@@ -859,9 +870,13 @@ def test_method_page_has_official_wording_section(site):
     assert "what was charged" in h and "what happened" in h
     assert "factual error" in h
     assert "project's other registers" in h
+    import public_wording
+    selected = public_wording.local_agent_names()
+    assert not public_wording.find_names(public_wording.normalize(h), selected), "internal name on method page"
     assert "crimewatch" not in h
     src_m = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
     assert "CrimeWatch" not in src_m
+    assert not public_wording.find_names(public_wording.normalize(src_m), selected), "internal name in methodology"
     src = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
     assert src.split("**Version:**", 1)[1].lstrip().startswith("0.5-draft")
     assert "## 5b. Official wording vs media wording" in src

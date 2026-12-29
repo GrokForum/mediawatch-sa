@@ -10,6 +10,7 @@
       "source_name": "External News24 comparison",
       "source_type": "dm_extract_seed",
       "seed_path": "private external News24 comparison",
+      "retention_note": "The comparison dataset is kept privately outside the repository and must not be deleted.",
       "subjects": [
         "Adriaan Basson",
         "Pieter du Toit",
@@ -33,6 +34,7 @@
       "source_name": "External News24 comparison",
       "source_type": "dm_extract_seed",
       "seed_path": "private external News24 comparison",
+      "retention_note": "The comparison dataset is kept privately outside the repository and must not be deleted.",
       "claim_summary": "Proposes Ground News–style axes adapted for SA: political lean, factuality record, target asymmetry, framing, ownership/COI awareness, blind spots; scale Left of SA media centre | Lean left | Centre | Lean right | Right of centre; factuality High/Mixed/Low.",
       "checkable_example": null,
       "has_quote": false,
@@ -49,6 +51,7 @@
       "source_name": "External News24 comparison",
       "source_type": "dm_extract_seed",
       "seed_path": "private external News24 comparison",
+      "retention_note": "The comparison dataset is kept privately outside the repository and must not be deleted.",
       "claim_summary": "Names Basson, du Toit, and Cowan as bias-meter subjects; method = bylines corpus, Press Council, columns, investigations; social accusations secondary.",
       "checkable_example": null,
       "has_quote": false,
