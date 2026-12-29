@@ -75,4 +75,4 @@ def test_v6_findings_follow_method():
             assert f["steelman_for"].strip() and f["steelman_against"].strip()
             assert abs(f["signed_score"]) == f["weight"]
             assert not f.get("public_post_id") and arts[f["article_id"]].get("v6_draw") and f["url"] == arts[f["article_id"]]["url"]
-    assert n == 1 and seen_ids == {"F-DM-NRV6-01"}
+    assert n == 3 and seen_ids == {"F-DM-NRV6-01", "F-DM-NRV6-02", "F-DM-NRV6-03"}

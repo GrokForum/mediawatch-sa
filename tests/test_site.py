@@ -1282,3 +1282,11 @@ def test_method_page_states_weekly_monday_cadence(site):
     assert "Refresh cadence" in method_vis
     assert f"Data as of {display}." in method_vis
     assert "updated weekly, normally on Monday mornings (SAST)." in method_vis
+
+def test_shared_draft_banner_element_on_every_page(site):
+    out, _ = site
+    for p in pages(out):
+        h = text_of(p)
+        banners = re.findall(r'<div class="draft" role="note">(.*?)</div>', h, flags=re.S)
+        assert len(banners) == 1, p
+        assert banners[0].startswith("<strong>DRAFT.</strong> This site is an unfinished draft and is not published. It is not indexed. Every fact carries a source and a label."), p

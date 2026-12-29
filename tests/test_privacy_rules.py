@@ -68,7 +68,7 @@ def test_privacy_page_keeps_noindex_and_existing_notice(built):
     page = (built / "privacy" / "index.html").read_text(encoding="utf-8")
     assert '<meta name="robots" content="noindex, nofollow">' in page
     assert (built / "robots.txt").read_text(encoding="utf-8") == "User-agent: *\nDisallow: /\n"
-    assert '<p class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft' in page
+    assert '<div class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft' in page
     for kept in ("<h1>Privacy</h1>", "<h2>What is published</h2>", "<h2>What is not published</h2>",
                  "<h2>Corrections and removal</h2>", "<h2>Who is responsible</h2>",
                  'Report errors to <a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>'):
@@ -153,3 +153,9 @@ def test_privacy_rule_interpretation_notes_present(built, rel):
     assert "Junior staff are not automatically named." in vis
     assert "Rule 4 (children): items about children are handled tactfully." in vis
     assert "A neutral heading with no child's name (or school) is allowed." in vis
+    assert "Rule 3 is unchanged: junior police officers stay private people and get initials or a description by default, and any exception needs a case-by-case owner decision on the exact context." in vis
+
+
+def test_methodology_keeps_rule_3_for_junior_police():
+    text = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
+    assert "Rule 3 is unchanged: junior police officers stay private people and get initials or a description by default, and any exception needs a case-by-case owner decision on the exact context." in text

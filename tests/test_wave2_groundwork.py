@@ -21,7 +21,7 @@ import build_site  # noqa: E402
 SITE_URL = "https://mediawatch.grokforum.site"
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
-DRAFT_BANNER = '<p class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft'
+DRAFT_BANNER = '<div class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft'
 STATUS_LINE = "Status: DRAFT (not indexed; robots.txt Disallow: /; noindex, nofollow)"
 LICENCE_LINE = "Software: AGPL-3.0. Data and text: CC BY-SA 4.0."
 CONTACT = "privacy@grokforum.site"

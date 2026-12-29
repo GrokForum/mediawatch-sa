@@ -322,7 +322,8 @@ WATCH_PRIVACY_RULES = [
 WATCH_PRIVACY_INTERPRETATION_NOTES = (
     'Rule 1 ("officials"): means people in the public eye with public functions. '
     'A junior official may be named when the story is in the public interest, decided case by case '
-    'with the exact context and examples. Junior staff are not automatically named.',
+    'with the exact context and examples. Junior staff are not automatically named. '
+    'Rule 3 is unchanged: junior police officers stay private people and get initials or a description by default, and any exception needs a case-by-case owner decision on the exact context.',
     'Rule 4 (children): items about children are handled tactfully. '
     "A neutral heading with no child's name (or school) is allowed.",
 )
@@ -389,7 +390,7 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="brand" href="{up}index.html">MediaWatch SA</a>{nav}</div></header>
 <main id="main" class="wrap">
-<p class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft and is not published. It is not indexed. Every fact carries a source and a label. {banner_cadence}</p>
+<div class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft and is not published. It is not indexed. Every fact carries a source and a label. {banner_cadence}</div>
 {health}
 {crumb_html}
 {body}
