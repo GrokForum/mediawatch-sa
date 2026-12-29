@@ -16,7 +16,7 @@ import test_collectors as collector_tests  # noqa: E402
 DATA = ROOT / "data"
 FIXTURE = ROOT / "tests" / "fixtures" / "free_portion_hidden_paywalled_paragraphs.html"
 FIVE = ("timeslive", "sunday_times", "business_day", "netwerk24", "rapport")
-FORBIDDEN = {"biznews", "moneyweb", "netwerk24", "rapport"}
+FORBIDDEN = {"news24", "biznews", "moneyweb", "netwerk24", "rapport"}
 NEW = set(method_flags.EXPANSION_COLLECTOR_OUTLETS) | set(method_flags.FREE_PORTION_COLLECTOR_OUTLETS)
 ALL_ON = {name: True for name in method_flags.FLAGS}
 
@@ -191,10 +191,10 @@ def test_outlets_whose_terms_forbid_automated_collection_are_inactive(tmp_path, 
     candidates = [
         {"outlet_id": oid, "url": f"https://example.org/news/{oid}-2026-12-20",
          "published_at": "2026-12-20T09:00:00+0200", "title": "Example"}
-        for oid in sorted(FORBIDDEN | {"news24"})
+        for oid in sorted(FORBIDDEN | {"newsday"})
     ]
     drawn, _ = sampler.draw(candidates, rule, set(), names_path=ROOT / "tests" / "fixtures" / "synthetic_private_names.txt")
-    assert {r["outlet_id"] for r in drawn} == {"news24"}
+    assert {r["outlet_id"] for r in drawn} == {"newsday"}
 
 
 def test_rfc_040_supersedes_the_incorrect_scored_wording_of_rfc_039():

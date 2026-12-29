@@ -171,7 +171,7 @@ def test_neutral_random_excludes_known_paywall():
     rule = json.loads((ROOT / "data" / "sampling" / "neutral_random_v1.json").read_text(encoding="utf-8"))
     candidates = [
         {
-            "outlet_id": "news24",
+            "outlet_id": "newsday",
             "url": "https://www.news24.com/opinions/columnists/paywalled-20260505-0001",
             "title": "p",
             "published_at": "2026-05-05T09:00:00+0200",
@@ -180,7 +180,7 @@ def test_neutral_random_excludes_known_paywall():
             "source_kind": "sitemap",
         },
         {
-            "outlet_id": "news24",
+            "outlet_id": "newsday",
             "url": "https://www.news24.com/politics/free-20260505-0002",
             "title": "f",
             "published_at": "2026-05-05T10:00:00+0200",

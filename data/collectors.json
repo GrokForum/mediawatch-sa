@@ -39,7 +39,21 @@
         "/games/",
         "/video/"
       ],
-      "sitemaps_note": "robots.txt lists https://www.news24.com/sitemap (a rolling daily index). The dated pattern is used for a closed window so historical days are not missed and recent days are not fetched twice."
+      "sitemaps_note": "robots.txt lists https://www.news24.com/sitemap (a rolling daily index). The dated pattern is used for a closed window so historical days are not missed and recent days are not fetched twice.",
+      "terms_checked": {
+        "checked_on": "2026-12-29",
+        "url": "https://www.news24.com/about/terms-of-use/",
+        "terms_found": "found",
+        "automated_collection": "forbidden",
+        "note": "News24's terms link to the Media24 terms and conditions, which incorporate the 24.com User Rules. Those rules bar using \"robots, spiders, or any other device, be it automated or manual, to monitor or copy any Content\" and cover News24. Automated collection is paused; existing coded data and findings are kept. No permission request to Media24.",
+        "additional_urls": [
+          "https://www.media24.com/terms-and-conditions/",
+          "https://www.24.com/terms-and-conditions/"
+        ],
+        "owner_decision": "paused; manual reading only",
+        "owner_decision_on": "2026-12-29"
+      },
+      "collector_enabled": false
     },
     "daily_investor": {
       "name": "Daily Investor",
@@ -201,7 +215,8 @@
         "url": "https://iol.co.za/iol-terms-and-conditions/",
         "terms_found": "found",
         "automated_collection": "conditional",
-        "note": "Clauses 49-52 allow search technology that does not unduly slow the site, prohibit malicious search and collecting data for commercial gain, and reserve the right to prohibit any entity. No explicit ban on all automated collection."
+        "note": "Clauses 49-52 allow search technology that does not unduly slow the site, prohibit malicious search and collecting data for commercial gain, and reserve the right to prohibit any entity. No explicit ban on all automated collection.",
+        "owner_decision": "continue: non-commercial, short excerpts for criticism only (owner decision 29 Dec 2026)"
       }
     },
     "mail_guardian": {
@@ -233,7 +248,8 @@
         "url": null,
         "terms_found": "not_found",
         "automated_collection": "unknown",
-        "note": "No public terms page was found from the homepage, its about page or its sitemap; common terms URLs returned HTTP 404. robots.txt allows User-agent * except /_next/ and /preview/v1/. Publisher terms on automated collection remain unknown."
+        "note": "No public terms page was found from the homepage, its about page or its sitemap; common terms URLs returned HTTP 404. robots.txt allows User-agent * except /_next/ and /preview/v1/. Publisher terms on automated collection remain unknown.",
+        "owner_decision": "continue: non-commercial, short excerpts for criticism only (owner decision 29 Dec 2026)"
       }
     },
     "ewn": {
@@ -261,7 +277,8 @@
         "url": "https://www.ewn.co.za/ewn-terms-and-conditions",
         "terms_found": "found",
         "automated_collection": "not_addressed",
-        "note": "No explicit rule on automated collection. Downloading is allowed for information and non-commercial purposes with the copyright notice; the terms prohibit incorporating the material into another work, publication or website."
+        "note": "No explicit rule on automated collection. Downloading is allowed for information and non-commercial purposes with the copyright notice; the terms prohibit incorporating the material into another work, publication or website.",
+        "owner_decision": "continue: non-commercial, short excerpts for criticism only (owner decision 29 Dec 2026)"
       }
     },
     "maroela": {
@@ -333,7 +350,8 @@
         "note": "Neither this page nor the terms of service explicitly addresses automated collection. Use is limited to lawful personal and non-commercial purposes; unauthorised reproduction is prohibited and the website must not be disrupted.",
         "additional_urls": [
           "https://www.sowetan.co.za/information/terms-of-service/"
-        ]
+        ],
+        "owner_decision": "continue: non-commercial, short excerpts for criticism only (owner decision 29 Dec 2026)"
       }
     },
     "biznews": {
@@ -415,7 +433,8 @@
         "url": "https://www.politicsweb.co.za/legal-notice",
         "terms_found": "legal_notice_only",
         "automated_collection": "unknown",
-        "note": "The homepage links to a legal notice that contains publisher and contact details only. A previously found terms URL returned HTTP 404. No explicit prohibition on automated collection was found; the current substantive terms remain unknown."
+        "note": "The homepage links to a legal notice that contains publisher and contact details only. A previously found terms URL returned HTTP 404. No explicit prohibition on automated collection was found; the current substantive terms remain unknown.",
+        "owner_decision": "continue: non-commercial, short excerpts for criticism only (owner decision 29 Dec 2026)"
       }
     },
     "timeslive": {
@@ -452,7 +471,8 @@
         "note": "Neither this page nor the terms of service explicitly addresses automated collection. Use is limited to lawful personal and non-commercial purposes; unauthorised reproduction is prohibited and the website must not be disrupted.",
         "additional_urls": [
           "https://www.timeslive.co.za/information/terms-of-service/"
-        ]
+        ],
+        "owner_decision": "continue: non-commercial, short excerpts for criticism only (owner decision 29 Dec 2026)"
       }
     },
     "sunday_times": {
@@ -486,7 +506,8 @@
         "note": "Neither this page nor the terms of service explicitly addresses automated collection. Use is limited to lawful personal and non-commercial purposes; unauthorised reproduction is prohibited and the website must not be disrupted.",
         "additional_urls": [
           "https://www.sundaytimes.timeslive.co.za/information/terms-of-service/"
-        ]
+        ],
+        "owner_decision": "continue: non-commercial, short excerpts for criticism only (owner decision 29 Dec 2026)"
       }
     },
     "business_day": {
@@ -522,7 +543,8 @@
         "note": "Neither this page nor the terms of service explicitly addresses automated collection. Use is limited to lawful personal and non-commercial purposes; unauthorised reproduction is prohibited and the website must not be disrupted.",
         "additional_urls": [
           "https://www.businessday.co.za/information/terms-of-service/"
-        ]
+        ],
+        "owner_decision": "continue: non-commercial, short excerpts for criticism only (owner decision 29 Dec 2026)"
       }
     },
     "netwerk24": {

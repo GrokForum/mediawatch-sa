@@ -677,10 +677,10 @@ def test_manifest_json_present_and_valid(site):
     assert counts["writers"] == stats["writers"]
     assert counts["publications"] == 8
     # CHG-MW-040: all five approved flags are on: 26 registered outlets,
-    # 19 configured expansion-era collector outlets, 15 active after publisher-terms checks,
+    # 19 configured expansion-era collector outlets, 14 active after publisher-terms checks,
     # and no outlet behind the coverage gate.
     assert counts["registered_publications"] == 26
-    assert counts["collector_outlets"] == 15
+    assert counts["collector_outlets"] == 14
     assert counts["phase2_publications"] == 0
     assert set(doc["method_flags"]) == {
         "coverage_gate_retired", "status_split", "new_register_entries_active",

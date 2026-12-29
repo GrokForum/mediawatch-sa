@@ -976,6 +976,20 @@ def collector_meta():
     return method_flags.active_collector_config(config, current_flags()).get("outlets", {})
 
 
+def terms_inactive_outlets():
+    """Configured outlets not collected automatically because of publisher terms (CHG-MW-042)."""
+    path = DATA / "collectors.json"
+    if not path.is_file():
+        return {}
+    config = json.loads(path.read_text(encoding="utf-8"))
+    out = {}
+    for oid, cfg in (config.get("outlets") or {}).items():
+        terms = cfg.get("terms_checked")
+        if isinstance(terms, dict) and terms.get("automated_collection") == "forbidden":
+            out[oid] = cfg
+    return out
+
+
 def collector_outlets():
     return set(collector_meta())
 
@@ -1275,6 +1289,15 @@ def build(out_dir):
         return t
 
     flags = current_flags()
+    terms_inactive = terms_inactive_outlets()
+    manual_notes = {}
+    for oid, cfg in terms_inactive.items():
+        if (cfg.get("terms_checked") or {}).get("owner_decision") == "paused; manual reading only":
+            name = pubs.get(oid, {}).get("name") or cfg.get("name") or oid
+            manual_notes[oid] = (
+                f"{name} is no longer automatically collected. "
+                "New articles are added by manual reading."
+            )
 
     def status_of(pid):
         return outlet_status(
@@ -1300,7 +1323,9 @@ def build(out_dir):
             f'<tr data-outlet="{e(pid)}"><td><a href="p/{slug(pid)}/index.html">{e(pubs[pid]["name"])}</a></td>'
             f'<td>{e(pubs[pid].get("owner_group"))}</td>'
             + "".join(f'<td class="num" data-count="{k}">{t[k]}</td>' for k in count_keys)
-            + f'<td data-status="{e(st)}">{e(st)}</td></tr>'
+            + f'<td data-status="{e(st)}">{e(st)}'
+            + (f'<br><span class="note">{e(manual_notes[pid])}</span>' if pid in manual_notes else '')
+            + '</td></tr>'
         )
     grand = Counter()
     for pid in coded_ids:
@@ -1456,7 +1481,7 @@ def build(out_dir):
             score_block = "<h2>Scorecard by named actor</h2>\n" + scorecard_table(scorecards(fs), "publication")
         body = f"""<h1>{e(pub['name'])}</h1>
 {gate}
-<dl class="ev"><dt>Status</dt><dd data-status="{e(pub_status)}">{e(pub_status)}</dd>
+<dl class="ev"><dt>Status</dt><dd data-status="{e(pub_status)}">{e(pub_status)}</dd>{('<dt>Collection</dt><dd>' + e(manual_notes[pid]) + ' Existing coded articles, findings and scores remain.</dd>') if pid in manual_notes else ''}
 <dt>Website</dt><dd><a href="{e(pub['url'])}" rel="nofollow noopener">{e(pub['url'])}</a></dd>
 <dt>Owner group</dt><dd>{e(pub.get('owner_group'))} <span class="badge">{e(pub.get('owner_fact_label'))}</span></dd>
 <dt>Editor</dt><dd>{e(pub.get('editor_in_chief'))}{editor_sources(pub)}</dd>
@@ -1642,6 +1667,8 @@ def build(out_dir):
 <h2>Official wording vs media wording</h2>
 <p>A SAPS or NPA charge sheet records what was charged, not what happened. The charge itself is Proven as a charge; it does not prove or disprove the acts. Each injury or act claim is labelled on its own evidence (for example Alleged if only a family member or lobby group asserts it; Established if hospital records or court testimony back it). A gap in either direction &mdash; downplaying or inflating &mdash; is a framing or omission finding once there is an exact quote and a contrary record.</p>
 <p>The same rule applies to official statistics and media reports of them. A misreported official figure is a factual error. The official table figure, checked in the primary release, is Proven. A speech or briefing is a primary record of what was said, but it does not override the statistical tables when the two conflict. This rule is shared with the project's other registers so they all treat official wording consistently.</p>
+<h2>Publisher terms</h2>
+<p>Outlets whose publisher terms forbid automated collection are not collected, drawn or fetched automatically. News24 is read manually only; its existing coded data and findings remain. All quotations on this site are short excerpts used for criticism and review on a non-commercial site. EWN's terms restrict incorporating its material into another work or website, so EWN findings quote only the minimum needed.</p>
 <h2>Refresh cadence</h2>
 <p>Data as of {e(H.format_data_date(H.from_data_date(data_date)))}. The register is updated weekly, normally on Monday mornings (SAST). Each weekly run adds a new pre-registered sample and runs the full build and privacy checks before publication.</p>
 <h2>Privacy</h2>
@@ -1725,6 +1752,18 @@ def build(out_dir):
             "the expanded register, the expanded collector and free-portion sampling on 29 Dec 2026. "
             f"The register lists {len(pubs)} outlets, and {len(collected)} outlets are enabled in the collector.</p>\n"
         )
+    terms_coverage = ""
+    if terms_inactive:
+        term_items = []
+        for oid, cfg in terms_inactive.items():
+            name = pubs.get(oid, {}).get("name") or cfg.get("name") or oid
+            extra = " New articles are added by manual reading." if oid in manual_notes else ""
+            term_items.append(f"<li>{e(name)}: publisher terms.{extra}</li>")
+        terms_coverage = (
+            "<h2>Outlets not automatically collected</h2><ul>"
+            + "".join(term_items) + "</ul>"
+        )
+
     coverage = f"""<h1>Coverage plan</h1>
 <p>The register has moved past its initial pilot and now covers South African media on an ongoing weekly cadence (normally Monday mornings, SAST). {coverage_gate_text}</p>
 {approval_text}
@@ -1736,7 +1775,7 @@ def build(out_dir):
 <li><strong>Afrikaans and other-language outlets:</strong> Maroela Media, Netwerk24 and Rapport require an Afrikaans-capable coder who quotes the original Afrikaans verbatim alongside an English translation.</li>
 <li><strong>Broadcasters' news sites (eNCA, SABC News, Newzroom Afrika):</strong> a draft transcript and clip rule awaits owner approval. SABC News currently fails TLS certificate verification and remains uncollected until its certificate chain verifies.</li>
 {register_text}</ol>
-<p class="note">No login, paywall bypass, user-agent spoofing, archive workaround or weakened TLS verification is ever used. {'The same minimum sample thresholds apply to every outlet.' if flags["coverage_gate_retired"] else 'Minimum sample thresholds apply to every outlet whose scores are published; the phase-2 coverage gate still applies to Daily Maverick, GroundUp and The Citizen.'}</p>"""
+{terms_coverage}<p class="note">No login, paywall bypass, user-agent spoofing, archive workaround or weakened TLS verification is ever used. {'The same minimum sample thresholds apply to every outlet.' if flags["coverage_gate_retired"] else 'Minimum sample thresholds apply to every outlet whose scores are published; the phase-2 coverage gate still applies to Daily Maverick, GroundUp and The Citizen.'}</p>"""
     write("coverage/index.html", "Coverage plan", coverage, [("Coverage plan", None)])
 
     page_count = sum(1 for _ in out_dir.rglob("*.html"))

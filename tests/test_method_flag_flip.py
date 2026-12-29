@@ -58,7 +58,7 @@ def test_unknown_outlet_is_neither_drawn_nor_fetched(tmp_path, monkeypatch, enab
     data.mkdir()
     _write_flags(data, **{name: enabled for name in FLAGS})
     config = json.loads((DATA / "collectors.json").read_text(encoding="utf-8"))
-    config["outlets"]["unlisted_outlet"] = dict(config["outlets"]["news24"])
+    config["outlets"]["unlisted_outlet"] = dict(config["outlets"]["newsday"])
     (data / "collectors.json").write_text(json.dumps(config), encoding="utf-8")
     monkeypatch.setattr(sampler, "DATA", data)
     rule = {"algorithm_id": "neutral_random_v7", "seed": 1, "k_per_outlet_week": 2,
@@ -66,10 +66,10 @@ def test_unknown_outlet_is_neither_drawn_nor_fetched(tmp_path, monkeypatch, enab
     candidates = [
         {"outlet_id": oid, "url": f"https://example.org/news/{oid}-2026-12-20",
          "published_at": "2026-12-20T09:00:00+0200", "title": "Example"}
-        for oid in ("news24", "unlisted_outlet")
+        for oid in ("newsday", "unlisted_outlet")
     ]
     drawn, unused = sampler.draw(candidates, rule, set(), names_path=ROOT / "tests" / "fixtures" / "synthetic_private_names.txt")
-    assert {r["outlet_id"] for r in drawn} == {"news24"}
+    assert {r["outlet_id"] for r in drawn} == {"newsday"}
     assert all(r["outlet_id"] != "unlisted_outlet" for r in unused)
 
     run = tmp_path / "fetch"
@@ -169,14 +169,14 @@ def test_committed_state_lists_the_approved_register_and_collector(tmp_path):
     register = {p["id"]: p for p in manifest["register"]}
     assert len(register) == 26
     assert set(NEW_REGISTER) <= set(register)
-    assert {pid for pid, p in register.items() if p["in_collector"]} == (ORIGINAL | EXPANSION | FREE) - {"biznews", "moneyweb", "netwerk24", "rapport"}
+    assert {pid for pid, p in register.items() if p["in_collector"]} == (ORIGINAL | EXPANSION | FREE) - {"news24", "biznews", "moneyweb", "netwerk24", "rapport"}
 
     coverage = (out / "coverage" / "index.html").read_text(encoding="utf-8")
     assert ("The owner approved the retirement of the coverage gate, the status split, "
             "the expanded register, the expanded collector and free-portion sampling on 29 Dec 2026.") in coverage
     assert "The earlier phase-2 coverage gate has been retired" in coverage
     assert "These thresholds are unchanged." in coverage
-    assert "The register lists 26 outlets, and 15 outlets are enabled in the collector." in coverage
+    assert "The register lists 26 outlets, and 14 outlets are enabled in the collector." in coverage
     assert "a draft transcript and clip rule awaits owner approval" in coverage
     assert (out / "robots.txt").read_text(encoding="utf-8").count("Disallow: /") >= 1
     assert "noindex" in coverage
