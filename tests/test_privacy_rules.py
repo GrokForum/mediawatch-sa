@@ -68,10 +68,10 @@ def test_privacy_page_keeps_noindex_and_existing_notice(built):
     page = (built / "privacy" / "index.html").read_text(encoding="utf-8")
     assert '<meta name="robots" content="noindex, nofollow">' in page
     assert (built / "robots.txt").read_text(encoding="utf-8") == "User-agent: *\nDisallow: /\n"
-    assert '<p class="draft"><strong>Draft preview (DEV).</strong>' in page
+    assert '<p class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft' in page
     for kept in ("<h1>Privacy</h1>", "<h2>What is published</h2>", "<h2>What is not published</h2>",
                  "<h2>Corrections and removal</h2>", "<h2>Who is responsible</h2>",
-                 "Report errors to privacy@grokforum.site"):
+                 'Report errors to <a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>'):
         assert kept in page, kept
 
 

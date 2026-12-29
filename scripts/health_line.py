@@ -6,8 +6,8 @@ from html import escape as e
 from zoneinfo import ZoneInfo
 
 SAST = ZoneInfo("Africa/Johannesburg")
-CADENCE = "unset"
-EXPECTED_TEXT = "Pilot data; no published refresh cadence yet."
+CADENCE = "weekly"
+EXPECTED_TEXT = "Updated weekly, normally on Monday mornings (SAST)."
 STALE_NOTE = "This is past the expected refresh."
 SCRIPT_SRC = "assets/health-line.js"  # rewritten per page depth in build_site
 LABEL = "Data date:"

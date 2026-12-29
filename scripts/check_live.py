@@ -29,7 +29,7 @@ SAST = ZoneInfo("Africa/Johannesburg")
 DEFAULT_BASE = "https://mediawatch.grokforum.site"
 ROBOTS_EXACT = "User-agent: *\nDisallow: /\n"
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
-DRAFT_MARKERS = ("Draft preview (DEV)", "MediaWatch SA (draft)")
+DRAFT_MARKERS = ("This site is an unfinished draft", "Draft preview (DEV)", "MediaWatch SA (draft)")
 SAMPLE_PATHS = ("/", "/method/", "/coverage/", "/corrections/", "/privacy/", "/p/news24/")
 FORBIDDEN_PATHS = ("/data", "/data/", "/docs", "/docs/", "/plan", "/plan/")
 USER_AGENT = "MediaWatch-SA-live-check/1.0"

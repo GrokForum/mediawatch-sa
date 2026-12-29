@@ -338,10 +338,11 @@ def watch_privacy_rules_html():
 
 def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
     up = "../" * depth
-    nav = (f'<nav><a href="{up}index.html">Publications</a><a href="{up}method/index.html">Method</a>'
+    nav = (f'<nav aria-label="Site"><a href="{up}index.html">Home</a>'
+           f'<a href="{up}method/index.html">Method</a>'
+           f'<a href="{up}privacy/index.html">Privacy</a>'
            f'<a href="{up}coverage/index.html">Coverage plan</a>'
-           f'<a href="{up}corrections/index.html">Corrections &amp; right of reply</a>'
-           f'<a href="{up}privacy/index.html">Privacy</a></nav>')
+           f'<a href="{up}corrections/index.html">Corrections &amp; right of reply</a></nav>')
     crumb_html = ""
     if crumbs:
         parts = [f'<a href="{up}{href}">{e(label)}</a>' if href else e(label) for label, href in crumbs]
@@ -365,11 +366,13 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
         )
     script = ""
     health = ""
+    banner_cadence = "Updated weekly, normally on Monday mornings (SAST)."
     if build_meta and build_meta.get("data_date"):
         refreshed = H.from_data_date(build_meta["data_date"])
         script_src = f"{up}assets/health-line.js"
         script = H.script_tag(script_src)
         health = H.markup(refreshed, script_src=script_src)
+        banner_cadence = f"Data as of {e(H.format_data_date(refreshed))}; updated weekly, normally on Monday mornings (SAST)."
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -383,18 +386,19 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
 {script}
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="brand" href="{up}index.html">MediaWatch SA</a>{nav}</div></header>
-<main class="wrap">
-<p class="draft"><strong>Draft preview (DEV).</strong> Pilot data, not yet reviewed for publication. Scores are provisional and may change.</p>
+<main id="main" class="wrap">
+<p class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft and is not published. It is not indexed. Every fact carries a source and a label. {banner_cadence}</p>
 {health}
 {crumb_html}
 {body}
 </main>
-<footer><div class="wrap">MediaWatch SA: bias FOR or AGAINST named actors, with the exact line, the source link and both sides' strongest case for every finding. Paywalled pieces are judged on the free portion a non-subscriber sees, and each such finding says so.{stamp}
-<p class="footer-nav"><a href="{up}privacy/index.html">Privacy</a></p>
+<footer><div class="wrap"><p>MediaWatch SA: bias FOR or AGAINST named actors, with the exact line, the source link and both sides' strongest case for every finding. Paywalled pieces are judged on the free portion a non-subscriber sees, and each such finding says so. Fact labels: Proven, Established, Alleged, Disputed, Not established (<a href="{up}method/index.html">Method</a>). <a href="{up}privacy/index.html">Privacy notice</a>.</p>{stamp}
 {gc}
-<p><a href="https://watch.grokforum.site/">Part of the Watch network — watch.grokforum.site</a></p>
-<p><abbr title="Errors and omissions excepted">E&amp;OE</abbr>. Bias assessments are subject to the source data. Our methodology is <a href="{up}method/index.html">published</a>. Report errors to privacy@grokforum.site; confirmed errors will be retracted.</p></div></footer>
+<p><a href="https://watch.grokforum.site/" rel="noopener noreferrer">Part of the Watch network — watch.grokforum.site</a></p>
+<p>Software: AGPL-3.0. Data and text: CC BY-SA 4.0.</p>
+<p><abbr title="Errors and omissions excepted">E&amp;OE</abbr>. Findings are subject to the source data. Our methodology is published on the <a href="{up}method/index.html">Method</a> page. Report errors to <a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>; confirmed errors will be retracted.</p></div></footer>
 </body>
 </html>
 """
@@ -1249,6 +1253,8 @@ def build(out_dir):
 <h2>Official wording vs media wording</h2>
 <p>A SAPS or NPA charge sheet records what was charged, not what happened. The charge itself is Proven as a charge; it does not prove or disprove the acts. Each injury or act claim is labelled on its own evidence (for example Alleged if only a family member or lobby group asserts it; Established if hospital records or court testimony back it). A gap in either direction &mdash; downplaying or inflating &mdash; is a framing or omission finding once there is an exact quote and a contrary record.</p>
 <p>The same rule applies to official statistics and media reports of them. A misreported official figure is a factual error. The official table figure, checked in the primary release, is Proven. A speech or briefing is a primary record of what was said, but it does not override the statistical tables when the two conflict. This rule is shared with the project's other registers so they all treat official wording consistently.</p>
+<h2>Refresh cadence</h2>
+<p>Data as of {e(H.format_data_date(H.from_data_date(data_date)))}. The register is updated weekly, normally on Monday mornings (SAST). Each weekly run adds a new pre-registered sample and runs the full build and privacy checks before publication.</p>
 <h2>Privacy</h2>
 <p>Journalists, editors and public figures are named in their public role. Whether a private person may be named is set by the privacy rules below; where this page and those rules differ, the rules apply. See the <a href="../privacy/index.html">privacy page</a>.</p>
 {watch_privacy_rules_html()}"""
@@ -1327,9 +1333,8 @@ def build(out_dir):
         # RFC-WD-006 minimum manifest keys (CHG-MW-035). Existing keys above are unchanged.
         "site_id": "mediawatch",
         "data_as_of": data_date,
-        # No refresh cadence has been agreed for MediaWatch SA (data_cadence stays "unset"),
-        # so no positive integer is invented here. See changes/RFC-CHG-MW-035.md.
-        "cadence_days": None,
+        # Weekly refresh cadence (CHG-MW-037); data_cadence is "weekly".
+        "cadence_days": 7,
         "indexable": False,
         "methodology_url": SITE_URL + "/method/",
         "geo_key_status": GEO_KEY_STATUS,

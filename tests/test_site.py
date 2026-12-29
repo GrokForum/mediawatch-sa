@@ -137,7 +137,7 @@ def test_noindex_everywhere(site):
     for p in pages(out):
         h = text_of(p)
         assert '<meta name="robots" content="noindex, nofollow">' in h, p
-        assert "Draft preview (DEV)" in visible_text(h), p
+        assert "This site is an unfinished draft" in visible_text(h), p
     robots = (out / "robots.txt").read_text(encoding="utf-8")
     assert "User-agent: *" in robots and "Disallow: /" in robots
 
@@ -163,7 +163,7 @@ def test_csp_meta_on_every_page(site):
 WATCH_DIRECTORY_HREF = "https://watch.grokforum.site/"
 WATCH_DIRECTORY_LABEL = "Part of the Watch network — watch.grokforum.site"
 WATCH_DIRECTORY_FOOTER = (
-    f'<p><a href="{WATCH_DIRECTORY_HREF}">{WATCH_DIRECTORY_LABEL}</a></p>'
+    f'<p><a href="{WATCH_DIRECTORY_HREF}" rel="noopener noreferrer">{WATCH_DIRECTORY_LABEL}</a></p>'
 )
 
 
@@ -176,7 +176,7 @@ def test_watch_network_footer_on_every_page(site):
         assert f'href="{WATCH_DIRECTORY_HREF}"' in h, p
         assert WATCH_DIRECTORY_LABEL in visible_text(h), p
         assert '<meta name="robots" content="noindex, nofollow">' in h, p
-        assert "Draft preview (DEV)" in visible_text(h), p
+        assert "This site is an unfinished draft" in visible_text(h), p
         # No query, fragment or other href variant of the directory link.
         for href in re.findall(r'href="(https://watch\.grokforum\.site/[^"]*)"', h):
             assert href == WATCH_DIRECTORY_HREF, (p, href)
@@ -194,18 +194,21 @@ def test_eoe_notice_on_every_page(site):
         vis = visible_text(h)
         assert '<abbr title="Errors and omissions excepted">E&amp;OE</abbr>' in h, p
         assert "E&OE" in vis, p
-        assert "Bias assessments are subject to the source data." in vis, p
-        assert "Our methodology is published" in vis, p
+        assert "Software: AGPL-3.0. Data and text: CC BY-SA 4.0." in vis, p
+        assert "<p>Software: AGPL-3.0. Data and text: CC BY-SA 4.0.</p>" in h, p
+        assert "Findings are subject to the source data." in vis, p
+        assert "Our methodology is published on the Method page." in vis, p
         assert "Report errors to privacy@grokforum.site" in vis, p
-        assert "confirmed errors will be retracted" in vis, p
-        assert "privacy@grokforum.site" in h, p
-        link = re.search(r'<a href="((?:\.\./)*method/index.html)">published</a>', h)
+        assert "confirmed errors will be retracted." in vis, p
+        assert '<a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>; confirmed errors will be retracted.' in h, p
+        assert "updated weekly, normally on Monday mornings (SAST)." in vis, p
+        link = re.search(r'published on the <a href="((?:\.\./)*method/index.html)">Method</a> page', h)
         assert link, p
         target = (p.parent / link.group(1)).resolve()
         assert target.is_file(), (p, link.group(1))
         assert target == method_page, (p, target)
         assert '<meta name="robots" content="noindex, nofollow">' in h, p
-        assert "Draft preview (DEV)" in vis, p
+        assert "This site is an unfinished draft" in vis, p
     robots = (out / "robots.txt").read_text(encoding="utf-8")
     assert "User-agent: *" in robots and "Disallow: /" in robots
 
@@ -419,7 +422,9 @@ def test_writer_pages_are_public_role_only(site):
     for d in (out / "w").iterdir():
         h = text_of(d / "index.html")
         # no contact or identity details beyond name, public role and verified public X handle
-        assert not re.search(r"mailto:|tel:|\+27|\b0\d{2}[ -]?\d{3}[ -]?\d{4}\b", h), d
+        # (the site footer carries the approved mailto:privacy@grokforum.site retraction contact)
+        body_only = h.replace("mailto:privacy@grokforum.site", "")
+        assert not re.search(r"mailto:|tel:|\+27|\b0\d{2}[ -]?\d{3}[ -]?\d{4}\b", body_only), d
         assert "x_user_id" not in h
         p = people.get(d.name)
         if p and p.get("x_user_id"):
@@ -520,7 +525,7 @@ def test_privacy_page_present_with_required_topics(site):
     assert "public" in vis and "role" in vis
     assert "correction" in vis and "removal" in vis
     assert '<meta name="robots" content="noindex, nofollow">' in h
-    assert "Draft preview (DEV)" in h
+    assert "This site is an unfinished draft" in h
     assert "MediaWatch SA (draft)" in text_of(path).split("<title>")[1].split("</title>")[0]
     # Information Regulator is a public body, linked as a right of complaint.
     assert "https://inforegulator.org.za/" in h
@@ -676,12 +681,12 @@ def test_health_line_uses_data_date_not_build_clock(site):
     out, _ = site
     man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert man["data_refreshed_sast"].startswith(man["data_date"])
-    assert man["data_cadence"] == "unset"
+    assert man["data_cadence"] == "weekly"
     assert man["data_refreshed_sast"] != man["built_at_sast"]
     home = (out / "index.html").read_text(encoding="utf-8")
     assert f'data-refreshed="{man["data_refreshed_sast"]}"' in home
-    assert 'data-cadence="unset"' in home
-    assert "Pilot data; no published refresh cadence yet." in home
+    assert 'data-cadence="weekly"' in home
+    assert "Updated weekly, normally on Monday mornings (SAST)." in home
     from datetime import date as date_cls
     day = date_cls.fromisoformat(man["data_date"])
     display = f"{day.day} {day.strftime('%B %Y')}"
@@ -1199,7 +1204,7 @@ def test_rfc_009_actor_counts_match_site_rollup():
     assert "Cyril Ramaphosa n=2 findings-only" in rfc
 
 
-HEALTH_LINE_JS_SHA256 = "13b0de885e0c6d225c07789da19987e960b9334fb62203344ffebf167d85c7e4"
+HEALTH_LINE_JS_SHA256 = "c6f4bb442300bef480324ae7d91abda27f39609b746d120737b80c367f4595a4"
 
 LIMITED_JS_BAN = (
     "fetch(",
@@ -1262,3 +1267,18 @@ def test_health_line_js_is_limited(site):
                 assert other in vis, (path, other)
     css = (out / "assets" / "style.css").read_text(encoding="utf-8")
     assert re.search(r"\.health-line\s*\{[^}]*display\s*:\s*none", css) is None
+
+
+def test_method_page_states_weekly_monday_cadence(site):
+    """Method page and banner state data-as-of date and weekly Monday morning SAST refresh (CHG-MW-037)."""
+    import json
+    from datetime import date as date_cls
+    out, _ = site
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert man["cadence_days"] == 7
+    day = date_cls.fromisoformat(man["data_date"])
+    display = f"{day.day} {day.strftime('%B %Y')}"
+    method_vis = visible_text((out / "method" / "index.html").read_text(encoding="utf-8"))
+    assert "Refresh cadence" in method_vis
+    assert f"Data as of {display}." in method_vis
+    assert "updated weekly, normally on Monday mornings (SAST)." in method_vis

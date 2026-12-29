@@ -21,7 +21,7 @@ import build_site  # noqa: E402
 SITE_URL = "https://mediawatch.grokforum.site"
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
-DRAFT_BANNER = '<p class="draft"><strong>Draft preview (DEV).</strong>'
+DRAFT_BANNER = '<p class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft'
 STATUS_LINE = "Status: DRAFT (not indexed; robots.txt Disallow: /; noindex, nofollow)"
 LICENCE_LINE = "Software: AGPL-3.0. Data and text: CC BY-SA 4.0."
 CONTACT = "privacy@grokforum.site"
@@ -171,10 +171,9 @@ def test_manifest_has_rfc_wd_006_minimum_keys(site):
     assert doc["data_as_of"] == doc["data_date"]
     assert doc["indexable"] is False
     assert doc["methodology_url"] == SITE_URL + "/method/"
-    # No agreed refresh cadence: null, never an invented number.
-    assert doc["cadence_days"] is None or (isinstance(doc["cadence_days"], int) and doc["cadence_days"] > 0)
-    if doc["cadence_days"] is None:
-        assert doc["data_cadence"] == "unset"
+    # Weekly refresh cadence (CHG-MW-037): cadence_days is 7 and data_cadence is "weekly".
+    assert doc["cadence_days"] == 7
+    assert doc["data_cadence"] == "weekly"
 
 
 def test_manifest_keeps_existing_keys(site):
