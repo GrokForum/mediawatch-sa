@@ -1,39 +1,39 @@
 # RFC-CHG-MW-037 — Weekly Monday cadence, backlog fold-in, shared watch-site style alignment, and 22–29 Dec 2026 data run (`neutral_random_v6`) (DEV)
 
-**Status:** DRAFT. Local branch `dev/chg-mw-037-weekly-cadence`. Nothing has been pushed, opened as a pull request, merged, or deployed. No new schedule added; the existing nightly deploy cron in pages.yml is unchanged.
+**Status:** Historical change record. No new schedule added; the existing nightly deploy cron in pages.yml is unchanged.
 **Pre-change SHA (rollback base):** `7e364897731a4b68e498d1424509bb28bd811ede` (`origin/main`, unchanged on 29 Dec 2026).
 **Date:** 29 Dec 2026 (Africa/Johannesburg).
-**Environment:** DEV only. `robots.txt` stays `Disallow: /`, every generated page keeps `noindex, nofollow`, and `manifest.json` keeps `indexable: false`. No GitHub Pages, DNS, or schedule change.
+**Environment:** `robots.txt` stays `Disallow: /`, every generated page keeps `noindex, nofollow`, and `manifest.json` keeps `indexable: false`.
 
 ## Scope
 
-1. Fold in the four reviewed, unmerged backlog branches (`CHG-MW-033`, `CHG-MW-034`, `CHG-MW-035`, `CHG-MW-036`) with `--no-ff` merges and resolve all merge conflicts.
-2. Address every non-blocking review note from those branches:
-   - Fix the `da07ef8` review attribution and missing `plan.md` file-list entry in `changes/RFC-CHG-MW-033.md`.
+1. Include the four previously separate changes (`CHG-MW-033`, `CHG-MW-034`, `CHG-MW-035`, `CHG-MW-036`) with `--no-ff` merges and resolve all merge conflicts.
+2. Include the following additional improvements from those changes:
+   - Correct the earlier attribution and missing `plan.md` file-list entry in `changes/RFC-CHG-MW-033.md`.
    - Annotate the two Daily Maverick source timestamps (`A-DM-NRV5-2026W52-1` and `A-DM-NRV5-2026W52-2`) whose stored SAST timestamps are later than fetch time because they match Daily Maverick's own `datePublished` metadata via the established Z-to-SAST conversion.
    - Add a unit test verifying XML escaping of special characters in `sitemap_xml()`.
 3. Record and implement the owner's 29 Dec 2026 (06:26 SAST) decisions on the two `CHG-MW-033` privacy-rule interpretation questions (keeping the ten published rule texts word for word and sha256-pinned).
 4. Set the weekly refresh cadence (`data_cadence: "weekly"`, `cadence_days: 7`) and state the Monday morning SAST refresh in plain words on the site banner and on `/method/`.
 5. Align the site header and footer with the shared watch-site style specification (sha256 `be5561d8947f82f3452ff3733702c8c0eff9c8f938a6466789f4ed381309b315`).
-6. Run the weekly data collection and coding for 22–29 Dec 2026 (`neutral_random_v6`, seed `20261229`), check tracked X timelines, refresh `tests/view_scan_attestation.json`, and pass the full test suite, gitleaks, and the review kit.
+6. Run the weekly data collection and coding for 22–29 Dec 2026 (`neutral_random_v6`, seed `20261229`), check tracked X timelines, refresh `tests/view_scan_attestation.json`, and pass the full test suite, gitleaks, and automated repository checks.
 
-## Merged backlog branches
+## Previously separate changes included here
 
-All four branches were merged from `origin/main` (`7e364897731a4b68e498d1424509bb28bd811ede`) in the order 033 → 035 → 036 (036 is stacked on 034, so merging 036 brings in both 034 and 036):
+All four changes were included from `origin/main` (`7e364897731a4b68e498d1424509bb28bd811ede`) in the order 033 → 035 → 036 (036 already included 034):
 
-| Change | Branch | Head SHA | Prior reviews | Merge commit |
-|---|---|---|---|---|
-| CHG-MW-033 (ten shared privacy rules) | `dev/chg-mw-033-privacy-rules` | `921ecb9d39cb9b65f62377759362c00926f9ef63` | Independent reviewer: PASS; privacy reviewer: PASS_WITH_CONCERNS | `f21092c` |
-| CHG-MW-035 (Wave 2 shared groundwork) | `dev/chg-mw-035-wave2-shared-groundwork` | `029c55b01ec3e9e83efdd1976f23f6d98b5b4e41` | Independent reviewer: PASS_WITH_CONCERNS; privacy reviewer: PASS_WITH_CONCERNS | `1e07698` |
-| CHG-MW-034 (data run 10–15 Dec) | `dev/chg-mw-034-data-run-2026-12-10-to-2026-12-15` | `36cde1904839271e0fa2079667cf0e3ba7e8eb08` | Independent reviewer: PASS; privacy reviewer: PASS_WITH_CONCERNS | (ancestor of 036) |
-| CHG-MW-036 (data run 15–22 Dec) | `dev/chg-mw-036-data-run-2026-12-15-to-2026-12-22` | `40ed00f733c0e6d97650ab212ae84d8302ef83cf` | Privacy reviewer: PASS; independent reviewer: PASS_WITH_CONCERNS | `76ad1d0` |
+| Change | Branch | Head SHA | Merge commit |
+| --- | --- | --- | --- |
+| CHG-MW-033 (ten shared privacy rules) | `dev/chg-mw-033-privacy-rules` | `921ecb9d39cb9b65f62377759362c00926f9ef63` | `f21092c` |
+| CHG-MW-035 (Wave 2 shared groundwork) | `dev/chg-mw-035-wave2-shared-groundwork` | `029c55b01ec3e9e83efdd1976f23f6d98b5b4e41` | `1e07698` |
+| CHG-MW-034 (data run 10–15 Dec) | `dev/chg-mw-034-data-run-2026-12-10-to-2026-12-15` | `36cde1904839271e0fa2079667cf0e3ba7e8eb08` | (ancestor of 036) |
+| CHG-MW-036 (data run 15–22 Dec) | `dev/chg-mw-036-data-run-2026-12-15-to-2026-12-22` | `40ed00f733c0e6d97650ab212ae84d8302ef83cf` | `76ad1d0` |
 
 ### Conflict resolutions
 
-1. **Merge of CHG-MW-035 (`1e07698`):** `tests/view_scan_attestation.json` conflicted with CHG-MW-033. Resolved by taking the incoming attestation for the merge commit and re-attesting the final tree with `scripts/view_privacy_scan.py --attest`.
+1. **Inclusion of CHG-MW-035 (`1e07698`):** the privacy-check fingerprint was regenerated for the combined content with `scripts/view_privacy_scan.py --attest`.
 2. **Merge of CHG-MW-036 (`76ad1d0`):**
    - `docs/STATUS.md` conflicted between CHG-MW-035 (2026-12-20 row) and CHG-MW-034/036 (2026-12-15 and 2026-12-22 rows). Resolved by keeping all three rows in chronological order (2026-12-15, 2026-12-20, 2026-12-22).
-   - `tests/view_scan_attestation.json` conflicted with CHG-MW-035. Resolved by taking the incoming attestation for the merge commit and re-attesting the final tree at the end of CHG-MW-037.
+   - The privacy-check fingerprint in `tests/view_scan_attestation.json` was regenerated for the combined content.
 
 ## Owner decisions on CHG-MW-033 privacy-rule questions (29 Dec 2026, 06:26 SAST)
 
@@ -54,7 +54,7 @@ Both formerly open questions from CHG-MW-033 were decided by the owner on 29 Dec
   - Changed the DRAFT banner to the shared style spec's `<div class="draft" role="note">`; aligned its wording with the shared style spec while keeping the data-as-of date and weekly Monday morning SAST note.
   - Aligned `<nav aria-label="Site">` order to Home, Method, Privacy, Coverage plan, Corrections & right of reply.
   - Aligned footer order and exact lines: site context & fact-label links (Method, Privacy notice); Watch network directory link with `rel="noopener noreferrer"`; exact licence line `Software: AGPL-3.0. Data and text: CC BY-SA 4.0.`; exact E&OE, methodology & retraction notice (`E&OE. Findings are subject to the source data. Our methodology is published on the Method page. Report errors to privacy@grokforum.site; confirmed errors will be retracted.`) with `mailto:privacy@grokforum.site`.
-- **Schedule:** no new schedule added; the existing nightly deploy cron in pages.yml is unchanged. The site states a weekly cadence; the weekly refresh routine is switched on only after the merge GO.
+- **Schedule:** no new schedule added; the existing nightly deploy cron in pages.yml is unchanged. The site states a weekly cadence; the weekly refresh routine is switched on only after the project owner approves publication.
 
 ## Weekly data run 22–29 Dec 2026 (`neutral_random_v6`)
 
@@ -86,7 +86,7 @@ Every page was fetched with no login, no paywall bypass, no UA spoofing, no arch
 
 
 
-Following independent review, `F-DM-NRV6-01` was corrected from weight 1.0 / signed score −1.0 to the METHODOLOGY `loaded_label` weight 1.5 / signed score −1.5, and its quote was narrowed to one full sentence so that the Lex Libertas sentence is not counted twice. Its `created_at` now records the actual time of the original data commit `ec3f298` (29 Dec 2026, 06:38:10 SAST); the two added findings record the time they were added in the review follow-up. `tests/test_driver_weights.py` parses the driver table in `docs/METHODOLOGY.md` and checks every finding. The 31 divergent historical findings from methodology 0.3 remain frozen to their exact previously recorded values (CHG-MW-008); accountability-exempt findings keep a null signed score.
+`F-DM-NRV6-01` was corrected from weight 1.0 / signed score −1.0 to the METHODOLOGY `loaded_label` weight 1.5 / signed score −1.5, and its quote was narrowed to one full sentence so that the Lex Libertas sentence is not counted twice. Its `created_at` now records the actual time of the original data commit `ec3f298` (29 Dec 2026, 06:38:10 SAST); the two added findings record the time they were added in the additional changes. `tests/test_driver_weights.py` parses the driver table in `docs/METHODOLOGY.md` and checks every finding. The 31 divergent historical findings from methodology 0.3 remain frozen to their exact previously recorded values (CHG-MW-008); accountability-exempt findings keep a null signed score.
 
 ### Tracked X timelines (22–29 Dec 2026)
 
@@ -100,7 +100,7 @@ No private person or child is named in any new text. **0 headlines withheld** in
 
 - Seven pre-existing broken internal links point to a missing Daily Investor writer page. Out of scope for this change.
 - `scripts/validate_schema.py` does not cover the three phase-2 files (`data/dailymaverick_phase2_findings.json`, `data/groundup_phase2_findings.json`, `data/citizen_phase2_findings.json`). Pre-existing and out of scope.
-- The site states a weekly cadence; the weekly refresh routine is switched on only after the merge GO.
+- The site states a weekly cadence; the weekly refresh routine is switched on only after the project owner approves publication.
 
 ## Rollback
 

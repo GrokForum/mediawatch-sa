@@ -8,7 +8,7 @@
     "created_at_sast": "2026-11-20T21:20:00+02:00",
     "updated_at_sast": "2026-12-22T22:15:00+02:00",
     "scope": "Locked neutral_random_v1 draw (algorithm_id neutral_random_v1), 60 slots. Phase 2: findings are visible; outlet and per-actor scores are not published until the owner signs off that the pilot has been reviewed.",
-    "popia": "PASS draft: public journalists and public figures in their public role only; private people unnamed.",
+    "popia": "Draft privacy conditions: public journalists and public figures in their public role only; private people unnamed.",
     "chg_mw_010": {
       "algorithm_id": "neutral_random_v1",
       "window": "2026-05-01/2026-11-20",
@@ -2074,7 +2074,7 @@
       "accountability_status": "bias",
       "steelman_for": "Daily Maverick's 'People of the Year 2026' series is a satirical year-end editorial showcase in which columnists use pointed polemic to criticise political alliances and US-backed lobbying; critics of the Trump administration's foreign-policy and crypto dealings argue harsh caricature is fair political commentary.",
       "steelman_against": "Published under Daily Maverick's masthead 'People of the Year 2026' feature without an Opinion badge, the piece describes those whom Ernst Roets and others have teamed up with as 'the dirtiest bunch of thieving ghouls this side of Ferdinand and Imelda Marcos'. The following sentences identify Trump's support as the context. The charge is an unsourced editorial assertion, with no right of reply recorded in the piece.",
-      "evidence_notes": "Quote Proven in the free fetch of the 28 December 2026 Daily Maverick People of the Year feature (neutral_random_v6 slot daily_maverick 2026-W53 #2) and confirmed on the live page on 29 December 2026. Secondary finding: the article's primary target is Ernst Roets (F-DM-NRV6-02). The characterisations are unattributed editorial assertions and are labelled Alleged. The quote was narrowed after review so that each actor has a distinct line. created_at is the time of the original data commit ec3f298.",
+      "evidence_notes": "Quote Proven in the free fetch of the 28 December 2026 Daily Maverick People of the Year feature (neutral_random_v6 slot daily_maverick 2026-W53 #2) and confirmed on the live page on 29 December 2026. Secondary finding: the article's primary target is Ernst Roets (F-DM-NRV6-02). The characterisations are unattributed editorial assertions and are labelled Alleged. The quote was narrowed so that each actor has a distinct line. created_at is the time of the original data commit ec3f298.",
       "weight": 1.5,
       "signed_score": -1.5,
       "methodology_version": "0.5-draft",

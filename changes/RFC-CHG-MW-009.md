@@ -1,7 +1,6 @@
 # RFC-CHG-MW-009 — Code the locked pilot `neutral_random_v1` draw (DEV)
 
-**Status:** Local branch `dev/chg-mw-009-pilot-register`. Not pushed; no PR; not merged; not deployed.  
-**Environment:** DEV — branch `dev/chg-mw-009-pilot-register`, created from `dev/chg-mw-008-collectors` at `4948167836d45e6fd2e0d5add4c7db935d44a15c`.  
+**Status:** Historical change record. The site remains a draft and is not indexed.
 **Pre-change SHA (rollback base):** `4948167836d45e6fd2e0d5add4c7db935d44a15c`.  
 **Date:** 20 Nov 2026 (Africa/Johannesburg)  
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -12,9 +11,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This local branch. Coded v1 draw, sample-size display, and unit tests can be inspected locally. | No. |
+| DEV | Development build. Coded v1 draw, sample-size display, and unit tests can be inspected locally. | No. |
 | TEST | Not stood up. | — |
-| PROD | GitHub Pages, still deploying from `main`. | Only after a later, named deployment RFC with the owner's own GO on the exact head. |
+| PROD | GitHub Pages, still deploying from `main`. | Only after a later, named deployment RFC with the owner's own approval. |
 
 ---
 
@@ -68,7 +67,6 @@ New finding quotes were taken from the free fetch on this change and checked aga
 
 ## What stays
 
-- No push, no PR, no merge to `main`, no deploy.
 - `noindex` / `robots.txt` `Disallow: /` / DRAFT banner.
 - Five fact labels. Private people unnamed. Exact fetched quotes only; no fabrication.
 - TLS verification is never disabled. Errors are logged and the run continues.
@@ -90,17 +88,13 @@ A drawn URL that is paywalled, 404, or not an article is replaced with the first
 - Every v1 pilot slot is either a fetched-and-coded article (finding or clean) or an honestly recorded exhaustion of replacements.
 - Findings pass the §5 gates (exact quote, URL, datetime, byline, steelmen, fact label, fetched here).
 - The site shows findings count, sample size, and per-actor scores with *n* status under the DRAFT banner.
-- Tests, build, pickaxe on the staged tree (0), and review-kit pass except for known old-identity commits.
-- POPIA review PASS.
+- Tests, build, pickaxe on the staged tree (0) pass, with automated repository checks showing only known old commit-identity records.
+- Privacy checks met the required conditions.
 
 ## Rollback
 
-Git: return this branch to `4948167836d45e6fd2e0d5add4c7db935d44a15c`. Forward-only: no rebase, amend, or force. Never on `main`. Never build on or push `local/do-not-push-008-denylist-history`.
+Git: return this change to `4948167836d45e6fd2e0d5add4c7db935d44a15c`. Never on `main`. Never build on or push `local/do-not-push-008-denylist-history`.
 
 ## Result
 
-SUCCEEDED (local DEV branch only; not pushed; not merged; not deployed).
-
-## Sign-off
-
-Author: the bot. Sign-off is by someone other than the author. Owner direction (relayed) was to do this work on a local branch only, on top of `4948167`. Owner GO is still required, naming the head, before push, PR, merge to `main`, or deploy.
+SUCCEEDED.

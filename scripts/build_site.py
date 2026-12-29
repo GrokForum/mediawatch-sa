@@ -92,7 +92,7 @@ FRAME_NOTES = {
     "legacy_neutral": "older mid-week or informal 'neutral' coding, not drawn with neutral_random_v1",
     "counter_pull": "deliberate search for the opposite direction",
     "external_seed": "re-verified outside seed",
-    "purposive": "judgement sample, no pre-registered random rule (frame pending owner acceptance)",
+    "purposive": "judgement sample, no pre-registered random rule",
     "replacement_after_locked": ("News24 v2 replacement tries after a locked draw: the earliest-sorted unused "
                                  "page of the week, not a random pick (CHG-MW-030b); kept out of neutral_random"),
 }
@@ -130,10 +130,14 @@ class BuildError(Exception):
     pass
 
 
-# Internal reviewer/coder notes that slipped into a few steelman strings
-# (e.g. "→ Cavus: unspecified (AfriMAGA)"). Display-only removal; the data
-# files are not changed (a data clean-up is a separate change).
-_INTERNAL_NOTE = re.compile(r"\s*(?:;|→|->)\s*Cavus\b:?[^.;]*[.;]?", re.IGNORECASE)
+# Coding notes are removed from displayed steelmen as well as from stored data.
+from public_wording import local_agent_names as _local_agent_names  # noqa: E402
+
+_note_names = [re.escape(n) for n in _local_agent_names()]
+_INTERNAL_NOTE = re.compile(
+    r"\s*(?:;|→|->)\s*(?:" + "|".join(_note_names or [r"(?!)"]) + r")\b:?[^.;]*[.;]?",
+    re.IGNORECASE,
+)
 
 
 def public_text(s):

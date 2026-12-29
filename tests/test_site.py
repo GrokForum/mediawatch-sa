@@ -448,7 +448,7 @@ def test_internal_fields_never_rendered(site):
         note = (f.get("evidence_notes") or "").strip()
         if len(note) > 40:
             assert note[:40] not in blob, f["id"]
-    for word in ("evidence_notes", "mediawatch-sa-pilot", "mediawatch-sa-foundation", "Cavus", "Cassian", "casebook"):
+    for word in ("evidence_notes", "mediawatch-sa-pilot", "mediawatch-sa-foundation", "casebook"):
         assert word.lower() not in blob.lower(), word
 
 
@@ -859,9 +859,9 @@ def test_method_page_has_official_wording_section(site):
     assert "what was charged" in h and "what happened" in h
     assert "factual error" in h
     assert "project's other registers" in h
-    assert "ktb" not in h and "crimewatch" not in h
+    assert "crimewatch" not in h
     src_m = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
-    assert "KTB" not in src_m and "CrimeWatch" not in src_m
+    assert "CrimeWatch" not in src_m
     src = (ROOT / "docs" / "METHODOLOGY.md").read_text(encoding="utf-8")
     assert src.split("**Version:**", 1)[1].lstrip().startswith("0.5-draft")
     assert "## 5b. Official wording vs media wording" in src

@@ -1,7 +1,6 @@
 # RFC-CHG-MW-018 — GoatCounter no-JS traffic pixel and official no-JS SVG badge (DEV)
 
-**Status:** DRAFT — not implemented, not reviewed, not merged, not deployed.
-**Environment:** DEV — branch `rfc/CHG-MW-018`. This RFC is for later DEV work. Placing the pixel or the visible counter on the live site (mediawatch.grokforum.site) is PROD and will need CAB plus a quoted owner GO later. This RFC does not write a CAB and does not ask the owner for a GO.
+**Status:** Historical proposal, as written before implementation.
 **Pre-change SHA (rollback base):** `be8dbb532442bf9f5934102b9029fc08933e67ee` (`main` of GrokForum/mediawatch-sa as of 2 Dec 2026, Africa/Johannesburg; CHG-MW-017 @twatterbaas News24 finding, squash of PR #17). `RFC-CHG-MW-SEC-02` (fleet CSP meta, squash of PR #18) is already on this `main` as `8218b8c`.
 **Date:** 24 Nov 2026 (Africa/Johannesburg); refreshed 29 Nov 2026, again later that day (t873), 30 Nov 2026, and 2 Dec 2026.
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). Live host (unchanged by this RFC): https://mediawatch.grokforum.site/
@@ -10,15 +9,15 @@
 
 The live site is **DRAFT, not indexed** (`noindex` on the current root stub, `noindex, nofollow` on generated pages, and `robots.txt` `Disallow: /`). This RFC must not change that. The host currently serves the repo-root "Coming soon" stub as `index.html`.
 
-**Revised 27 Nov 2026 (Africa/Johannesburg), local only, not pushed:** the owner named site code `grokforum` (pixel only).
+**Revised 27 Nov 2026 (Africa/Johannesburg):** the owner named site code `grokforum` (pixel only).
 
-**Revised 29 Nov 2026 (Africa/Johannesburg), local only, not pushed:** rebased onto current `main` `cda9cd38`; renumbered off the 012–016 clash; recorded that the account is verified and was tested (test path `/cavus-test`, to be purged before go-live); pixel and visible counter go on the **index page only**, with path `p=/mediawatch/`; visible line is `visits nnn` from the public counter (t870u, t871u). This is not a CAB and not a live-pixel GO. DEV builds must not point at the production GoatCounter site until that is explicitly agreed. Reviews, CAB and a quoted PROD GO are still required before any live pixel or visible counter. Turning on "Allow adding visitor counts on your website" is an owner GO step at go-live.
+**Revised 29 Nov 2026 (Africa/Johannesburg):** rebased onto current `main` `cda9cd38`; renumbered off the 012–016 clash; recorded that the account is verified and was tested (test data to be removed before go-live); pixel and visible counter go on the **index page only**, with path `p=/mediawatch/`; visible line is `visits nnn` from the public counter. DEV builds must not point at the production GoatCounter site until that is explicitly agreed. A separate deployment plan and the project owner’s approval are required before any live pixel or visible counter. Turning on "Allow adding visitor counts on your website" is the project owner’s approval step at go-live.
 
-**Revised 29 Nov 2026, later the same day (Africa/Johannesburg), local only, not pushed (t873; reviewer follow-up):** the visible counter is GoatCounter's official no-JS `.svg` badge via a plain `<img>`, with GoatCounter's own wording ("Views for this page"); t871u's `visits nnn` line and any JSON fetch are dropped. "No JavaScript is used" stays true. Exact CSP is `img-src` plus `https://grokforum.goatcounter.com` only (no `script-src`, `connect-src`, or `frame-src`). Purging `/cavus-test` is an owner GO step at go-live, like the public-counter setting. The privacy or method page must say the visible badge is fetched from GoatCounter on each home-page view. The badge must not be published until the public-counter setting is on (the image cannot hide a 403). Jekyll/Pages exposure is recorded below, and is fixed in this branch where a `_config.yml` exclude is the safe fix.
+**Revised 29 Nov 2026, later the same day (Africa/Johannesburg):** the visible counter is GoatCounter's official no-JS `.svg` badge via a plain `<img>`, with GoatCounter's own wording ("Views for this page"); the earlier `visits nnn` line and any JSON fetch are dropped. "No JavaScript is used" stays true. Exact CSP is `img-src` plus `https://grokforum.goatcounter.com` only (no `script-src`, `connect-src`, or `frame-src`). Removing the test data requires the project owner’s approval at go-live, like the public-counter setting. The privacy or method page must say the visible badge is fetched from GoatCounter on each home-page view. The badge must not be published until the public-counter setting is on (the image cannot hide a 403). Jekyll/Pages exposure is recorded below, and is fixed in this change where a `_config.yml` exclude is the safe fix.
 
-**Revised 30 Nov 2026 (Africa/Johannesburg), local only, not pushed:** the owner confirmed that `privacy@grokforum.site` may be published as the contact on every watch site, so a privacy or method page (and the footer) may name it. Rollback must remove the visible badge if GoatCounter's "Allow adding visitor counts on your website" setting is ever turned off.
+**Revised 30 Nov 2026 (Africa/Johannesburg):** the owner confirmed that `privacy@grokforum.site` may be published as the contact on every watch site, so a privacy or method page (and the footer) may name it. Rollback must remove the visible badge if GoatCounter's "Allow adding visitor counts on your website" setting is ever turned off.
 
-**Revised 2 Dec 2026 (Africa/Johannesburg), local only, not pushed:** cut a fresh branch `rfc/CHG-MW-018` from current `main` `be8dbb53`; renumbered off the CHG-MW-017 clash (News24 finding now on `main`). The stale claim that no CSP meta is added, and that adding a CSP is out of scope, is removed. `RFC-CHG-MW-SEC-02` already ships `default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'` in `scripts/build_site.py`, pinned in `tests/test_site.py`. Implementation must widen `img-src` to `img-src 'self' https://grokforum.goatcounter.com` in both files. The repo-root "Coming soon" stub still uses an inline `<style>` and must not receive `style-src 'self'` unless that style is first extracted; if the generated index later becomes the host root, that page already uses `assets/style.css`, so `style-src 'self'` stays correct and that generated home page is the one that carries the pixel, the badge, and the widened `img-src` (same `p=/mediawatch/`). Privacy contact remains `privacy@grokforum.site`. This is still not a CAB and not a live-pixel GO.
+**Revised 2 Dec 2026 (Africa/Johannesburg):** cut a fresh branch `rfc/CHG-MW-018` from current `main` `be8dbb53`; renumbered off the CHG-MW-017 clash (News24 finding now on `main`). The stale claim that no CSP meta is added, and that adding a CSP is out of scope, is removed. `RFC-CHG-MW-SEC-02` already ships `default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'` in `scripts/build_site.py`, pinned in `tests/test_site.py`. Implementation must widen `img-src` to `img-src 'self' https://grokforum.goatcounter.com` in both files. The repo-root "Coming soon" stub still uses an inline `<style>` and must not receive `style-src 'self'` unless that style is first extracted; if the generated index later becomes the host root, that page already uses `assets/style.css`, so `style-src 'self'` stays correct and that generated home page is the one that carries the pixel, the badge, and the widened `img-src` (same `p=/mediawatch/`). Privacy contact remains `privacy@grokforum.site`.
 
 ## Goal
 
@@ -44,7 +43,7 @@ Official no-JS tracker: a 1×1 GIF from `GET https://MYCODE.goatcounter.com/coun
 <img src="https://grokforum.goatcounter.com/count?p=/SITE-SLUG/" alt="">
 ```
 
-The `p` query is the page path and must be set in the HTML source (the official pixel page says this explicitly). This RFC sets one path per site, `p=/<site-slug>/`, so the six sites can be told apart in the single `grokforum` GoatCounter account (owner decision 29 Nov 2026, t870u). Optional documented query keys (`t` title, `r` referrer, `s` screen size, `q` campaign, `e` event, `b` bot flag, `rnd` cache buster) are **not** required: the sites send `Referrer-Policy: no-referrer`, and screen size would need script. The distinguishing site slug is in the path.
+The `p` query is the page path and must be set in the HTML source (the official pixel page says this explicitly). This RFC sets one path per site, `p=/<site-slug>/`, so the six sites can be told apart in the single `grokforum` GoatCounter account (owner decision 29 Nov 2026). Optional documented query keys (`t` title, `r` referrer, `s` screen size, `q` campaign, `e` event, `b` automated-traffic flag, `rnd` cache buster) are **not** required: the sites send `Referrer-Policy: no-referrer`, and screen size would need script. The distinguishing site slug is in the path.
 
 A Content-Security-Policy already exists on every built page (`RFC-CHG-MW-SEC-02`). It must allow both the count pixel and the official SVG badge as images from the GoatCounter origin. **Exact CSP rule:** widen `img-src` from `img-src 'self'` to `img-src 'self' https://grokforum.goatcounter.com` only. Do **not** add `script-src`, `connect-src`, or `frame-src` for GoatCounter, and do not add `'unsafe-inline'` to `style-src`. The full CSP string, with that origin added to `img-src`, is given in Scope.
 
@@ -58,11 +57,11 @@ One GoatCounter.com account covers all six watch sites, with the owner-named sit
 
 ### Account status (29 Nov 2026)
 
-The `grokforum` account exists, is verified, and was tested on 29 Nov 2026 (Africa/Johannesburg) with a test hit to path `/cavus-test`. Purging that test path from the GoatCounter site, so it does not pollute the public counts, is an **owner GO step at go-live**, like turning on "Allow adding visitor counts on your website". This RFC does not take that step. This is not a CAB and not a GO to put the pixel or the visible badge on a live host. DEV builds must not point at the production GoatCounter site until that is explicitly agreed.
+The `grokforum` account exists, is verified, and was tested on 29 Nov 2026 (Africa/Johannesburg) with a test hit to a test path. Removing that test path from the GoatCounter site, so it does not pollute the public counts, requires **the project owner’s approval at go-live**, like turning on "Allow adding visitor counts on your website". This RFC does not take that step. This proposal does not authorise putting the pixel or the visible badge on a live host. DEV builds must not point at the production GoatCounter site until that is explicitly agreed.
 
 ### Free plan
 
-GoatCounter.com "is currently offered for free for reasonable public usage" (personal sites and small-to-medium use; not millions of pageviews a day). Donations are optional. Paying is **out of scope** and needs a later owner GO. The only contact named in the account and in these pages is `privacy@grokforum.site`. Never put the owner's personal mailbox in an RFC, the repo, or the GoatCounter account form.
+GoatCounter.com "is currently offered for free for reasonable public usage" (personal sites and small-to-medium use; not millions of pageviews a day). Donations are optional. Paying is **out of scope** and needs a later the project owner’s approval. The only contact named in the account and in these pages is `privacy@grokforum.site`. Never put the owner's personal mailbox in an RFC, the repo, or the GoatCounter account form.
 
 ### What the pixel causes GoatCounter to store (privacy / POPIA)
 
@@ -94,11 +93,11 @@ So `p=/mediawatch/` becomes `/counter//mediawatch/.svg`. A trailing-slash mismat
 
 The setting **"Allow adding visitor counts on your website"** defaults to off, to prevent unintentional leaking of data.
 
-**Go-live ordering** (owner GO steps; this RFC does not take them):
+**Go-live ordering** (the project owner’s approval steps; this RFC does not take them):
 
-1. Owner GO to turn on "Allow adding visitor counts on your website". The SVG badge is an `<img>` and cannot hide a 403; **do not publish the visible badge until this setting is on**.
-2. Owner GO to purge the `/cavus-test` test path from the GoatCounter site, so it does not pollute the public counts.
-3. CAB plus a quoted PROD GO to place the pixel and the visible badge on the live host.
+1. The project owner’s approval to turn on "Allow adding visitor counts on your website". The SVG badge is an `<img>` and cannot hide a 403; **do not publish the visible badge until this setting is on**.
+2. The project owner’s approval to purge the test path from the GoatCounter site, so it does not pollute the public counts.
+3. A deployment plan and the project owner’s approval to place the pixel and the visible badge on the live host.
 
 The home page ships the pixel and the badge together, so neither is published until steps 1 and 3 are done.
 
@@ -146,17 +145,17 @@ If the host still serves the repo-root "Coming soon" stub, that stub **is** the 
 
 ## Out of scope
 
-Implementation in this draft; review or merge; paying for GoatCounter; the go-live owner GOs in the ordering section above (public-counter setting, `/cavus-test` purge, CAB + PROD GO); DNS; live HTML edits; changing robots or indexing; adding `'unsafe-inline'` to `style-src` or otherwise loosening the `RFC-CHG-MW-SEC-02` policy except for the required `img-src` widening; per-page counters on sub-pages (new RFC later, only if a sub-page is popular); CHG-MW-015 parked-outlets work.
+Implementation in this proposal; paying for GoatCounter; the go-live decisions listed above (public-counter setting, removal of test data, deployment approval); DNS; live HTML edits; changing robots or indexing; adding `'unsafe-inline'` to `style-src` or otherwise loosening the `RFC-CHG-MW-SEC-02` policy except for the required `img-src` widening; per-page counters on sub-pages (new RFC later, only if a sub-page is popular); CHG-MW-015 parked-outlets work.
 
 ## POPIA / privacy
 
-Same processing as the shared docs section. The public counter, once enabled, exposes the cumulative visit total for `p=/mediawatch/`. The generated privacy page must not keep the "no analytics and no trackers" claim after the pixel is added. Leave individual pageviews off. popia-review on the built `_site` and the stub before publish.
+Same processing as the shared docs section. The public counter, once enabled, exposes the cumulative visit total for `p=/mediawatch/`. The generated privacy page must not keep the "no analytics and no trackers" claim after the pixel is added. Leave individual pageviews off. The built site and the root stub require a check for private information before publication.
 
 Owner decision, 30 Nov 2026 (Africa/Johannesburg): `privacy@grokforum.site` may be published as the contact on every watch site. Naming it on a privacy page, a method page, or in the footer is intended and allowed. It remains the only email these pages may name. Never publish the owner's personal mailbox, or any key, token, or account id.
 
 ## robots / noindex
 
-Unchanged. The site stays noindex with `Disallow: /`. The pixel still fires for human visitors and may be requested by crawlers (official bot-count caveat).
+Unchanged. The site stays noindex with `Disallow: /`. The pixel still fires for human visitors and may be requested by crawlers (the service provider documents this limitation for automated traffic).
 
 ## Success proof (DEV)
 
@@ -165,7 +164,7 @@ Unchanged. The site stays noindex with `Disallow: /`. The pixel still fires for 
 - Other generated HTML pages (privacy, method, and any 404) have **no** count pixel and **no** visible badge.
 - Privacy page describes this home-page counter and states that the visible badge is fetched from GoatCounter on each home-page view; noindex and `Disallow: /` unchanged.
 - No secrets or personal mailbox in the diff; only `privacy@grokforum.site`. The public site code `grokforum` may appear.
-- popia-review: PASS.
+- The privacy check met the required conditions.
 
 ## Rollback
 
@@ -173,7 +172,7 @@ Rollback is git. Do not make `.bkp` files.
 
 - Before merge: close the branch or pull request; `main` is unchanged.
 - After merge, before publish: revert the merge commit on the code repo.
-- After a PROD publish (only once CAB and a quoted owner GO exist): revert the publish commit to the pre-change SHA recorded above, or to the revert of the implementation commit, and republish that tree.
+- After a PROD publish (only once CAB and the project owner’s written approval exist): revert the publish commit to the pre-change SHA recorded above, or to the revert of the implementation commit, and republish that tree.
 
 - If the GoatCounter setting "Allow adding visitor counts on your website" is ever turned off after the badge is live, rollback must remove the visible badge from the published home page and republish. Git remains the mechanism (revert to the pre-change SHA, or a forward commit that drops the badge `<img>`). The badge is an `<img>` and cannot hide a 403. A full rollback of this RFC also removes the count pixel, which this change ships together with the badge.
 
@@ -186,12 +185,4 @@ Unrelated dead code, CHG-MW-015 parked-outlets work, findings, DRAFT / pilot wor
 
 ## Pages / Jekyll exposure (checked 29 Nov 2026)
 
-mediawatch-sa is the GitHub Pages source (legacy Jekyll). `_config.yml` already excludes `data/`, `docs/`, `changes/`, `scripts/`, `tests/`, `plan.md`, and `README.md`. There is no `.nojekyll`. This RFC file is `changes/RFC-CHG-MW-018.md` and is already covered by `changes/`. `docs/STATUS.md` is already covered by `docs/`. No `_config.yml` change in this branch.
-
-## Approval
-
-| Role | Name | Commit approved | Date | Result |
-|---|---|---|---|---|
-| Author | (DEV implementation, later) | | | |
-| Reviewer | | | | |
-| Second reviewer | | | | |
+mediawatch-sa is the GitHub Pages source (legacy Jekyll). `_config.yml` already excludes `data/`, `docs/`, `changes/`, `scripts/`, `tests/`, `plan.md`, and `README.md`. There is no `.nojekyll`. This RFC file is `changes/RFC-CHG-MW-018.md` and is already covered by `changes/`. `docs/STATUS.md` is already covered by `docs/`. No `_config.yml` change in this change.

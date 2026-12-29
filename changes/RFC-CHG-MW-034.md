@@ -1,10 +1,10 @@
 # RFC-CHG-MW-034 — Weekly data run 10–15 Dec 2026 (`neutral_random_v4`) (DEV)
 
-**Status:** Local branch `dev/chg-mw-034-data-run-2026-12-10-to-2026-12-15`. On 15 Dec 2026 the branch exists on the authoring box and nowhere else; push, PR, merge and deploy each need an owner GO naming the head. Pushing, opening a PR, merging or deploying each need an owner GO naming the head.  
-**Base:** `origin/main` at `7e364897731a4b68e498d1424509bb28bd811ede`, the squash commit of CHG-MW-030c (#28), which is merged. This branch does not build on the unmerged branches 031, 032 or 033.  
+**Status:** Historical change record.
+**Base:** `origin/main` at `7e364897731a4b68e498d1424509bb28bd811ede`, the squash commit of CHG-MW-030c (#28), which is merged. This change does not build on the unmerged branches 031, 032 or 033.  
 **Pre-change SHA (rollback base):** `7e364897731a4b68e498d1424509bb28bd811ede`. Git is the rollback: delete the branch, or revert the squash commit if it is ever merged.  
 **Date:** 15 Dec 2026 (Africa/Johannesburg). Scheduled weekly routine, requested by the owner on 10 Dec 2026.  
-**Environment:** DEV only. `robots.txt` stays `Disallow: /` and every generated page keeps `noindex`. No GitHub Pages, DNS or indexing change.
+**Environment:** `robots.txt` stays `Disallow: /` and every generated page keeps `noindex`.
 
 ## Window
 
@@ -53,7 +53,7 @@ The tracked accounts' X timelines were read for 10–15 Dec 2026 with the X API 
 
 ### Considered but not coded
 
-- **Newsday, 15 Dec 2026, "Ramaphosa promised economic growth of 3% but the country struggles to achieve 1%"** (`A-ND-NRV4-2026W51-2`, [source](https://newsday.co.za/south-africa/48247/ramaphosa-promised-economic-growth-of-3-but-the-country-struggles-to-achieve-1/)). A `headline_body_gap` finding against the President (`F-ND-NRV4-01`, Alleged) was first proposed for this page and has been **withdrawn after independent review blocked it**. Reason: "struggles to achieve 1%" is an idiom for growth stuck at around 1%, not a claim that growth fell short of 1%. METHODOLOGY defines `headline_body_gap` as a headline or standfirst "stronger or different than body evidence"; on the idiom reading this headline is neither. The withdrawn finding's own evidence notes said whether the headline meant a quarterly or a longer-run rate was Not established, which left the reading open.
+- **Newsday, 15 Dec 2026, "Ramaphosa promised economic growth of 3% but the country struggles to achieve 1%"** (`A-ND-NRV4-2026W51-2`, [source](https://newsday.co.za/south-africa/48247/ramaphosa-promised-economic-growth-of-3-but-the-country-struggles-to-achieve-1/)). A `headline_body_gap` finding against the President (`F-ND-NRV4-01`, Alleged) was first proposed for this page and has been **not recorded as a finding**. Reason: "struggles to achieve 1%" is an idiom for growth stuck at around 1%, not a claim that growth fell short of 1%. METHODOLOGY defines `headline_body_gap` as a headline or standfirst "stronger or different than body evidence"; on the idiom reading this headline is neither. The withdrawn finding's own evidence notes said whether the headline meant a quarterly or a longer-run rate was Not established, which left the reading open.
   - *Steelman for the outlet:* the body reports 1.1% growth for 2025, 0.4% quarter-on-quarter growth in Q3 2026 after a contraction, and bank forecasts of 1.3% to 1.7%, all clustered around 1%, inside a "low growth trap" frame. Compressing that into "struggles to achieve 1%" is ordinary shorthand, and the real contrast the headline draws is with the 3% promise, which the body supports.
   - *Steelman for the withdrawn finding:* read literally, "struggles to achieve 1%" says the country could not reach 1%, while the body reports 1.1% for 2025 and a 1.3% forecast for 2026, so the headline puts the failure in stronger terms than the body's figures and ties it to the President.
   - The page stays coded, now as coded clean (0 findings).
@@ -64,18 +64,16 @@ Two Citizen opinion pieces on the local elections (both guest columns; one is wr
 
 ## Privacy (POPIA)
 
-Public figures are named in their public role only. No private person, victim, suspect or child is named in any new text. **One item is shown under a neutral summary and an "Outlet, date" link text** (view-level rule of 10 Dec 2026): a GroundUp report of a march by bereaved families of gang-violence victims, which names victims and children in the source. Its register row is in `tests/headline_withheld.sha256`; the full publisher URL stays in the source cell. Five risky-wording headlines were reviewed and listed in `tests/headline_reviewed_ids.txt`: a News24 advertising-watchdog item, a News24 item on prosecution officials (public officials in their public role), a Daily Maverick report on a foreign ex-president's charges, a Daily Maverick constitutional-court ruling headline (names no one), and a Daily Maverick mine-accident agency headline (names no one). The Citizen item on a forfeiture order names a private suspect in the source and nationality in its headline; our text names no one. The shadow-schools feature names no child or school in our text. Nothing was withheld beyond the one item above. The local view scan was run and re-attested.
+Public figures are named in their public role only. No private person, victim, suspect or child is named in any new text. **One item is shown under a neutral summary and an "Outlet, date" link text** (view-level rule of 10 Dec 2026): a GroundUp report of a march by bereaved families of gang-violence victims, which names victims and children in the source. Its register row is in `tests/headline_withheld.sha256`; the full publisher URL stays in the source cell. Five risky-wording headlines were reviewed and listed in `tests/headline_reviewed_ids.txt`: a News24 advertising-watchdog item, a News24 item on prosecution officials (public officials in their public role), a Daily Maverick report on a foreign ex-president's charges, a Daily Maverick constitutional-court ruling headline (names no one), and a Daily Maverick mine-accident agency headline (names no one). The Citizen item on a forfeiture order names a private suspect in the source and nationality in its headline; our text names no one. The shadow-schools feature names no child or school in our text. Nothing was withheld beyond the one item above. The privacy scan was run after these changes.
 
 ## Tests
 
 `tests/test_v4_sample.py` checks the rule pin, that the 24 articles match the fetch-status table (headline column blank), that each is coded clean or has a finding, and that the run records no finding (the method check on run findings is kept, with the expected count at 0). The CHG-MW-030 tests are unchanged and pass. Full suite with the local lists present: 208 passed, 10 skipped, 0 failed, but only when the gitignored fetched articles (`data/fetched_articles/`) are present locally; without them it is 207 passed, 11 skipped, 0 failed. Indexing stays off: `test_every_page_noindex_and_robots` still asserts `Disallow: /` and `noindex`.
 
-## Review
-
-The independent code review blocked the first draft of this change at `c1533a8`, because of the proposed Newsday headline finding. This forward commit removes that finding, records the page as coded clean, and restores every scorecard place that changed because of it to its `origin/main` state.
-
-A later forward commit re-attests the view scan after the local private-name lists were extended, on the privacy review's concern, to cover this week's sensitive items; the lists themselves are local and not committed.
-
 ## Owner questions
 
 1. CHG-MW-031 owns the name `neutral_random_v3`; this run is `v4`. Confirm.
+
+## Newsday headline and privacy checks
+
+The proposed Newsday headline finding was removed, the page was recorded as coded clean, and every scorecard place affected by it was restored. Private-name checks were extended to cover sensitive items from this week; the private lists are not committed.

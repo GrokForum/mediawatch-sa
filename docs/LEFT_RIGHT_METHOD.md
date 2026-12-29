@@ -19,7 +19,7 @@ This meter is **kept separate** in data (`data/lean_scores_draft.json`, schema `
 | Output | `signed_score` per actor (−2…+2) | `lean_economic`, `lean_social`, `lean_composite` (−2…+2) |
 | Can stand alone? | Yes | No — meaningless without primary findings |
 
-Cassian’s seed and any other outside lean labels are **reference only**. They are **not** imported as primary findings and **not** used as lean inputs (`docs/CROSSCHECK_CASSIAN.md`).
+The external News24 comparison and any other outside lean labels are **reference only**. They are **not** imported as primary findings and **not** used as lean inputs (`docs/CROSSCHECK_EXTERNAL_NEWS24.md`).
 
 ---
 
@@ -131,7 +131,7 @@ Mean of those two → lean_economic = +0.125, lean_social = −0.25, composite �
 ## What this meter is not
 
 - Not a substitute for naming who was helped or harmed.  
-- Not an import of Cassian / Ground News / AllSides labels.  
+- Not an import of the external comparison, Ground News or AllSides labels.  
 - Not a claim that SA politics is one-dimensional.  
 - Not applied to unmapped institutions.
 

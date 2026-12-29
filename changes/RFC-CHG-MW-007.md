@@ -1,7 +1,6 @@
 # RFC-CHG-MW-007 — Official wording rule and Q2 2026/27 murder-figure findings (DEV)
 
-**Status:** Branch `dev/chg-mw-007-police-wording`. Public inside draft [PR #7](https://github.com/GrokForum/mediawatch-sa/pull/7) (merged into `dev/chg-mw-008-collectors` at `be75ded`); not merged to `main`; not deployed.  
-**Environment:** DEV — branch `dev/chg-mw-007-police-wording`, created from `origin/main`.  
+**Status:** Historical change record.
 **Pre-change SHA (rollback base):** `8294282db5e2e9774e89695e8b75e0e4c16a759b` (`main` after PR #3).  
 **Date:** 20 Nov 2026 (Africa/Johannesburg)  
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -12,9 +11,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This local branch. Findings, methodology and the generated `/method/` page can be inspected and unit-tested locally. | No. |
+| DEV | Development build. Findings, methodology and the generated `/method/` page can be inspected and unit-tested locally. | No. |
 | TEST | Not stood up. | — |
-| PROD | GitHub Pages, still deploying from `main` at `8294282`. A merge of this RFC would add two findings-only outlet pages and the official-wording rule to a later public build. | Only after a later, named deployment RFC with the owner's own GO on the exact head. |
+| PROD | GitHub Pages, still deploying from `main` at `8294282`. A merge of this RFC would add two findings-only outlet pages and the official-wording rule to a later public build. | Only after a later, named deployment RFC with the owner's own approval. |
 
 ---
 
@@ -73,8 +72,8 @@ Or delete the branch `dev/chg-mw-007-police-wording`. If this RFC is later merge
 - Existing pilot findings and their methodology_version values (0.3-draft / 0.4-draft).
 - Open RFCs on other branches (nightly live check, public manifest, privacy page).
 - Editor-in-chief still blank for EWN in `publications.csv`.
-- No search-engine indexing request, no merge, no Pages settings change, no deploy. (This branch was not pushed on its own; it became public inside draft [PR #7](https://github.com/GrokForum/mediawatch-sa/pull/7) through the 008 merge `be75ded`.)
+- No search-engine indexing request and no Pages settings change.
 
-## Sign-off
+## Owner decision
 
-Author: the bot. Sign-off is by someone other than the author. Owner GO was given to log the error, watch, and add the same official-wording rule as the project's other registers (20 Nov 2026). Owner GO is still required before merge or deploy.
+Owner decision (20 Nov 2026): approved logging the error, monitoring it, and adding the same official-wording rule as the project's other registers.

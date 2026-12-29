@@ -1,7 +1,6 @@
 # RFC-CHG-MW-019 — Data-source expansion and complete source register (DEV)
 
-**Status:** Draft for review on a development branch. It adds a register, a test and docs only. It adds no collector code, no data fetch into the repo and no site change. Nothing is pushed, opened as a pull request, merged or deployed by this change. `robots.txt` stays `Disallow: /` and noindex stays on every page. A merge to `main` is a GitHub Pages deploy and needs a named owner GO on the exact head.
-**Environment:** DEV — branch `dev/chg-mw-019-source-expansion` created from `origin/main` `08e618f8371ea250bc93f5a4984a83f25dd742b1` on 3 Dec 2026, Africa/Johannesburg.
+**Status:** It adds a register, a test and docs only. It adds no collector code, no data fetch into the repo and no site change. `robots.txt` stays `Disallow: /` and noindex stays on every page.
 **Pre-change SHA (rollback base):** `08e618f8371ea250bc93f5a4984a83f25dd742b1`
 **Date:** 3 Dec 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS or indexing. Contact: privacy@grokforum.site.
@@ -12,9 +11,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This branch. The register, its test and this record can be inspected and tested offline. The unit test never fetches the network. | No. |
+| DEV | Development build. The register, its test and this record can be inspected and tested offline. The unit test never fetches the network. | No. |
 | TEST | Pull-request checks and two plain PASSes on the same head, when a pull request exists. | No. |
-| PROD | GitHub Pages, deploying from `main` through `.github/workflows/pages.yml`. This change alters no page. | Only after a named owner GO for merge on the exact head. |
+| PROD | GitHub Pages, deploying from `main` through `.github/workflows/pages.yml`. This change alters no page. | Only after the project owner’s explicit approval for merge. |
 
 ---
 
@@ -37,16 +36,15 @@ Three groups, 17 sources:
 ## Non-goals
 
 - No paywall bypass, no login, no subscription, no user-agent spoofing, no archive or cache service used to read a locked item. Verification is never disabled. Paywalled, member-only, metered and locked items, and teasers, are never scored (standing owner rule, 17 Nov 2026).
-- No collector code, no `collectors.json` or `publications.csv` edit, no fetched article text in the repo. Those belong to a later, separately reviewed implementation change.
+- No collector code, no `collectors.json` or `publications.csv` edit, no fetched article text in the repo. Those belong to a later, separate implementation change.
 - No change to `robots.txt` (`Disallow: /`), to the noindex robots meta, to the draft banner or to indexing.
 - No new scores. The coverage gate of RFC-CHG-MW-010 still applies to every outlet that has not had a named owner review.
-- No push, no pull request and no deploy from this change.
 
 ## Bias model (unchanged) and the deferred decision
 
 The **actor-level FOR/AGAINST meter is the primary and only active scoring model.** Every finding keeps its exact quote, source link, date and time, byline, steelman for and against, and one of the owner's five fact labels: `Proven`, `Established`, `Alleged`, `Disputed`, `Not established`. `docs/METHODOLOGY.md` applies unchanged to every source in the register. Ingestion widens the pool of free articles that can be drawn for coding. It does not score anything.
 
-**Open owner decision D1 — optional separate left/right meter: deferred, OFF by default, not implemented.** The standing rule against left/right labels stays until an explicit owner GO says otherwise. This change adds no lean field to the register, no lean display and no lean input. The existing draft method and draft data (`docs/LEFT_RIGHT_METHOD.md`, `data/lean_scores_draft.json`) are untouched and unpublished. The register test fails if a per-source key turns a lean meter on.
+**unresolved question D1 — optional separate left/right meter: deferred, OFF by default, not implemented.** The standing rule against left/right labels stays until the project owner’s explicit approval says otherwise. This change adds no lean field to the register, no lean display and no lean input. The existing draft method and draft data (`docs/LEFT_RIGHT_METHOD.md`, `data/lean_scores_draft.json`) are untouched and unpublished. The register test fails if a per-source key turns a lean meter on.
 
 ## Method for the live checks (3 Dec 2026, about 06:26 to 06:35 SAST)
 
@@ -116,7 +114,7 @@ Check dates are all 3 Dec 2026. The register holds the item counts, robots notes
 - **TimesLIVE.** The Arc outbound RSS feed (100 items) and a news feed work, but 3 of 3 sampled items were flagged non-free. Expect low free yield.
 - **Sowetan.** Same Arc feeds (100 items); 1 of 3 sampled items flagged non-free. `publications.csv` still lists the `sowetanlive.co.za` host, which redirects to `www.sowetan.co.za`.
 
-**Staged rollout** (each stage ends with an offline fixture test, one live dry run with the error log read, and an owner GO before the next):
+**Staged rollout** (each stage ends with an offline fixture test, one live dry run with the error log read, and the project owner’s approval before the next):
 
 | Stage | Sources | Why this order |
 |-------|---------|----------------|
@@ -128,14 +126,14 @@ Check dates are all 3 Dec 2026. The register holds the item counts, robots notes
 
 Ingestion does not publish anything. Coding still follows the locked random-draw rule, and scores for any outlet stay gated until the owner's named review decision.
 
-## Open owner decisions
+## unresolved questions
 
 | ID | Decision | Default until the owner decides |
 |----|----------|---------------------------------|
 | D1 | Optional separate left/right meter | **OFF; not implemented; the standing rule against left/right labels holds.** |
 | D2 | Treat the named AI-crawler `Disallow: /` entries and the Maroela Media content-signal line as binding on analysis-only reading? | The collector follows the `User-agent: *` block only, as today. Say so if a stricter reading is wanted. |
 | D3 | SABC News: wait for a fixed chain, or ask the publisher to fix it? | Wait; no contact with the publisher. |
-| D4 | Approve the stage order above and the 2-second host delay. | Not started; the implementation change waits for an owner GO. |
+| D4 | Approve the stage order above and the 2-second host delay. | Not started; the implementation change waits for the project owner’s approval. |
 
 ## What stays
 
@@ -155,16 +153,11 @@ Low. The register is documentation with a structure test. The live statuses are 
 - [ ] Policy flags show no bypass, login, spoofing or lean meter, and verification on.
 - [ ] No denylist term, no agent name, no box path and no personal address in any committed file or commit message; the only contact address is the privacy one.
 - [ ] `robots.txt` and the noindex meta are unchanged.
-- [ ] `review_kit.py` is clean, or findings are explained.
 
 ## Tests
 
-`uv run -q --no-project --with-requirements requirements.txt python -m pytest -q`. The result is recorded in the change-log row and in the review kit output for this head.
+`uv run -q --no-project --with-requirements requirements.txt python -m pytest -q`. The result is recorded in the change-log row.
 
 ## Rollback
 
-Before merge: drop the branch `dev/chg-mw-019-source-expansion`, or revert its commits. After merge: revert the merge (or squash) commit on `main`. Either restores the tree at rollback base `08e618f8371ea250bc93f5a4984a83f25dd742b1`. Forward-only: no rebase, amend or force. Never on `main`.
-
-## Sign-off
-
-By someone other than the author: Reviewer A and the critic reviewer both give a plain PASS on the same head. An owner GO naming the exact head is required before any push or merge, and a merge GO is also a deploy GO. This RFC does not itself authorise a push, merge or deploy.
+Before merge: drop the branch `dev/chg-mw-019-source-expansion`, or revert its commits. After merge: revert the merge (or squash) commit on `main`. Either restores the tree at rollback base `08e618f8371ea250bc93f5a4984a83f25dd742b1`. Never on `main`.

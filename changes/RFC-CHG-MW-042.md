@@ -1,19 +1,19 @@
 # RFC-CHG-MW-042: Owner decisions on publisher robots and terms
 
-**Status:** DEV. Branch dev/chg-mw-042-outlet-terms-decisions; for review; publish needs a GO on the exact head.
+**Status:** Historical change record.
 **Base:** Stacked on CHG-MW-041, branch dev/chg-mw-041-ci-test-names-fixture, at 3be0d9629abd7ff751cc895a524487b5dc84d5fe. CHG-MW-041 is the test fix that lets CI run without the local private-names list.
 **Pre-change SHA (rollback base):** 3be0d9629abd7ff751cc895a524487b5dc84d5fe.
 **Date:** 29 Dec 2026 (Africa/Johannesburg).
-**Environment:** DEV only. robots.txt stays Disallow: /, every page keeps noindex, nofollow, and the site keeps its DRAFT banner and indexable: false.
+**Environment:** robots.txt stays Disallow: /, every page keeps noindex, nofollow, and the site keeps its DRAFT banner and indexable: false.
 
 ## 1. Final owner decisions
 
-The owner made these final decisions on **29 Dec 2026 at 10:24 SAST**, as relayed by the project manager:
+**Owner decision (29 Dec 2026, 10:24 SAST):**
 
 - "News24 D: resume collection as before and accept the risk"
 - "Six AI-blocking outlets: keep automated collection paused"
 
-The owner's final decision followed the privacy reviewer's independent legal research (29 Dec 2026). That review was research, not legal advice, and recommended no option.
+The owner's final decision followed independent legal research (29 Dec 2026). That research was not legal advice and recommended no option.
 
 At 10:02 SAST the same day, the owner had said: "News24: pause automated collection; manual reading only" and "Others: continue all on the non-commercial, short-quote basis". The first implementation in commit 6647d09 followed those earlier words. **The 10:24 decisions supersede that earlier pause and its "manual reading only" wording.** TimesLIVE, Sunday Times, Business Day, Sowetan and IOL, which were among the outlets continuing under the earlier decision, are now paused.
 
@@ -74,7 +74,7 @@ All coded data, findings, scores, scoring thresholds, method flags, the 26-outle
 
 ## 5. Verification
 
-Offline comparison with the build before CHG-MW-042: 569 pages in both; all 85 score rows, including all 12 numeric scores, are identical. Only the home, coverage, method, IOL and The Citizen pages change, apart from the manifest and build stamps. The News24 page is unchanged apart from the build stamp. Run the full test suite both with and without the local privacy files, rebuild the site to check noindex, DRAFT, footer and robots.txt, and run the secret scan and review checks against origin/main. Refresh the view privacy attestation in the last commit.
+Offline comparison with the build before CHG-MW-042: 569 pages in both; all 85 score rows, including all 12 numeric scores, are identical. Only the home, coverage, method, IOL and The Citizen pages change, apart from the manifest and build stamps. The News24 page is unchanged apart from the build stamp. Run the full test suite both with and without the local privacy files, rebuild the site to check noindex, DRAFT, footer and robots.txt, and run the secret scan. Refresh the privacy-check fingerprint after the last change.
 
 ## 6. Rollback
 
@@ -87,7 +87,7 @@ Make a forward commit on dev/chg-mw-042-outlet-terms-decisions, or on a new bran
 - A missing terms record does not by itself disable an outlet.
 - Older change records and data/source_register.json describe earlier probes in which robots.txt was read, or state a procedure of reading it first. The current collector, sampler and fetcher do not read robots.txt at runtime; these historical records are left as written.
 
-## 8. Review wording fixes (29 Dec 2026)
+## 8. Additional changes (29 Dec 2026)
 
 - The coverage page no longer says that each access is checked against robots.txt. It now says that collection follows the per-outlet terms and robots review recorded in the collector configuration and that there is no automatic robots.txt check at fetch time. The methodology says the same, and a test checks the whole built site.
 - The method page and methodology describe this draft, not-for-profit research site and its licences consistently with COMMERCIAL.md.

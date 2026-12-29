@@ -1,8 +1,8 @@
 # RFC-CHG-MW-020 — Non-commercial licence: confirm the live set, add an earlier-versions clause, close scope gaps (RFC-only)
 
-**Superseded:** by CHG-MW-021 (5 Dec 2026). The owner chose AGPL-3.0 and CC BY-SA 4.0 instead of the PolyForm Noncommercial / CC BY-NC-SA set this draft describes. Kept as history; do not implement.
-**Status:** DRAFT — RFC text only. No licence file is changed, nothing is implemented, reviewed, merged or deployed.
-**Environment:** DEV — branch `rfc/non-commercial-licence-update` in GrokForum/mediawatch-sa, cut from `origin/main` `08e618f8371ea250bc93f5a4984a83f25dd742b1`. Does not point at a production host, database, mailbox or DNS. This RFC changes no `LICENSE`, `LICENSE-DATA` or `COMMERCIAL.md`; the proposed texts are quoted below for the owner to approve or change. Any implementation, merge or publish needs a separate pull request and a quoted owner GO on the exact head. This RFC does not authorise a push, pull request, merge or deploy.
+**Replaced:** by CHG-MW-021 (5 Dec 2026). The owner chose AGPL-3.0 and CC BY-SA 4.0 instead of the PolyForm Noncommercial / CC BY-NC-SA set this draft describes. Kept as history; do not implement.
+**Status:** Historical proposal only. This proposal changed no licence file and implemented nothing.
+**Environment:** Does not point at a production host, database, mailbox or DNS. This RFC changes no `LICENSE`, `LICENSE-DATA` or `COMMERCIAL.md`; the proposed texts are quoted below for the owner to approve or change.
 **Pre-change SHA (rollback base):** `08e618f8371ea250bc93f5a4984a83f25dd742b1` (`origin/main` when this RFC started, 3 Dec 2026, Africa/Johannesburg).
 **Date:** 3 Dec 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC, repository and site source). Live host (unchanged by this RFC): https://mediawatch.grokforum.site/
@@ -10,7 +10,7 @@
 
 **Why RFC-CHG-MW-020:** `changes/` holds `RFC-CHG-MW-001` to `-005`, `-007` to `-014`, `-016` to `-018`, `-SEC-01` and `-SEC-02`, and `INC-MW-001`. `-006` and `-015` are unused gaps; `-019` is claimed by the data-source expansion RFC, so `-020` is the next free id and no remote branch or open pull request uses it.
 
-Rollback is git: leave this branch unmerged, or check out `08e618f8`. The live site and every live licence file are unchanged by this RFC.
+Rollback is git: leave this change unmerged, or check out `08e618f8`. The live site and every live licence file are unchanged by this RFC.
 
 ## Owner intent (29 and 30 Nov 2026, as given)
 
@@ -27,7 +27,7 @@ The owner's intent (items 1 and 2) is **already live** on `main` of this reposit
 - `LICENSE-DATA`: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0), official text unchanged, attribution "Credit: grokforum.site (https://grokforum.site)", with a "Scope by path" list.
 - `COMMERCIAL.md` (950 bytes): free non-commercial use with credit; commercial use needs a written licence that includes a revenue share for the licensor (grokforum.site); contact privacy@grokforum.site.
 - `README.md`: a "Licence" section that summarises the above.
-- Added to `main` on 30 Nov 2026 by commit `8e52b362`, after four review rounds on the branch `rfc/licence-noncommercial`.
+- Added to `main` on 30 Nov 2026 by commit `8e52b362`.
 
 Checks run on this repository on 3 Dec 2026:
 
@@ -51,7 +51,7 @@ The live set is Option A. The table lets the owner keep it or switch.
 
 | Option | Code | Data and text | For | Against |
 |---|---|---|---|---|
-| **A. Keep (recommended)** | PolyForm Noncommercial 1.0.0 | CC BY-NC-SA 4.0 | Already live in all six repositories and reviewed through four rounds. PolyForm is written for software, has a defined "noncommercial purposes" test, a "Required Notice" credit line, an explicit patent licence and a 32-day cure period. CC BY-NC-SA is widely understood; ShareAlike keeps non-commercial adaptations of the editorial text under the same terms. | Neither is an OSI open-source licence (the repository files already say so). PolyForm treats use by charities, educational institutions and government institutions as a permitted purpose whatever the funding, which is wider than "no for-profit use". ShareAlike is stricter than the "BY-NC" wording in the owner's note. |
+| **A. Keep (recommended)** | PolyForm Noncommercial 1.0.0 | CC BY-NC-SA 4.0 | Already live in all six repositories. PolyForm is written for software, has a defined "noncommercial purposes" test, a "Required Notice" credit line, an explicit patent licence and a 32-day cure period. CC BY-NC-SA is widely understood; ShareAlike keeps non-commercial adaptations of the editorial text under the same terms. | Neither is an OSI open-source licence (the repository files already say so). PolyForm treats use by charities, educational institutions and government institutions as a permitted purpose whatever the funding, which is wider than "no for-profit use". ShareAlike is stricter than the "BY-NC" wording in the owner's note. |
 | **B. Drop ShareAlike** | PolyForm Noncommercial 1.0.0 | CC BY-NC 4.0 | Matches the owner's literal "BY-NC" wording. Simpler for non-commercial re-users, who need not relicense their adaptation. | Replaces about 490 lines of `LICENSE-DATA` in each repository and in each site copy. The 30 Nov commits stay BY-NC-SA, so this option is itself a real case of non-retroactivity and the earlier-versions clause is then essential. Loses ShareAlike. |
 | **C. CC BY-NC 4.0 for everything** | CC BY-NC 4.0 | CC BY-NC 4.0 | One licence to read. | Creative Commons advises against its licences for software; no patent grant; no notice-and-cure terms; weaker fit for code. Not recommended. |
 | **D. Bespoke text** | Custom | Custom | Could say exactly what the owner means, including the revenue share. | Needs legal drafting and review; unfamiliar terms deter reuse and invite disputes. Not recommended without legal advice. |
@@ -145,8 +145,8 @@ The implementation pull request carries the full diff and the rendered text; thi
 1. Each licence file's official text is byte-identical to the current text below the project header (diff check).
 2. The "Earlier versions" section is present in `LICENSE` and `LICENSE-DATA`, and `COMMERCIAL.md` matches the approved text in all six repositories.
 3. The scope-list fixes in this RFC are listed and no path outside them changes licence status.
-4. The review kit scan is clean; existing tests pass; no `noindex`, `robots.txt` or CSP change.
-5. For repositories with a site-repository copy, the copy is updated by the normal publish path with its own owner GO, or the RFC records that it was deliberately left for a later step.
+4. Existing tests pass; no `noindex`, `robots.txt` or CSP change.
+5. For repositories with a site-repository copy, the copy is updated by the normal publish path with its own the project owner’s approval, or the RFC records that it was deliberately left for a later step.
 
 ## Success (this RFC-only change)
 
@@ -174,6 +174,6 @@ Git. Before implementation: delete the branch or do not merge it. After an imple
 
 ## Approval
 
-This RFC does not write a CAB and does not ask for a GO. It needs two reviewer passes. Implementation needs a quoted owner GO naming this RFC and the chosen option (A or B). A GO about something else, silence, or another bot's approval is not a GO.
+This proposal does not itself authorise implementation. Implementation needs the project owner’s approval naming this RFC and the chosen option (A or B).
 
 Outcome (to be filled by the implementation): SUCCEEDED / FAILED.

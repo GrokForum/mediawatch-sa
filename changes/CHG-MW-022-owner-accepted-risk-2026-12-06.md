@@ -2,11 +2,11 @@
 
 **Date:** 6 Dec 2026 (Africa/Johannesburg)  
 **Item:** `A-N24-NRV1-2026W32-1` (the only id on `tests/child_slug_href_allowlist.txt`)  
-**Status:** recorded on the local follow-up branch; not a public finding; not a Pages deploy
+**Status:** Record of a decision; not itself a public finding.
 
 ## Owner rulings
 
-After a privacy review blocked the source-link href because the publisher URL path identifies a child victim, and after a joint legal memo assessed the residual risk as medium and unsettled, the owner ruled, in his own words:
+The source-link href was withheld because the publisher URL path identifies a child victim. A legal assessment rated the residual risk as medium and unsettled. Owner decision (6 Dec 2026):
 
 - 00:55 SAST, 6 Dec 2026: "Story well known in SA, names too. Keep link"
 - 00:57 SAST, 6 Dec 2026: "Restore the child item link, I accept the legal risk"

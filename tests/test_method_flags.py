@@ -101,7 +101,7 @@ def test_flag_config_has_five_separate_boolean_flags_and_fails_safe(tmp_path):
     doc = json.loads((DATA / "method_flags.json").read_text(encoding="utf-8"))
     assert set(doc) - {"note"} == set(FLAGS)
     assert all(isinstance(doc[name], bool) for name in FLAGS)
-    assert "explicit GO" in doc["note"]
+    assert "explicit approval" in doc["note"]
     assert method_flags.load_flags(tmp_path) == {name: False for name in FLAGS}
     (tmp_path / "method_flags.json").write_text(json.dumps({"coverage_gate_retired": "true"}), encoding="utf-8")
     with pytest.raises(ValueError):

@@ -1,11 +1,10 @@
 # CHG-MW-035 — Wave 2 shared groundwork: sitemap.xml, llms.txt, manifest keys and geography note
 
-**Status:** DRAFT. Local branch only. Needs an independent review and the owner's GO naming the exact head before any push, pull request or merge.
-**Environment:** DEV. The static-site generator, the Pages workflow allowlist, tests and documentation only. Does not point at a production host, database, mailbox or DNS. Merging to `main` would trigger the Pages deploy of the generated site, so the merge is gated on the owner's GO.
+**Status:** Historical change record.
+**Environment:** Does not point at a production host, database, mailbox or DNS.
 **Pre-change SHA (rollback base):** `7e364897731a4b68e498d1424509bb28bd811ede` (`origin/main` when this change started, 20 Dec 2026, Africa/Johannesburg).
-**Branch:** `dev/chg-mw-035-wave2-shared-groundwork`.
 **Date:** 20 Dec 2026 (Africa/Johannesburg)
-**Owner approval:** owner GO t1357u and the owner's "GO all 7" of 20 Dec 2026 for the Watch sites shared groundwork. This record does not itself authorise a push, pull request, merge or deploy.
+**Owner decision (20 Dec 2026):** "GO all 7", approving the seven Watch sites shared groundwork items.
 
 ## Summary
 
@@ -13,7 +12,7 @@ The site builder now writes two files at the site root: `/sitemap.xml` (Sitemap 
 
 ## Reason
 
-The Watch directory's shared groundwork (Wave 1, merged and tagged `geo-v1.0.0`) asks each watch site, in Wave 2, to publish a builder-generated `sitemap.xml` and `llms.txt`, to publish a manifest with the RFC-WD-006 minimum keys, and to adopt the shared geography key or record a reviewed exemption. Owner GO t1357u allows `sitemap.xml` and `llms.txt` while `noindex` stays on, which adjusts the earlier RFC-WD-006 rule that kept both files off while `indexable` is false.
+The Watch directory's shared groundwork (Wave 1, merged and tagged `geo-v1.0.0`) asks each watch site, in Wave 2, to publish a builder-generated `sitemap.xml` and `llms.txt`, to publish a manifest with the RFC-WD-006 minimum keys, and to adopt the shared geography key or record a documented exemption. The owner decision of 20 Dec 2026 allows `sitemap.xml` and `llms.txt` while `noindex` stays on, which adjusts the earlier RFC-WD-006 rule that kept both files off while `indexable` is false.
 
 ## Change
 
@@ -38,7 +37,7 @@ The Watch directory's shared groundwork (Wave 1, merged and tagged `geo-v1.0.0`)
 
 ## Geography key
 
-RFC-WD-004 says geography is optional for MediaWatch SA and that its adoption change may record an explicit reviewed exemption ("no municipal dimension"). The Watch directory dataset catalogue (`https://watch.grokforum.site/data/index.json`) lists MediaWatch SA with `"geo_key_status": "exempt_optional"`. The register is organised by publication, writer, article or post, and finding; it has no municipal columns. This change therefore adds no municipal columns and no `geo-ref.lock.json`, and records `exempt_optional` in `manifest.json`. If the owner later wants a geography key, a follow-up change would pin `geo-ref.lock.json` to `watch-directory` tag `geo-v1.0.0`.
+RFC-WD-004 says geography is optional for MediaWatch SA and that its adoption change may record an explicit documented exemption ("no municipal dimension"). The Watch directory dataset catalogue (`https://watch.grokforum.site/data/index.json`) lists MediaWatch SA with `"geo_key_status": "exempt_optional"`. The register is organised by publication, writer, article or post, and finding; it has no municipal columns. This change therefore adds no municipal columns and no `geo-ref.lock.json`, and records `exempt_optional` in `manifest.json`. If the owner later wants a geography key, a follow-up change would pin `geo-ref.lock.json` to `watch-directory` tag `geo-v1.0.0`.
 
 ## Catalogue entry check (20 Dec 2026)
 
@@ -46,7 +45,7 @@ RFC-WD-004 says geography is optional for MediaWatch SA and that its adoption ch
 
 ## Privacy rules
 
-The ten shared watch-site privacy rules are already staged in CHG-MW-033 (local branch `dev/chg-mw-033-privacy-rules`), which adds them word for word to `/privacy/` and to the method page's Privacy section and is waiting for the owner's GO. This change does not edit the privacy page or the method page, so it does not conflict with CHG-MW-033. It keeps the sole contact address `privacy@grokforum.site`, which the new tests check across the built site.
+The ten shared watch-site privacy rules were introduced in CHG-MW-033, which adds them word for word to `/privacy/` and to the method page's Privacy section. This change does not edit the privacy page or the method page, so it does not conflict with CHG-MW-033. It keeps the sole contact address `privacy@grokforum.site`, which the new tests check across the built site.
 
 ## What stays
 
@@ -64,8 +63,4 @@ Git: leave the branch unmerged, or, if it is ever merged, revert the merge commi
 
 1. **`cadence_days`.** RFC-WD-006 asks for a positive integer. MediaWatch SA has no agreed refresh cadence, so the key is `null` here. The owner or the shared-groundwork coordinator may set a cadence, or accept `null` with the `"unset"` cadence note.
 2. **`<lastmod>`.** Every URL carries the site data date. A page changed only by a code or template change keeps the older date until the data date moves.
-3. **Commit identity.** Commits on this branch use `MediaWatch publisher <noreply@mediawatch.grokforum.site>`, the standing rule for this repository. The shared groundwork plan names a different neutral publisher identity; both pass the review kit's identity check.
-
-## Sign-off
-
-Push, pull request, merge and any deploy each require a named owner GO on a reviewed head.
+3. **Commit identity.** Commits on this change use `MediaWatch publisher <noreply@mediawatch.grokforum.site>`, the standing rule for this repository. The shared groundwork plan names a different neutral publisher identity; both meet the repository's commit-identity requirements.

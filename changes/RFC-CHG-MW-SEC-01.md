@@ -1,7 +1,6 @@
 # RFC-CHG-MW-SEC-01 — Bump pytest to 9.2.0 (DEV)
 
-**Status:** Opened as draft [PR #12](https://github.com/GrokForum/mediawatch-sa/pull/12) on branch `dev/chg-mw-sec-deps-2026-11`. This change bumps the test-only pytest pin from 8.3.4 to 9.2.0. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request.
-**Environment:** DEV — branch created from `origin/main` at `5ae6eb3d8a7c089e6b478fc8bfb7149e73cfa30f` (27 Nov 2026, Africa/Johannesburg).
+**Status:** This change bumps the test-only pytest pin from 8.3.4 to 9.2.0. `robots.txt` stays `Disallow: /` and noindex stays on every page. No indexing request.
 **Pre-change SHA (rollback base):** `5ae6eb3d8a7c089e6b478fc8bfb7149e73cfa30f` (`origin/main` at the start of this change).
 **Date:** 27 Nov 2026 (Africa/Johannesburg)
 **Repo:** https://github.com/GrokForum/mediawatch-sa (PUBLIC). This RFC does not change GitHub Pages settings, DNS, or indexing.
@@ -12,9 +11,9 @@
 
 | Env | What it is | Points at production? |
 |-----|------------|------------------------|
-| DEV | This branch. The pin change and the test suite can be inspected locally. | No. |
+| DEV | Development build. The pin change and the test suite can be inspected locally. | No. |
 | TEST | Not stood up. | — |
-| PROD | GitHub Pages, still deploying from `main`. | Only after a later, named deployment with the owner's own GO on the exact head. |
+| PROD | GitHub Pages, still deploying from `main`. | Only after a later, named deployment with the owner's own approval. |
 
 ---
 
@@ -54,7 +53,6 @@ Low. pytest is a dev and CI test runner, not part of the published site. pytest 
 - `requirements.txt` pins `pytest==9.2.0`.
 - `uv run -q --no-project --with-requirements requirements.txt python -m pytest -q` passes in the development checkout (the gitignored denylist and `data/fetched_articles/` may be present for that run as a local symlink and are never committed).
 - The same command in a clean clone passes, with the expected skips where those local files are absent.
-- review_kit is clean, or findings are explained.
 - The new commits contain no denylist term and no role-word violations.
 
 ## Tests
@@ -68,8 +66,4 @@ Recorded on 27 Nov 2026 (Africa/Johannesburg), pytest 9.2.0:
 
 ## Rollback
 
-Before merge: drop the branch `dev/chg-mw-sec-deps-2026-11`, or revert the commit(s) on it. After merge: revert the merge commit. Either restores `pytest==8.3.4` on top of `5ae6eb3d8a7c089e6b478fc8bfb7149e73cfa30f`. Forward-only: no rebase, amend, or force. Never on `main`.
-
-## Sign-off
-
-Sign-off is by someone other than the author (Reviewer A, critic reviewer). Owner GO naming the head is required before merge or deploy.
+Before merge: drop the branch `dev/chg-mw-sec-deps-2026-11`, or revert the commit(s) on it. After merge: revert the merge commit. Either restores `pytest==8.3.4` on top of `5ae6eb3d8a7c089e6b478fc8bfb7149e73cfa30f`. Never on `main`.

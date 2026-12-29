@@ -1,14 +1,14 @@
 # RFC-CHG-MW-022 — Site-wide data-refresh health line on the generated draft site
 
-**Note on the filename:** `changes/RFC-CHG-MW-022.md` on `main` is the owner-GO'd headline-privacy change (PR #24). This health-line RFC is kept beside it as `changes/RFC-CHG-MW-022-health-line.md` so that record is not overwritten.
+**Note on the filename:** `changes/RFC-CHG-MW-022.md` on `main` is the owner-approved headline-privacy change (PR #24). This health-line RFC is kept beside it as `changes/RFC-CHG-MW-022-health-line.md` so that record is not overwritten.
 
-**Status:** DRAFT (branch `rfc/CHG-MW-022-health-line`; merge and deploy gated)
-**Environment:** DEV — public repository, branch `rfc/CHG-MW-022-health-line`, cut from `origin/main` at `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`. Does not point at a production host, database, mailbox or DNS. The live host still serves the placeholder `index.html`. Merging and any later publish stay gated until a named owner GO on a reviewed head.
+**Status:** Historical change record.
+**Environment:** Does not point at a production host, database, mailbox or DNS.
 **Pre-change SHA:** `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`.
 **Date:** 5 Dec 2026 (Africa/Johannesburg)
 **Owner ask:** a visible "last updated" health line so readers can see when the site's data last refreshed, and so stale data is obvious when the expected cadence is missed. The time must come from the build or the data, not the deploy clock, in SAST. Indexing stays off. No new trackers.
 
-Rollback is git: leave this branch unmerged, or revert the merge, or check out `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`.
+Rollback is git: leave this change unmerged, or revert the merge, or check out `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`.
 
 ## Goal
 
@@ -18,7 +18,7 @@ Add a health line to every page of the *generated* draft site (`scripts/build_si
 
 There is no published register yet (the live domain still shows the coming-soon placeholder) and no scheduled refresh routine for the public site. Some MediaWatch watches are event-based. This RFC therefore does **not** invent a daily or nightly cadence. The line shows the latest data date as a calendar date only (no clock time) and the text "Pilot data; no published refresh cadence yet." The script does not mark the line amber while `data-cadence` is `unset` (a known item: amber cannot trigger until a refresh cadence is set; that is not fixed here). A later change can set a cadence when the register is published.
 
-The repo-root placeholder `index.html` is left unchanged in this PR: it has no register data to date. Merging this branch to `main` triggers the Pages workflow, which builds `_site` and deploys it to the live host, so the live placeholder would be replaced by the generated site.
+The repo-root placeholder `index.html` is left unchanged in this PR: it has no register data to date. Merging this change to `main` triggers the Pages workflow, which builds `_site` and deploys it to the live host, so the live placeholder would be replaced by the generated site.
 
 ## Exact files
 
@@ -44,10 +44,6 @@ A publish, if one is later approved, must leave `changes/` in place on this repo
 ## Rollback
 
 Git.
-
-## Sign-off
-
-Merge, and any later publish of the generated site, each require a named owner GO on a reviewed head.
 
 ## Follow-up (6 Dec 2026)
 

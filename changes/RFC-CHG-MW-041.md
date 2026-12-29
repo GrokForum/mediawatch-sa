@@ -1,6 +1,5 @@
 # RFC-CHG-MW-041: Use the synthetic private-names fixture in draw tests
 
-**Environment:** DEV. Branch `dev/chg-mw-041-ci-test-names-fixture`.
 **Pre-change SHA (rollback base):** `a36a93439e88feac4370ebd3503a5d5f4cf5d673`.
 
 ## Goal and scope

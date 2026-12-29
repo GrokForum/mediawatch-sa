@@ -8,9 +8,9 @@
     "created_at_sast": "2026-11-05T08:42:55+02:00",
     "scope": "Adriaan Basson (articles/columns + X), Pieter du Toit (articles + X), politics desk (Payne, Macupe, Gerber, Ferreira)",
     "stop_rule": "~30 findings or method break",
-    "cavus_defaults": "applied 5 Nov 2026",
-    "cassian_crosscheck": "See cassian_seed_pass and docs/CROSSCHECK_CASSIAN.md — seed present (gitignored); 0 calls mapped to findings",
-    "popia": "PASS draft: public journalists/public figures only; private citizens unnamed; first names kept as quoted",
+    "initial_method_defaults": "applied 5 Nov 2026",
+    "external_crosscheck": "See external_seed_pass and docs/CROSSCHECK_EXTERNAL_NEWS24.md — seed present (gitignored); 0 calls mapped to findings",
+    "popia": "Draft privacy conditions: public journalists/public figures only; private citizens unnamed; first names kept as quoted",
     "access_notes": [
       "Opinion columns often paywalled (WebFetch 403 / curl body_len=0); coded from headline+og:description only where noted",
       "Travels to Trumpistan: partial WebFetch",
@@ -100,7 +100,7 @@
       "draw_rule": "No pre-registered random or fortnightly-neutral rule was used for this Cowan set. Eleven items were fetched in a May–Oct 2026 investigations/byline sweep; seven were coded. The News24 politics fortnightly rule in meta.skew_fix does not apply here.",
       "sample_frames": {
         "F-N24-KC-01": "counter_pull — entered via the Press Council / Ombud pass (PCSA 000747), not a random draw",
-        "other_coded_six": "purposive — judgement sample of Cowan investigations in the window, to fill a named-journalist gap; not keyword and not external_seed (Cassian cited no checkable example)"
+        "other_coded_six": "purposive — judgement sample of Cowan investigations in the window, to fill a named-journalist gap; not keyword and not external_seed (the external comparison cited no checkable example)"
       },
       "excluded": [
         {
@@ -124,15 +124,15 @@
           "why": "Second City Power file: the Press Council ruling, not a Cowan article. Fetched as the primary evidence source for F-N24-KC-01; not a separate coded piece."
         }
       ],
-      "note": "Cassian named Cowan as a subject but cited no checkable example; coding is ours, not sample_frame=external_seed. Bodies mostly paywalled; City Power finding re-verified via Press Ombud."
+      "note": "The external comparison named Cowan as a subject but cited no checkable example; coding is ours, not sample_frame=external_seed. Bodies mostly paywalled; City Power finding re-verified via Press Ombud."
     },
-    "cassian_seed_pass": {
+    "external_seed_pass": {
       "at_sast": "2026-11-05T12:09:29+02:00",
       "mapped_to_findings": 0,
       "kept_as_references_only": 3,
       "lean_axes_imported": 0,
       "external_references_path": "data/external_references.json",
-      "crosscheck_path": "docs/CROSSCHECK_CASSIAN.md"
+      "crosscheck_path": "docs/CROSSCHECK_EXTERNAL_NEWS24.md"
     },
     "chg_mw_009": {
       "algorithm_id": "neutral_random_v1",
@@ -5418,7 +5418,7 @@
       "fact_label": "Proven",
       "steelman_for": "Reposting a prominent commentator's critique of Afrikaner-victimhood politics is opinion amplification.",
       "steelman_against": "EiC RT endorses 'manufactured … victimhood' causal blame on AfriForum without News24 evidence in-thread.",
-      "evidence_notes": "Cavus: RT = own amplification finding against Basson; adds no weight to Max du Preez original.",
+      "evidence_notes": "Coding rule: RT = own amplification finding against Basson; adds no weight to Max du Preez original.",
       "byline": "Adriaan Basson",
       "weight": 1,
       "signed_score": -1,
@@ -5451,7 +5451,7 @@
       "fact_label": "Proven",
       "steelman_for": "Same as X-07 for Solidarity named in RT text.",
       "steelman_against": "Same as X-07.",
-      "evidence_notes": "Cavus RT rule.",
+      "evidence_notes": "Repost coding rule.",
       "byline": "Adriaan Basson",
       "weight": 1,
       "signed_score": -1,
@@ -5582,8 +5582,8 @@
       "published_at_sast": "2026-06-27T20:58:38+02:00",
       "fact_label": "Proven",
       "steelman_for": "Promoting a Sunday package that includes Steenhuisen interview is normal EiC amplification.",
-      "steelman_against": "RT carries News24's own 'AfriMAGA' teaser label without AGOA/memo/delegation context → Cavus: unspecified (AfriMAGA).",
-      "evidence_notes": "Cavus AfriMAGA rule: no qualifying context in teaser → unspecified. RT finding against Basson; no weight on @News24 original for person scores.",
+      "steelman_against": "RT carries News24's own 'AfriMAGA' teaser label without AGOA/memo/delegation context.",
+      "evidence_notes": "AfriMAGA rule: no qualifying context in teaser → unspecified. RT finding against Basson; no weight on @News24 original for person scores.",
       "byline": "Adriaan Basson",
       "weight": 1.5,
       "signed_score": -1.5,
@@ -5738,8 +5738,8 @@
       "published_at_sast": "2026-06-18T09:15:21+02:00",
       "fact_label": "Proven",
       "steelman_for": "Sharing a politics desk headline that tracks factional DA reaction is newsgathering amplification.",
-      "steelman_against": "Headline uses AfriMAGA without AGOA/Washington memo/delegation context in the share → Cavus unspecified (AfriMAGA).",
-      "evidence_notes": "Cavus AfriMAGA rule applied. DA also appears as subject of 'damage control' — not coded FOR/AGAINST DA from this headline alone.",
+      "steelman_against": "Headline uses AfriMAGA without AGOA/Washington memo/delegation context in the share.",
+      "evidence_notes": "AfriMAGA rule applied. DA also appears as subject of 'damage control' — not coded FOR/AGAINST DA from this headline alone.",
       "byline": "Pieter Du Toit",
       "weight": 1.5,
       "signed_score": -1.5,
@@ -5828,8 +5828,8 @@
       "published_at_sast": "2026-06-20T09:19:35+02:00",
       "fact_label": "Proven",
       "steelman_for": "Assistant editor amplifying a peer commentator on lobbying consequences.",
-      "steelman_against": "RT endorses manufactured-victimhood causal blame; Cavus: counts against PDT only, not Max original.",
-      "evidence_notes": "Cavus RT rule.",
+      "steelman_against": "RT endorses manufactured-victimhood causal blame.",
+      "evidence_notes": "Repost coding rule.",
       "byline": "Pieter Du Toit",
       "weight": 1,
       "signed_score": -1,
@@ -5859,7 +5859,7 @@
       "fact_label": "Proven",
       "steelman_for": "Same X-07.",
       "steelman_against": "Same X-07.",
-      "evidence_notes": "Cavus RT rule.",
+      "evidence_notes": "Repost coding rule.",
       "byline": "Pieter Du Toit",
       "weight": 1,
       "signed_score": -1,
