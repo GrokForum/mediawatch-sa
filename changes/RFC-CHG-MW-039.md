@@ -111,7 +111,7 @@ The following issues remaining from CHG-MW-038 are resolved by this change:
 - `scripts/fetch_draw.py`: enforce outlet `visible_scope` from `data/collectors.json` (additional changes).
 - `docs/LATER.md`: coverage-gate wording updated.
 - `tests/fixtures/free_portion_outlet_full_articlebody.html` (new): fixture with a full JSON-LD `articleBody`.
-- `tests/view_scan_fingerprint.json`: refreshed after local view privacy scan (0 hits).
+- `tests/view_scan_attestation.json`: refreshed after local view privacy scan (0 hits).
 - `changes/RFC-CHG-MW-039.md`: this record.
 - `docs/STATUS.md`: one row.
 

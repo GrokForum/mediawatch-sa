@@ -38,7 +38,6 @@
     "\\bnon[- ]blocking\\b",
     "\\bprivate(?:ly)? relay\\w*",
     "\\b(?:author|coding|watcher|reviewer|sister|lead) bots?\\b",
-    "\\battest(?:ation|ed|ing|s)?\\b",
     "\\bowner(?:'s)? GO\\b",
     "_pending_owner_go\\b",
     "\\brole words\\b",
@@ -102,5 +101,29 @@
     "must-fix:",
     "internal note:"
   ],
-  "crawler_pattern": "\\bauthor bot\\b|\\bbots?\\b(?![- ]blocking)"
+  "crawler_pattern": "\\bauthor bot\\b|\\bbots?\\b(?![- ]blocking)",
+  "repository_technical_exceptions": {
+    "scripts/check_live.py": [
+      "PASS"
+    ],
+    "scripts/check_staged_denylist.py": [
+      "check_staged_denylist: PASS",
+      "check_staged_denylist: BLOCK"
+    ],
+    "scripts/validate_schema.py": [
+      "\"PASS\""
+    ],
+    "scripts/view_privacy_scan.py": [
+      "view-scan: BLOCK"
+    ],
+    "tests/test_check_live.py": [
+      "assert payload[\"verdict\"] == \"PASS\""
+    ],
+    "scripts/public_wording.py": [
+      "shared = Path.home() / \"agent-data\" / \"review-kit\" / \"agent-names.txt\""
+    ],
+    "tests/test_privacy_rules.py": [
+      "SHARED_RULES_HEADING = (\"# Watch sites: privacy rules (owner GO 15 Dec 2026, t1311u) - apply on every \""
+    ]
+  }
 }

@@ -79,7 +79,7 @@ def main():
         print(json.dumps(summary, indent=2))
     else:
         for name, s in summary.items():
-            status = "OK" if s["errors"] == 0 else "FAIL"
+            status = "PASS" if s["errors"] == 0 else "FAIL"
             print(f"{status}  {name}: {s['errors']} errors in {s['rows_with_errors']} rows")
             for k, v in sorted(s["by_field"].items()):
                 print(f"        {k} x{v}")

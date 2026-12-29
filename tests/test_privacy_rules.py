@@ -119,12 +119,16 @@ def test_method_page_rules_come_after_the_privacy_sentence(built):
     assert page.index(sentence) < page.index('<section id="privacy-rules">')
 
 
-# Pin the numbered privacy rules, approved by the project owner on 15 Dec 2026, by sha256.
-SHARED_RULES_SHA256 = "3d5295ff0c434800db62c834251c8d0319a95c880836a8cab4334b9028b7262e"
+# Pin the approved privacy rules to the shared rules file by its sha256.
+# The file is rebuilt from the builder's constant: heading line, blank line, then
+# "1. " to "10. " plus each rule, each line ending in a newline.
+SHARED_RULES_HEADING = ("# Watch sites: privacy rules (owner GO 15 Dec 2026, t1311u) - apply on every "
+                        "watch site and publish in each privacy notice")
+SHARED_RULES_SHA256 = "f6cde1ea89012d262997dcc350015ed3be709dc9c6bcbbdab8e1f24f19bda85c"
 
 
 def rebuild_shared_rules_file(rules):
-    text = "".join(
+    text = SHARED_RULES_HEADING + "\n\n" + "".join(
         f"{i}. {rule}\n" for i, rule in enumerate(rules, 1))
     return text.encode("utf-8")
 

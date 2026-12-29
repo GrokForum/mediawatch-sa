@@ -18,8 +18,8 @@ Make the website, repository documentation and dataset notes readable to the pub
 - `scripts/public_wording.py` and `tests/test_public_wording.py` check the built site and all tracked repository files, including scripts, tests, configuration and licences, for internal process wording. Generic patterns are committed in `scripts/public_wording_patterns.json`; this definitions file is itself checked for specific names. Additional names are read from an optional uncommitted file (`tests/agent_names.local.txt` or the file named by `MEDIAWATCH_AGENT_NAMES_FILE`). The generic checks also run when that file is absent.
 - The display filter removes internal notes from the arguments presented for and against each finding, using the committed generic patterns and any optional local names.
 - Comments, documentation strings and other text in scripts and tests use neutral wording.
-- The privacy-check fingerprint is stored in `tests/view_scan_fingerprint.json` and written with `python scripts/view_privacy_scan.py --record-fingerprint`. Automated technical checks use neutral success and failure messages.
-- The privacy-rules test checks the exact numbered text of the ten approved rules. The rules themselves are unchanged.
+- Automated technical checks retain their existing commands, file names and result messages.
+- The privacy-rules test retains its checksum of the complete shared rules file, whose header is required to reproduce that checksum.
 
 ## What stays
 

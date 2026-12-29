@@ -137,7 +137,7 @@ Rules for every addition:
 - `scripts/build_site.py`: Publications view helpers and the new home page. The phase-2 sentence now says "coded samples".
 - `tests/test_publications_view.py` (new): checks that cumulative and per-sample counts match an independent recount from the data, that the breakdown sums to the cumulative totals, that every registered outlet is listed once, that statuses follow the existing rules and the gate, that the outdated pilot phrases are gone, that counts change when the data changes, and that robots and noindex stay off.
 - `tests/test_site.py`: two home-page assertions updated to the new headings. The publication-page and gate checks are unchanged.
-- `tests/view_scan_fingerprint.json`: fingerprint updated after the privacy scan found 0 hits.
+- `tests/view_scan_attestation.json`: fingerprint updated after the privacy scan found 0 hits.
 - `changes/RFC-CHG-MW-038.md`: this record.
 - `docs/STATUS.md`: one row.
 

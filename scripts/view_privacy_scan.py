@@ -11,9 +11,9 @@ full, so a publisher URL (an href on the site, or a URL cell in data/) is not sc
 Matching uses the shared scripts/name_match.py over the gitignored local lists. Nothing matched
 is ever printed; only counts and file paths are reported.
 
-`--record-fingerprint` (run locally with the lists present, after the last change) writes
-tests/view_scan_fingerprint.json: a fingerprint of every tracked file plus a keyed hash of the
-lists. CI cannot read the lists, so CI checks only that the fingerprint is current: it fails,
+`--attest` (run locally with the lists present, after the last change) writes
+tests/view_scan_attestation.json: a fingerprint of every tracked file plus a keyed hash of the
+lists. CI cannot read the lists, so CI checks only that the attestation is current: it fails,
 never skips, when any tracked file changed after the last local scan. That is a freshness check,
 not proof that the scan was honest.
 """
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import name_match  # noqa: E402
 
-FINGERPRINT = ROOT / "tests" / "view_scan_fingerprint.json"
+ATTESTATION = ROOT / "tests" / "view_scan_attestation.json"
 SALT_FILE = ROOT / "tests" / "withheld_salt.local.txt"
 VERSION = 1
 ATTR_RE = re.compile(r'\b(href|src)="[^"]*"', re.I)
@@ -48,10 +48,10 @@ def tracked(root: Path = ROOT) -> list[str]:
 
 
 def fingerprint(root: Path = ROOT) -> str:
-    """sha256 over path and content hash of every tracked file except the fingerprint."""
+    """sha256 over path and content hash of every tracked file except the attestation."""
     h = hashlib.sha256()
     for rel in sorted(tracked(root)):
-        if rel == "tests/view_scan_fingerprint.json":
+        if rel == "tests/view_scan_attestation.json":
             continue
         p = root / rel
         if p.is_symlink():
@@ -141,17 +141,17 @@ def main(argv=None) -> int:
                       "own_text_files_with_hits": sorted(oh), "own_text_hits": sum(oh.values()),
                       "site_paths": sorted(sh)}, indent=1), file=sys.stderr)
     if sh or oh:
-        print("view-scan: FAILED (matched text not printed)", file=sys.stderr)
+        print("view-scan: BLOCK (matched text not printed)", file=sys.stderr)
         return 1
-    if "--record-fingerprint" in argv:
+    if "--attest" in argv:
         if not SALT_FILE.is_file():
-            print("view-scan: tests/withheld_salt.local.txt is required to record the fingerprint", file=sys.stderr)
+            print("view-scan: tests/withheld_salt.local.txt is required to attest", file=sys.stderr)
             return 2
         salt = SALT_FILE.read_text(encoding="utf-8").strip()
         doc = {"version": VERSION, "terms": len(terms), "list_hmac": list_hmac(terms, salt),
                "fingerprint": fingerprint(ROOT)}
-        FINGERPRINT.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-        print(f"view-scan: 0 hits; wrote {FINGERPRINT.relative_to(ROOT)}", file=sys.stderr)
+        ATTESTATION.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        print(f"view-scan: 0 hits; wrote {ATTESTATION.relative_to(ROOT)}", file=sys.stderr)
     else:
         print("view-scan: 0 hits", file=sys.stderr)
     return 0

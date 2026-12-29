@@ -15,7 +15,7 @@
 3. Record and implement the owner's 29 Dec 2026 (06:26 SAST) decisions on the two `CHG-MW-033` privacy-rule interpretation questions (keeping the ten published rule texts word for word and sha256-pinned).
 4. Set the weekly refresh cadence (`data_cadence: "weekly"`, `cadence_days: 7`) and state the Monday morning SAST refresh in plain words on the site banner and on `/method/`.
 5. Align the site header and footer with the shared watch-site style specification (sha256 `be5561d8947f82f3452ff3733702c8c0eff9c8f938a6466789f4ed381309b315`).
-6. Run the weekly data collection and coding for 22–29 Dec 2026 (`neutral_random_v6`, seed `20261229`), check tracked X timelines, refresh `tests/view_scan_fingerprint.json`, and pass the full test suite, gitleaks, and automated repository checks.
+6. Run the weekly data collection and coding for 22–29 Dec 2026 (`neutral_random_v6`, seed `20261229`), check tracked X timelines, refresh `tests/view_scan_attestation.json`, and pass the full test suite, gitleaks, and automated repository checks.
 
 ## Previously separate changes included here
 
@@ -30,10 +30,10 @@ All four changes were included from `origin/main` (`7e364897731a4b68e498d1424509
 
 ### Conflict resolutions
 
-1. **Inclusion of CHG-MW-035 (`1e07698`):** the privacy-check fingerprint was regenerated for the combined content with `scripts/view_privacy_scan.py --record-fingerprint`.
+1. **Inclusion of CHG-MW-035 (`1e07698`):** the privacy-check fingerprint was regenerated for the combined content with `scripts/view_privacy_scan.py --attest`.
 2. **Merge of CHG-MW-036 (`76ad1d0`):**
    - `docs/STATUS.md` conflicted between CHG-MW-035 (2026-12-20 row) and CHG-MW-034/036 (2026-12-15 and 2026-12-22 rows). Resolved by keeping all three rows in chronological order (2026-12-15, 2026-12-20, 2026-12-22).
-   - The privacy-check fingerprint in `tests/view_scan_fingerprint.json` was regenerated for the combined content.
+   - The privacy-check fingerprint in `tests/view_scan_attestation.json` was regenerated for the combined content.
 
 ## Owner decisions on CHG-MW-033 privacy-rule questions (29 Dec 2026, 06:26 SAST)
 
@@ -94,7 +94,7 @@ Read via X API: Daily Investor desk account (25 posts checked), Newsday desk acc
 
 ### Privacy (POPIA)
 
-No private person or child is named in any new text. **0 headlines withheld** in v6. Two headlines flagged by the automated risky-wording gate were manually reviewed and listed in `tests/headline_reviewed_ids.txt`: `A-N24-NRV6-2026W52-1` (missing 3-year-old found alive by police dog Ogi; child and school unnamed, complying with rule 4 and the owner's 29 Dec 2026 decision) and `A-N24-NRV6-2026W53-1` (wildlife poaching report naming two rhinos, no private person). A private interviewee in `A-CIT-NRV6-2026W53-2` is not named in our headline or notes. `tests/view_scan_fingerprint.json` is refreshed against the final tree (0 hits).
+No private person or child is named in any new text. **0 headlines withheld** in v6. Two headlines flagged by the automated risky-wording gate were manually reviewed and listed in `tests/headline_reviewed_ids.txt`: `A-N24-NRV6-2026W52-1` (missing 3-year-old found alive by police dog Ogi; child and school unnamed, complying with rule 4 and the owner's 29 Dec 2026 decision) and `A-N24-NRV6-2026W53-1` (wildlife poaching report naming two rhinos, no private person). A private interviewee in `A-CIT-NRV6-2026W53-2` is not named in our headline or notes. `tests/view_scan_attestation.json` is refreshed against the final tree (0 hits).
 
 ## Known issues
 

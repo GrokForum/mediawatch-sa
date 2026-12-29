@@ -56,7 +56,7 @@ The register lists 26 outlets (previously 22). The approved collector configurat
 - tests/test_collectors.py, tests/test_method_flags.py, tests/test_site.py, tests/test_method_flag_flip.py.
 - docs/STATUS.md, docs/METHODOLOGY.md, docs/LATER.md: current state.
 - changes/RFC-CHG-MW-040.md: this record.
-- tests/view_scan_fingerprint.json: refreshed in a separate final commit.
+- tests/view_scan_attestation.json: refreshed in a separate final commit.
 
 ## 6. What stays
 

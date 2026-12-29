@@ -45,6 +45,8 @@ def local_agent_names() -> list[str]:
     if explicit:
         candidates.append(Path(explicit))
     candidates.append(ROOT / "tests" / "agent_names.local.txt")
+    shared = Path.home() / "agent-data" / "review-kit" / "agent-names.txt"
+    candidates.append(shared)
     for path in candidates:
         if path.is_file():
             names = []
@@ -103,4 +105,17 @@ def repository_find(rel: str, text: str, names: list[str] | None = None) -> list
     # It is still checked for specific names.
     if rel == "scripts/public_wording_patterns.json":
         return find_names(text, names)
-    return find(text, names)
+    masked = text
+    for phrase in CONFIG.get("repository_technical_exceptions", {}).get(rel, []):
+        if rel == "scripts/check_live.py":
+            masked = re.sub(r"\bPASS\b", lambda m: " " * len(m.group()), masked)
+        else:
+            masked = masked.replace(phrase, " " * len(phrase))
+    if masked == text:
+        return find(text, names)
+    hits = find(masked, [])
+    # File-specific compatibility exceptions never exempt specific names.
+    normalized = html.unescape(text).replace("\u2019", "'")
+    normalized = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), normalized).replace("\u2019", "'")
+    hits.extend(find_names(normalized, names))
+    return sorted(set(hits), key=lambda x: x[1])

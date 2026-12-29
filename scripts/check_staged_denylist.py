@@ -45,12 +45,12 @@ def main() -> int:
             hits += 1
     if hits:
         print(
-            f"check_staged_denylist: FAILED — {hits} denylist term(s) present in the staged diff. "
+            f"check_staged_denylist: BLOCK — {hits} denylist term(s) present in the staged diff. "
             "Unstage or rewrite the change. The term is not printed.",
             file=sys.stderr,
         )
         return 1
-    print("check_staged_denylist: OK", file=sys.stderr)
+    print("check_staged_denylist: PASS", file=sys.stderr)
     return 0
 
 
