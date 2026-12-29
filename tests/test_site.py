@@ -460,7 +460,7 @@ def test_no_seed_or_fetched_or_private_paths_in_output(site):
             m = bad.search(p.read_text(encoding="utf-8"))
             assert not m, (p, m.group(0))
     allowed_top = {"index.html", "robots.txt", "assets", "p", "w", "a", "x", "i", "f",
-                   "method", "corrections", "coverage", "privacy", "manifest.json",
+                   "method", "corrections", "coverage", "privacy", "trust", "manifest.json",
                    "sitemap.xml", "llms.txt"}
     assert {c.name for c in out.iterdir()} <= allowed_top
 

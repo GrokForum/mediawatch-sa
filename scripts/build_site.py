@@ -30,6 +30,7 @@ import csv
 import hashlib
 import health_line as H
 import method_flags
+import trust_pages
 import html
 import json
 import os
@@ -355,7 +356,8 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
            f'<a href="{up}method/index.html">Method</a>'
            f'<a href="{up}privacy/index.html">Privacy</a>'
            f'<a href="{up}coverage/index.html">Coverage plan</a>'
-           f'<a href="{up}corrections/index.html">Corrections &amp; right of reply</a></nav>')
+           f'<a href="{up}corrections/index.html">Corrections &amp; right of reply</a>'
+           f'<a href="{up}trust/index.html">TrustWatch</a></nav>')
     crumb_html = ""
     if crumbs:
         parts = [f'<a href="{up}{href}">{e(label)}</a>' if href else e(label) for label, href in crumbs]
@@ -1136,6 +1138,7 @@ def llms_txt(data_as_of):
 - Privacy: {u}/privacy/
 - Coverage plan: {u}/coverage/
 - Corrections and right of reply: {u}/corrections/
+- TrustWatch (trust ratings, pilot): {u}/trust/
 - Sitemap: {u}/sitemap.xml
 
 ## Machine-readable data
@@ -1675,7 +1678,8 @@ def build(out_dir):
 <p>Data as of {e(H.format_data_date(H.from_data_date(data_date)))}. The register is updated weekly, normally on Monday mornings (SAST). Each weekly run adds a new pre-registered sample and runs the full build and privacy checks before publication.</p>
 <h2>Privacy</h2>
 <p>Journalists, editors and public figures are named in their public role. Whether a private person may be named is set by the privacy rules below; where this page and those rules differ, the rules apply. See the <a href="../privacy/index.html">privacy page</a>.</p>
-{watch_privacy_rules_html()}"""
+{watch_privacy_rules_html()}
+{trust_pages.method_section_html()}"""
     write("method/index.html", "Method", method, [("Method", None)])
 
     contact = '<a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>'
@@ -1782,6 +1786,11 @@ def build(out_dir):
 {terms_coverage}<p class="note">No login, paywall bypass, user-agent spoofing, archive workaround or weakened TLS verification is ever used. {'The same minimum sample thresholds apply to every outlet.' if flags["coverage_gate_retired"] else 'Minimum sample thresholds apply to every outlet whose scores are published; the phase-2 coverage gate still applies to Daily Maverick, GroundUp and The Citizen.'}</p>"""
     write("coverage/index.html", "Coverage plan", coverage, [("Coverage plan", None)])
 
+    try:
+        trust_manifest = trust_pages.write_pages(write, sha256_file)
+    except trust_pages.TrustDataError as exc:
+        raise BuildError(f"TrustWatch data: {exc}")
+
     page_count = sum(1 for _ in out_dir.rglob("*.html"))
     manifest = {
         "schema": "mediawatch.manifest/v1",
@@ -1833,6 +1842,7 @@ def build(out_dir):
         "geo_key_note": GEO_KEY_NOTE,
         "sitemap_url": SITE_URL + "/sitemap.xml",
         "llms_url": SITE_URL + "/llms.txt",
+        "trust": trust_manifest,
     }
     (out_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
