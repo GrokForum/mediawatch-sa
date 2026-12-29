@@ -8,7 +8,7 @@
 
 Add a pull-request check so that a failure in a clean build or test run is found before a change reaches `main`. This addresses problem PRB-WN-2026-002. GitHub Pages run [52471402487](https://github.com/GrokForum/mediawatch-sa/actions/runs/52471402487) for CHG-MW-040 (`a36a93439e88feac4370ebd3503a5d5f4cf5d673`) failed because three tests depended on the local-only private-names list, which continuous integration does not have. The deployment was skipped. CHG-MW-041 corrected those tests, and CHG-MW-042 brought the correction to `main`.
 
-Project owner rule, 29 December 2026: the project owner approved this change as a follow-up to incident INC-003: a pull-request check that runs the full build and tests from a clean checkout and never deploys.
+Approved on 29 December 2026 as a follow-up to incident INC-003: a pull-request check that runs the full build and tests from a clean checkout and never deploys.
 
 ## 2. Design
 
