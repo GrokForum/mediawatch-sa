@@ -269,7 +269,7 @@ def portion_text(portion: dict) -> str:
     ).strip("\n")
 
 
-def enforce_outlet_scope(result: dict, html: str, outlet_scope: str) -> dict:
+def enforce_outlet_scope(result: dict, html: str, outlet_scope: str, detected_access: str | None = None) -> dict:
     """Apply the outlet's configured visible_scope (CHG-MW-039).
 
     For an outlet configured visible_scope=free_portion (mostly paywalled outlets sampled on the
@@ -288,7 +288,10 @@ def enforce_outlet_scope(result: dict, html: str, outlet_scope: str) -> dict:
             result["html"] = ""
             return result
         portion = visible_portion(html)
-        if result.get("access") != "paywalled":
+        # Use the access originally detected by is_free_access(): a marked locked page may
+        # already have had result["access"] changed to free_portion by the generic classifier.
+        page_access = detected_access if detected_access is not None else result.get("access")
+        if page_access != "paywalled":
             # No paywall marker was detected, so the paragraphs rendered in the article body
             # may be the full article. Keep only the headline, standfirst and captions
             # (the summary a non-subscriber is shown), never those paragraphs.
@@ -429,6 +432,14 @@ def main(argv=None) -> int:
     candidates = sampler.load_candidates(Path(args.candidates))
     draw_rows = list(csv.DictReader(Path(args.draw).open(encoding="utf-8")))
     outlets = {s.strip() for s in args.outlets.split(",") if s.strip()}
+    import method_flags
+    flags = method_flags.load_flags(DATA)
+    cfg_path = DATA / "collectors.json"
+    collector_config = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.is_file() else {}
+    inactive = sorted(oid for oid in outlets if not method_flags.outlet_active(oid, flags, collector_config))
+    if inactive:
+        print("inactive under data/method_flags.json, not fetching: " + ", ".join(inactive), file=sys.stderr)
+    outlets -= set(inactive)
     draw_rows = [r for r in draw_rows if r["outlet_id"] in outlets]
     paywalled = sampler.load_paywall_urls()
     drawn_norm = {sampler._norm(r["url"]) for r in draw_rows}
@@ -512,7 +523,7 @@ def main(argv=None) -> int:
         else:
             result["status"] = access
             result["fetch_error"] = reason
-        return enforce_outlet_scope(result, html, outlet_scopes.get(outlet_id, ""))
+        return enforce_outlet_scope(result, html, outlet_scopes.get(outlet_id, ""), detected_access=access)
 
     for row in draw_rows:
         oid, week, idx = row["outlet_id"], row["iso_week"], row["draw_index"]

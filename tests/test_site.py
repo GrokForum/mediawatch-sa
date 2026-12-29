@@ -29,6 +29,18 @@ def site(tmp_path_factory):
     return out, stats
 
 
+@pytest.fixture(scope="module")
+def approved_site(tmp_path_factory):
+    out = tmp_path_factory.mktemp("site_approved") / "_site"
+    real = build_site.current_flags
+    build_site.current_flags = lambda: {name: True for name in build_site.method_flags.FLAGS}
+    try:
+        stats = build_site.build(out)
+    finally:
+        build_site.current_flags = real
+    return out, stats
+
+
 def pages(out):
     return sorted(out.rglob("*.html"))
 
@@ -370,8 +382,8 @@ def test_thresholds_applied_on_scorecards(site):
     assert seen > 0
 
 
-def test_publication_scores_recomputed_independently(site):
-    out, stats = site
+def test_publication_scores_recomputed_independently(approved_site):
+    out, stats = approved_site
     excluded = set(stats["excluded"])
     for pid, fn in build_site.FINDINGS_FILES.items():
         doc = json.loads((ROOT / "data" / fn).read_text(encoding="utf-8"))
@@ -664,9 +676,11 @@ def test_manifest_json_present_and_valid(site):
     assert counts["items"] == stats["items"]
     assert counts["writers"] == stats["writers"]
     assert counts["publications"] == 8
-    assert counts["registered_publications"] == 26
-    assert counts["collector_outlets"] == 19
-    assert counts["phase2_publications"] == 0
+    # Default data/method_flags.json keeps the behaviour on main: 22 registered outlets,
+    # 6 collector outlets and 3 outlets behind the coverage gate.
+    assert counts["registered_publications"] == 22
+    assert counts["collector_outlets"] == 6
+    assert counts["phase2_publications"] == 3
     paths = [i["path"] for i in doc["inputs"]]
     assert paths == list(build_site.MANIFEST_INPUTS)
     for item in doc["inputs"]:
@@ -1043,11 +1057,11 @@ def test_v1_phase2_finding_quotes_are_exact_and_labelled():
     assert "won’t" in found["F-CIT-NRV1-02"]["quote"]
 
 
-def test_phase2_coverage_gate_is_retired_and_normal_thresholds_apply(site):
+def test_phase2_coverage_gate_is_retired_and_normal_thresholds_apply(approved_site):
     """CHG-MW-039: the phase-2 coverage gate is retired; Daily Maverick, GroundUp and The Citizen
     render normal scorecards, and each score row and the outlet status follow the standard n
     thresholds (n >= 10 full, 5-9 provisional, under 5 findings only), whatever n is today."""
-    out, _ = site
+    out, _ = approved_site
     home = visible_text(text_of(out / "index.html"))
     assert "Scores held by the coverage gate" not in home
     assert "Phase 2 (not yet past the coverage gate)" not in home
@@ -1098,6 +1112,7 @@ def test_phase2_coverage_gate_is_retired_and_normal_thresholds_apply(site):
 
 
 def test_former_phase2_writer_gets_normal_scorecard_under_thresholds(tmp_path, monkeypatch):
+    monkeypatch.setattr(build_site, "current_flags", lambda: {name: True for name in build_site.method_flags.FLAGS})
     """After retiring the coverage gate, a writer with findings from a former phase-2 outlet
     gets a normal person scorecard under the standard n thresholds."""
     real_load = build_site.load

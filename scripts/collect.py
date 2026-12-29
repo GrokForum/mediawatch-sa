@@ -589,8 +589,16 @@ def main(argv: list[str] | None = None) -> int:
         window_end = now_sast().date()
     run_id = args.run_id or f"collect-{fmt_sast()}"
     config = load_config(Path(args.config))
-    outlet_ids = [s.strip() for s in args.outlets.split(",") if s.strip()] or list(
-        config["outlets"].keys()
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import method_flags
+    requested = [s.strip() for s in args.outlets.split(",") if s.strip()]
+    config = method_flags.active_collector_config(config, method_flags.load_flags(DATA))
+    inactive = [oid for oid in requested if oid not in config["outlets"]
+                and not method_flags.outlet_active(oid, method_flags.load_flags(DATA), load_config(Path(args.config)))]
+    if inactive:
+        print("inactive under data/method_flags.json, skipping: " + ", ".join(inactive), file=sys.stderr)
+    outlet_ids = [oid for oid in requested if oid not in inactive] or (
+        [] if requested else list(config["outlets"].keys())
     )
     errors = ErrorLog(Path(args.errors), run_id)
     collector = Collector(config, errors, delay_s=args.delay)

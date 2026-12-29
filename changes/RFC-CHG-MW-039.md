@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Recommendations implemented on this branch
+## 1. Recommendations controlled by approval flags
 
 Each item below was proposed by the project manager on 29 Dec 2026 (07:16 SAST) following the owner's direction ("we are past pilot and there must be more sources") and his free-content rule. They are implemented on this DEV branch for review only. The seven items are project-manager recommendations pending the owner's explicit GO, passed through the project manager. They are not decisions, and none of them is approved yet.
 
@@ -21,25 +21,39 @@ Each item below was proposed by the project manager on 29 Dec 2026 (07:16 SAST) 
 6. **Add four outlets to `data/publications.csv`** (*project-manager recommendation, 29 Dec 2026; takes effect only with the owner's explicit GO naming it*). Registered The South African (Blue Sky Publications (Pty) Ltd, Established), Briefly News (Legit Media Group, formerly GMEM, Established), Daily Dispatch (Ubuntu Media Holdings, acquired from Arena Holdings 1 May 2026, Established), and Politicsweb (Independent, founded by James Myburgh, Established). Register total moves from 22 to 26 outlets. Politicsweb is also added to `data/collectors.json` under recommendation 4.
 7. **Broadcaster transcript and clip rule (draft only, no code)** (*project-manager recommendation, 29 Dec 2026; takes effect only with the owner's explicit GO naming it*). Drafted `docs/BROADCASTER_TRANSCRIPT_RULE_DRAFT.md` for eNCA, SABC News and Newzroom Afrika, marked **DRAFT FOR OWNER APPROVAL**. Recorded SABC News's TLS certificate verification failure (first seen 3 Dec 2026, re-checked 29 Dec 2026 with verification on — still failing `CERTIFICATE_VERIFY_FAILED`) as a known issue in the draft rule, `data/source_register.json` and `data/collectors.json` `tls_watch`.
 
+### Approval flags
+
+`data/method_flags.json` holds five separate boolean flags. All five are **false** in this commit, so the site, collector and draws keep the behaviour on `main` for these items. Each flag may be flipped to `true` only after the owner's explicit GO naming that item, passed through the project manager. A missing flag file or a missing flag is treated as `false`; an unknown flag or a non-boolean value stops the run.
+
+| Flag | Default (`false`) | When `true` |
+|---|---|---|
+| `coverage_gate_retired` | Daily Maverick, GroundUp and The Citizen, and writers of their findings, show findings but no scores | Those outlets and writers use the normal *n* thresholds |
+| `status_split` | An outlet with a provisional or full score is labelled **Scored** | Provisional-only outlets are labelled **Scored (provisional)** |
+| `new_register_entries_active` | The South African, Briefly News, Daily Dispatch and Politicsweb stay in `data/publications.csv` but are hidden from public pages | The four entries appear on public pages |
+| `collector_expansion_active` | The eight new free and mixed collector outlets stay in `data/collectors.json` but are not collected, drawn or fetched | Those eight outlets are active |
+| `free_portion_sampling_active` | TimesLIVE, Sunday Times, Business Day, Netwerk24 and Rapport stay in `data/collectors.json` but are not collected, drawn or fetched | Those five outlets are active, sampled on the free portion only |
+
+`scripts/collect.py`, `scripts/sample_neutral_random.py` and `scripts/fetch_draw.py` all enforce the collector flags. With both collector flags false, only the six original collector outlets are active. The fetcher's free-portion-only storage guard applies to free-portion outlets regardless of the flags. The two collector flags are independent: each enables only the outlets named in its row. Listing registered outlets with no coded data (recommendation 3) was already the behaviour on `main`, and the broadcaster rule (recommendation 7) remains a docs-only draft. Coverage and method pages, the status key and the publication and writer banners render the text that matches the flags.
+
 ---
 
-## 2. Outlet scored status after retiring the coverage gate
+## 2. Outlet scored status if the coverage gate is retired
 
-With the phase-2 coverage gate retired and the split between **Scored** and **Scored (provisional)** active, the 8 outlets with coded data stand as follows (all counts generated from data; free-text and free-portion kept separate):
+The table below shows the result **only if** `coverage_gate_retired` and `status_split` are both set to `true` after the owner's explicit GO. With the default flags, the counts are the same, but Daily Maverick, The Citizen and GroundUp show **Scores held by the coverage gate**, and Daily Investor shows **Scored** under the earlier single label. Under the proposed settings, the 8 outlets with coded data stand as follows (all counts generated from data; free-text and free-portion kept separate):
 
-| Outlet | Free-text coded | Free-portion coded | Coded clean | Findings (free text) | Findings (free portion) | Excluded (paywalled) | Status | Scored / provisional actors (*n*, score) |
-|---|---|---|---|---|---|---|---|---|
-| News24 | 84 | 52 | 129 | 46 | 3 | 20 | **Scored** | AfriForum *n*=10 full (−1.15); ANC *n*=8 provisional (−1.06, 6 ft / 2 fp); Solidarity *n*=5 provisional (−1.10) |
-| Newsday | 92 | 0 | 69 | 36 | 0 | 0 | **Scored** | ANC *n*=10 full (−1.15); AfriForum *n*=5 provisional (+0.70); DA *n*=5 provisional (+0.05) |
-| Daily Investor | 96 | 0 | 80 | 20 | 0 | 0 | **Scored (provisional)** | ANC *n*=5 provisional (−1.35); Ramaphosa *n*=5 provisional (0.00) |
-| Daily Maverick | 78 | 0 | 76 | 4 | 0 | 0 | **Findings-only below threshold** | None (Trump / US government *n*=2; Ernst Roets *n*=1; Lex Libertas *n*=1) |
-| The Citizen | 80 | 0 | 78 | 2 | 0 | 0 | **Findings-only below threshold** | None (ANC *n*=1; Jacob Zuma *n*=1) |
-| GroundUp | 74 | 0 | 74 | 0 | 0 | 0 | **Findings-only below threshold** | None (0 findings) |
-| IOL | 1 | 0 | 0 | 1 | 0 | 0 | **Findings-only below threshold** | None (SAPS *n*=1) |
-| EWN | 1 | 0 | 0 | 1 | 0 | 0 | **Findings-only below threshold** | None (SAPS *n*=1) |
-| **Total** | **506** | **52** | **506** | **110** | **3** | **20** | | |
+| Outlet | Free-text coded | Free-portion coded | Coded clean (free text) | Coded clean (free portion) | Findings (free text) | Findings (free portion) | Excluded (paywalled) | Status | Scored / provisional actors (*n*, score) |
+|---|---|---|---|---|---|---|---|---|---|
+| News24 | 84 | 52 | 80 | 49 | 46 | 3 | 20 | **Scored** | AfriForum *n*=10 full (−1.15); ANC *n*=8 provisional (−1.06, 6 ft / 2 fp); Solidarity *n*=5 provisional (−1.10) |
+| Newsday | 92 | 0 | 69 | 0 | 36 | 0 | 0 | **Scored** | ANC *n*=10 full (−1.15); AfriForum *n*=5 provisional (+0.70); DA *n*=5 provisional (+0.05) |
+| Daily Investor | 96 | 0 | 80 | 0 | 20 | 0 | 0 | **Scored (provisional)** | ANC *n*=5 provisional (−1.35); Ramaphosa *n*=5 provisional (0.00) |
+| Daily Maverick | 78 | 0 | 76 | 0 | 4 | 0 | 0 | **Findings-only below threshold** | None (Trump / US government *n*=2; Ernst Roets *n*=1; Lex Libertas *n*=1) |
+| The Citizen | 80 | 0 | 78 | 0 | 2 | 0 | 0 | **Findings-only below threshold** | None (ANC *n*=1; Jacob Zuma *n*=1) |
+| GroundUp | 74 | 0 | 74 | 0 | 0 | 0 | 0 | **Findings-only below threshold** | None (0 findings) |
+| IOL | 1 | 0 | 0 | 0 | 1 | 0 | 0 | **Findings-only below threshold** | None (SAPS *n*=1) |
+| EWN | 1 | 0 | 0 | 0 | 1 | 0 | 0 | **Findings-only below threshold** | None (SAPS *n*=1) |
+| **Total** | **506** | **52** | **457** | **49** | **110** | **3** | **20** |  |  |
 
-Retiring the gate publishes no new numeric scores today because Daily Maverick, The Citizen and GroundUp are all below *n* = 5 on every named actor; their publication pages now show normal scorecards under the standard *n* thresholds instead of a phase-2 hold notice.
+On current data, retiring the gate would publish no new numeric scores because Daily Maverick, The Citizen and GroundUp are all below *n* = 5 on every named actor. An outlet or writer reaching *n* = 5 would get a provisional score if the gate were retired; while `coverage_gate_retired` is false, that score stays withheld, as on `main`.
 
 ---
 
@@ -78,28 +92,16 @@ The following review items from CHG-MW-038 are resolved on this branch:
 4. **Fixed `SAMPLE_ORDER` and coded-by-file-existence:** `scripts/build_site.py` now derives `samples_present` dynamically from the data keys using `sample_sort_key()` so `neutral_random_v7` and later draws appear automatically in numeric order. Outlets enter `coded_ids` by actual coded count (`outlet_has_coded_data()`), not by whether a findings file exists in `FINDINGS_FILES`.
 5. **Separating free-text and free-portion counts per METHODOLOGY §5a.5:** Table 1 (`outlets-coded`), Table 2 (`outlets-by-sample`) and individual publication pages now report free-text coded articles and free-portion coded articles separately, and free-text findings and free-portion findings separately, never as one blended number (News24: 84 free-text coded, 52 free-portion coded; 46 free-text findings, 3 free-portion findings).
 6. **Manifest `publications` count and `data_window`:** `manifest.json` now computes `data_window.end` dynamically from `data_date` (`2026-12-28`, `1 May–28 Dec 2026`), sets `counts.publications` to `len(coded_ids)` (8), adds `counts.registered_publications` (26) and `counts.collector_outlets` (19), and sets `counts.phase2_publications` to 0.
-7. **Coverage plan page pilot wording:** `/coverage/index.html` (and the `llms.txt` intro line) now reflect the post-pilot weekly cadence, the retired coverage gate, the 19-outlet v7 collector (including free-portion-only and Afrikaans outlets), and the broadcaster transcript draft rule + SABC News TLS known issue.
-
----
-
-## 7. Privacy review follow-up (head `9f496906`)
-
-The privacy review of `9f496906` returned FAIL. The fixes below are forward commits on this branch.
-
-1. **Approval wording (must-fix).** Provenance: the seven items are project-manager recommendations pending the owner's explicit GO (via the project manager), not decisions. Section 1 now records that retiring the phase-2 coverage gate and the Scored / Scored (provisional) / Findings-only below threshold split are METHOD changes that take effect only with the owner's explicit GO naming them. The same requirement is recorded for the other project-manager recommendations: keeping registered outlets without coded data listed, the 13 collector outlets, free-portion sampling, the 4 new register entries and the broadcaster draft. The earlier "subject to owner override" wording is removed from this RFC, `docs/STATUS.md`, `docs/METHODOLOGY.md`, `docs/BROADCASTER_TRANSCRIPT_RULE_DRAFT.md`, `data/publications.csv` and a code comment in `scripts/build_site.py`.
-2. **Fetcher enforces `visible_scope: "free_portion"`.** `scripts/fetch_draw.py` reads each outlet's `visible_scope` from `data/collectors.json`. For an outlet configured `free_portion`, the full extracted body and any JSON-LD `articleBody` are discarded and the served HTML is not stored. When the page is paywalled, the kept text is the headline, standfirst, captions and visible teaser paragraphs; when no paywall marker is detected, the article-body paragraphs may be the full article, so only the headline, standfirst and captions are kept. The row is marked `visible_scope=free_portion` (a new status column). A page with no readable free portion is recorded as paywalled with nothing stored. Tests use a fixture page that carries a full JSON-LD `articleBody` and visible full-body paragraphs.
-3. **Tests independent of the attestation.** Status tests assert the literal labels per outlet and that the constants equal those literals, so swapping "Scored" and "Scored (provisional)" fails. New tests give a former phase-2 outlet five findings for one actor and check for a provisional score and the "Scored (provisional)" status, and give a writer whose findings come from a former phase-2 outlet five findings and check for a provisional person score. An `algorithm_id` that is not `neutral_random_vN` is now shown under its own name in the breakdown, even when the row also carries a `vN_draw` flag, and a test checks that.
-4. **Deduplication and archive access.** Coded articles are grouped by `norm_url()` (trimmed, trailing slash removed, lower case), and each URL counts once even when several rows for it carry findings. A free-portion row whose access is a Wayback, archive or cache copy is not counted as coded unless it has a shown finding.
-5. **"Coded clean" split.** The Publications tables and each publication page now report "Coded clean (free text)" and "Coded clean (free portion)" separately (METHODOLOGY §5a.5). News24: 80 free-text coded clean and 49 free-portion coded clean (129 in total).
-6. **Leftovers.** `docs/LATER.md` now describes the coverage gate as a historical CHG-MW-010 position and notes the proposed retirement and its approval condition. The Politicsweb register note no longer says "pending RFC-CHG-MW-011". The fixed `DATA_WINDOW` end date (29 Dec 2026) is removed; the manifest window end is the data date derived from the rendered findings (28 Dec 2026), and the build stops if no dated finding exists.
-
-7. **Reviewer B concerns.** The retired-gate tests now check the threshold rule by *n* instead of pinning today's findings-only status. A synthetic test builds a former phase-2 outlet at *n* = 10 and checks that the full score and the "Scored" status render (the *n* = 5 provisional case is covered above). Collector outlets with no draw or fetch-status row yet show "Registered, not yet collected" instead of "Collected, not yet coded"; the status is derived from the committed draw and fetch-status tables, and becomes "Collected, not yet coded" once a draw row for the outlet exists.
+7. **Coverage plan page pilot wording:** `/coverage/index.html` (and the `llms.txt` intro line) now reflect the post-pilot weekly cadence, the current state of each approval flag (including whether the coverage gate is still in force), the 19-outlet v7 collector (including free-portion-only and Afrikaans outlets), and the broadcaster transcript draft rule + SABC News TLS known issue.
 
 ---
 
 ## 5. Files changed
 
-- `scripts/build_site.py`: retire phase-2 coverage gate on home, publication and writer pages; split `Scored` vs `Scored (provisional)`; separate free-text and free-portion counts (§5a.5); consistent paywall/Wayback exclusion and URL deduplication; dynamic sample ordering and coded-by-count selection; updated table note, coverage plan page, `llms.txt` intro, and `manifest.json` counts/window.
+- `data/method_flags.json` and `scripts/method_flags.py` (new): five approval flags, all false by default.
+- `scripts/collect.py` and `scripts/sample_neutral_random.py`: collect and draw only outlets whose flags are active.
+- `tests/test_method_flags.py` (new): both settings of every flag, and main-equivalent withholding of scores with all flags false.
+- `scripts/build_site.py`: coverage gate and `Scored` vs `Scored (provisional)` status controlled by approval flags; separate free-text and free-portion counts (§5a.5); consistent paywall/Wayback exclusion and URL deduplication; dynamic sample ordering and coded-by-count selection; updated table note, coverage plan page, `llms.txt` intro, and `manifest.json` counts/window.
 - `data/publications.csv`: add The South African, Briefly News, Daily Dispatch and Politicsweb (26 outlets total).
 - `data/collectors.json`: add 8 free/mixed outlets and 5 `free_portion` outlets (19 outlets total), plus SABC News and `feeds.24.com` (Netwerk24/Rapport) to `tls_watch`.
 - `data/source_register.json`: sync `in_publications_csv` and `in_collectors_json`, and record the 29 Dec 2026 SABC News TLS re-check.
@@ -118,6 +120,37 @@ The privacy review of `9f496906` returned FAIL. The fixes below are forward comm
 ## 6. Rollback
 
 Rollback is git. Revert the change commit(s) on `dev/chg-mw-039-post-pilot-decisions`, or after merge revert the squash commit on `main` with a forward commit. The stacked base is `ee17398475972ddb326fa7dc6c11cff559a65372` (CHG-MW-038), and `origin/main` is now `70d1e6b6d68a86dff8502d8c4e4970c7161a9965` (the squash merge of CHG-MW-038). No data migration is involved.
+
+---
+
+## 7. Privacy review follow-up (head `9f496906`)
+
+The privacy review of `9f496906` returned FAIL. The fixes below are forward commits on this branch.
+
+1. **Approval wording (must-fix).** Provenance: the seven items are project-manager recommendations pending the owner's explicit GO (via the project manager), not decisions. Section 1 now records that retiring the phase-2 coverage gate and the Scored / Scored (provisional) / Findings-only below threshold split are METHOD changes that take effect only with the owner's explicit GO naming them. The same requirement is recorded for the other project-manager recommendations: keeping registered outlets without coded data listed, the 13 collector outlets, free-portion sampling, the 4 new register entries and the broadcaster draft. The earlier "subject to owner override" wording is removed from this RFC, `docs/STATUS.md`, `docs/METHODOLOGY.md`, `docs/BROADCASTER_TRANSCRIPT_RULE_DRAFT.md`, `data/publications.csv` and a code comment in `scripts/build_site.py`.
+2. **Fetcher enforces `visible_scope: "free_portion"`.** `scripts/fetch_draw.py` reads each outlet's `visible_scope` from `data/collectors.json`. For an outlet configured `free_portion`, the full extracted body and any JSON-LD `articleBody` are discarded and the served HTML is not stored. When the page is paywalled, the kept text is the headline, standfirst, captions and visible teaser paragraphs; when no paywall marker is detected, the article-body paragraphs may be the full article, so only the headline, standfirst and captions are kept. The row is marked `visible_scope=free_portion` (a new status column). A page with no readable free portion is recorded as paywalled with nothing stored. Tests use a fixture page that carries a full JSON-LD `articleBody` and visible full-body paragraphs.
+3. **Tests independent of the attestation.** Status tests assert the literal labels per outlet and that the constants equal those literals, so swapping "Scored" and "Scored (provisional)" fails. New tests give a former phase-2 outlet five findings for one actor and check for a provisional score and the "Scored (provisional)" status, and give a writer whose findings come from a former phase-2 outlet five findings and check for a provisional person score. An `algorithm_id` that is not `neutral_random_vN` is now shown under its own name in the breakdown, even when the row also carries a `vN_draw` flag, and a test checks that.
+4. **Deduplication and archive access.** Coded articles are grouped by `norm_url()` (trimmed, trailing slash removed, lower case), and each URL counts once even when several rows for it carry findings. A free-portion row whose access is a Wayback, archive or cache copy is not counted as coded unless it has a shown finding. If duplicate rows belong to different samples, the article is counted in the sample chosen by the rule in section 8.3.
+5. **"Coded clean" split.** The Publications tables and each publication page now report "Coded clean (free text)" and "Coded clean (free portion)" separately (METHODOLOGY §5a.5). News24: 80 free-text coded clean and 49 free-portion coded clean (129 in total).
+6. **Leftovers.** `docs/LATER.md` now describes the coverage gate as a historical CHG-MW-010 position and notes the proposed retirement and its approval condition. The Politicsweb register note no longer says "pending RFC-CHG-MW-011". The fixed `DATA_WINDOW` end date (29 Dec 2026) is removed; the manifest window end is the data date derived from the rendered findings (28 Dec 2026), and the build stops if no dated finding exists.
+
+7. **Reviewer B concerns.** The retired-gate tests now check the threshold rule by *n* instead of pinning today's findings-only status. A synthetic test builds a former phase-2 outlet at *n* = 10 and checks that the full score and the "Scored" status render (the *n* = 5 provisional case is covered above). Collector outlets with no draw or fetch-status row yet show "Registered, not yet collected" instead of "Collected, not yet coded"; the status is derived from the committed draw and fetch-status tables, and becomes "Collected, not yet coded" once a draw row for the outlet exists.
+
+---
+
+## 8. Privacy review follow-up (head `edf8d9cb`)
+
+The privacy review of `edf8d9cb` returned PASS_WITH_CONCERNS.
+
+1. **End-to-end fetcher tests.** The unmarked fixture now uses `article class="b-article-body"`, which `visible_portion()` reads, and includes a full JSON-LD `articleBody`. The two tests that previously inspected source text now run `fetch_draw.main()` against a temporary draw and check the files written to disk.
+2. **Marked locked pages.** `fetch_draw` now passes the access originally detected by `is_free_access()` to `enforce_outlet_scope()`. For the five free-portion outlets, a marked locked page keeps the headline, standfirst, captions and visible teaser paragraphs, as section 7.2 allows. An unmarked page still stores only the headline, standfirst and captions. A test covers both cases for all five outlets.
+3. **Duplicate URLs across samples.** When two or more counted rows of one outlet share a normalised URL, the article is counted once. Earlier coding (before the locked draws) is chosen first. Otherwise the sample with the earliest draw date wins; the draw date is `registered_at_sast` in `data/sampling/*.json`. If the dates are equal, the alphabetically first sample name (plain string order) wins. Samples without a recorded draw date come after dated samples and are ordered by sample name. Skipped-duplicate counts are recorded under the same chosen sample. Each finding stays in the sample of the article row on which it was coded. A test reverses the input order and checks each case.
+
+---
+
+## 9. Critic review follow-up (head `edf8d9cb`)
+
+The critic review blocked `edf8d9cb` because the code applied pending changes unconditionally while the documents said they awaited the owner's GO. The changes are now controlled by the flags in `data/method_flags.json` (section 1). The default build withholds scores for the three phase-2 outlets and their writers, uses the earlier status labels, hides the four new register entries, and collects and draws only the original six outlets. The table in section 2 now splits coded-clean counts into free text and free portion.
 
 ---
 

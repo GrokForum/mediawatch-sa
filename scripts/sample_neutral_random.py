@@ -97,7 +97,14 @@ def draw(
     excluded_paywall: list[dict] = []
     excluded_names = 0
     undated = 0
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import method_flags
+    flags = method_flags.load_flags(DATA)
+    cfg_path = DATA / "collectors.json"
+    config = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.is_file() else {}
     for row in candidates:
+        if not method_flags.outlet_active(row.get("outlet_id") or "", flags, config):
+            continue
         url = _norm(row.get("url") or "")
         if not url:
             continue

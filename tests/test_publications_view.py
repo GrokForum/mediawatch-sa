@@ -35,6 +35,23 @@ def built(tmp_path_factory):
     return out
 
 
+@pytest.fixture
+def all_flags_on(monkeypatch):
+    """Existing tests of the proposed behaviour run with every approval flag on."""
+    monkeypatch.setattr(build_site, "current_flags", lambda: {name: True for name in build_site.method_flags.FLAGS})
+
+
+@pytest.fixture(scope="module")
+def approved_built(tmp_path_factory):
+    out = tmp_path_factory.mktemp("pubs_approved") / "_site"
+    real = build_site.current_flags
+    build_site.current_flags = lambda: {name: True for name in build_site.method_flags.FLAGS}
+    try:
+        build_site.build(out)
+    finally:
+        build_site.current_flags = real
+    return out
+
 def _excluded_ids():
     return set(build_site.load()[3])
 
@@ -177,7 +194,8 @@ def test_breakdown_sums_to_cumulative(built):
             assert cum[pid].get(k, 0) == c[k], (pid, k)
 
 
-def test_every_registered_outlet_is_listed_once(built):
+def test_every_registered_outlet_is_listed_once_approved(approved_built):
+    built = approved_built
     text = (built / "index.html").read_text(encoding="utf-8")
     pubs = {r["id"] for r in csv.DictReader((DATA / "publications.csv").open(encoding="utf-8"))}
     coded = [r["outlet"] for r in _rows(text, "outlets-coded") if r["outlet"] != "__total__"]
@@ -187,7 +205,8 @@ def test_every_registered_outlet_is_listed_once(built):
     assert set(coded) | set(other) == pubs
 
 
-def test_status_split_and_retired_gate_on_home_and_publication_pages(built):
+def test_status_split_and_retired_gate_on_home_and_publication_pages(approved_built):
+    built = approved_built
     text = (built / "index.html").read_text(encoding="utf-8")
     rows = {r["outlet"]: r for r in _rows(text, "outlets-coded")}
     # Literal labels, so swapping the "Scored" and "Scored (provisional)" constants fails here.
@@ -237,7 +256,8 @@ def test_status_split_and_retired_gate_on_home_and_publication_pages(built):
             assert r["status"] == build_site.STATUS_NOT_COLLECTED
 
 
-def test_pilot_framing_removed_and_table_note_explains_counts(built):
+def test_pilot_framing_removed_and_table_note_explains_counts(approved_built):
+    built = approved_built
     text = (built / "index.html").read_text(encoding="utf-8")
     visible = re.sub(r"<[^>]+>", " ", text)
     for phrase in ("Pilot publications", "Phase 2 (not yet past the coverage gate)",
@@ -334,7 +354,7 @@ def _home_rows(out):
     return {r["outlet"]: r for r in _rows((out / "index.html").read_text(encoding="utf-8"), "outlets-coded")}
 
 
-def test_former_phase2_outlet_at_five_findings_gets_provisional_score(tmp_path, monkeypatch):
+def test_former_phase2_outlet_at_five_findings_gets_provisional_score(all_flags_on, tmp_path, monkeypatch):
     """A former phase-2 outlet with n >= 5 for one actor must show a provisional score and
     the literal status "Scored (provisional)" on the Publications page and its own page."""
     data_copy = _copy_data(tmp_path)
@@ -359,7 +379,7 @@ def test_former_phase2_outlet_at_five_findings_gets_provisional_score(tmp_path, 
     assert trump and trump[0]["flag"] == "provisional" and trump[0]["score"] != ""
 
 
-def test_former_phase2_writer_at_threshold_gets_provisional_person_score(tmp_path, monkeypatch):
+def test_former_phase2_writer_at_threshold_gets_provisional_person_score(all_flags_on, tmp_path, monkeypatch):
     """A writer whose findings are all from a former phase-2 outlet and reach n = 5 for an
     actor must get a provisional person score, not a withheld scorecard."""
     data_copy = _copy_data(tmp_path)
@@ -449,7 +469,7 @@ def test_free_portion_row_from_archive_is_not_counted(tmp_path, monkeypatch):
     assert got["articles_coded_free_text"] == real["articles_coded_free_text"]
 
 
-def test_former_phase2_outlet_at_ten_findings_gets_full_score(tmp_path, monkeypatch):
+def test_former_phase2_outlet_at_ten_findings_gets_full_score(all_flags_on, tmp_path, monkeypatch):
     """Synthetic data: a former phase-2 outlet with n = 10 for one actor renders a full score
     and the literal status "Scored"."""
     data_copy = _copy_data(tmp_path)
@@ -481,7 +501,8 @@ def test_former_phase2_outlet_at_ten_findings_gets_full_score(tmp_path, monkeypa
     assert full and full[0]["flag"] == "full" and full[0]["score"] != "", rows
 
 
-def test_collector_outlet_without_a_draw_is_registered_not_collected(built, tmp_path, monkeypatch):
+def test_collector_outlet_without_a_draw_is_registered_not_collected(all_flags_on, approved_built, tmp_path, monkeypatch):
+    built = approved_built
     other = {r["outlet"]: r for r in _rows((built / "index.html").read_text(encoding="utf-8"), "outlets-not-coded")}
     collectors = json.loads((DATA / "collectors.json").read_text(encoding="utf-8"))["outlets"]
     drawn = _drawn_outlets()
@@ -511,3 +532,50 @@ def test_collector_outlet_without_a_draw_is_registered_not_collected(built, tmp_
     build_site.build(out)
     after = {r["outlet"]: r for r in _rows((out / "index.html").read_text(encoding="utf-8"), "outlets-not-coded")}
     assert after[target]["status"] == "Collected, not yet coded"
+
+
+def _dup_row(aid, sample, scope="full_text"):
+    return {
+        "id": aid,
+        "url": "https://example.org/news/same-article" + ("/" if aid.endswith("2") else ""),
+        "access": "free_portion" if scope == "free_portion" else "full_text_curl",
+        "visible_scope": scope,
+        "algorithm_id": sample,
+    }
+
+
+def test_duplicate_url_across_samples_uses_earliest_draw_then_sample_name(tmp_path, monkeypatch):
+    import itertools
+    data = tmp_path / "data"
+    (data / "sampling").mkdir(parents=True)
+    # The registered dates deliberately do not follow the version numbers: v7 is earlier than v4.
+    for name, day in (
+        ("neutral_random_v7", "2026-11-01"),
+        ("neutral_random_v4", "2026-12-01"),
+        ("neutral_random_v8", "2026-12-01"),
+        ("alpha_sample", "2026-12-01"),
+    ):
+        (data / "sampling" / f"{name}.json").write_text(
+            json.dumps({"algorithm_id": name, "registered_at_sast": day}), encoding="utf-8")
+    monkeypatch.setattr(build_site, "DATA", data)
+
+    def check(samples, want):
+        for perm in itertools.permutations(samples):
+            rows = [_dup_row(f"A-{i}", s) for i, s in enumerate(perm)]
+            counts = build_site.outlet_sample_counts(
+                "groundup", {"articles": rows, "findings": []}, set())
+            active = {k: c for k, c in counts.items() if any(c.values())}
+            assert set(active) == {want}, (perm, counts)
+            assert active[want]["articles_coded_free_text"] == 1
+            assert active[want]["coded_clean_free_text"] == 1
+            assert active[want]["duplicate_urls_skipped"] == len(samples) - 1
+
+    check(["neutral_random_v4", "neutral_random_v7", "neutral_random_v8"], "neutral_random_v7")
+    # Same draw date: alphabetical sample name decides.
+    check(["neutral_random_v8", "neutral_random_v4", "alpha_sample"], "alpha_sample")
+    check(["neutral_random_v8", "neutral_random_v4"], "neutral_random_v4")
+    # Samples with no recorded draw date come after dated samples.
+    check(["zeta_unknown", "aaa_unknown", "neutral_random_v4"], "neutral_random_v4")
+    check(["zeta_unknown", "aaa_unknown"], "aaa_unknown")
+    # Earlier coding predates the locked draws.
+    check(["neutral_random_v7", ""], "earlier")
