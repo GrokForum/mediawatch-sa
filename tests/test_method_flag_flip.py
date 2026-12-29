@@ -174,7 +174,7 @@ def test_committed_state_lists_the_approved_register_and_collector(tmp_path):
     coverage = (out / "coverage" / "index.html").read_text(encoding="utf-8")
     assert ("The owner approved the retirement of the coverage gate, the status split, "
             "the expanded register, the expanded collector and free-portion sampling on 29 Dec 2026.") in coverage
-    assert "The earlier second-sample coverage gate has been retired" in coverage
+    assert "The earlier restriction on publishing scores for some outlets has ended" in coverage
     assert "These thresholds are unchanged." in coverage
     assert "The register lists 26 outlets, and 9 outlets are enabled in the collector." in coverage
     assert "a draft transcript and clip rule awaits owner approval" in coverage

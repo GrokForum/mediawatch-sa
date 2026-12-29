@@ -95,7 +95,7 @@ FRAME_NOTES = {
     "external_seed": "re-verified outside seed",
     "purposive": "judgement sample, no pre-registered random rule (provisional)",
     "replacement_after_locked": ("News24 v2 replacement tries after a locked draw: the earliest-sorted unused "
-                                 "page of the week, not a random pick (CHG-MW-030b); kept out of neutral_random"),
+                                 "page of the week, not a random pick; kept out of neutral_random"),
 }
 # METHODOLOGY 8a option (b): weight locked neutral_random highest.
 # legacy_neutral is not treated as the locked v1 frame.
@@ -364,10 +364,11 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False, trust_ch
         crumb_html = '<p class="crumbs">' + " &rsaquo; ".join(parts) + "</p>"
     stamp = ""
     if build_meta:
+        footer_date_label = "TrustWatch data date" if trust_checked else "data date"
         stamp = (
             f'<p class="build-stamp">Build <code>{e(build_meta["git_sha_short"])}</code>'
             f' · {e(build_meta["built_at_sast"])} Africa/Johannesburg'
-            f' · data date {e(build_meta["data_date"])}'
+            f' · {footer_date_label} {e(trust_checked or build_meta["data_date"])}'
             f' · <a href="{up}manifest.json">manifest.json</a></p>'
         )
     gc = ""
@@ -381,19 +382,19 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False, trust_ch
         )
     script = ""
     health = ""
-    banner_cadence = "Updated weekly, normally on Monday mornings (SAST)."
+    banner_cadence = "Bias data is updated weekly, normally on Monday mornings (SAST)."
     if trust_checked:
         checked = H.from_data_date(trust_checked)
         script_src = f"{up}assets/health-line.js"
         script = H.script_tag(script_src)
-        health = H.markup(checked, script_src=script_src)
-        banner_cadence = f"TrustWatch sources checked: {e(H.format_data_date(checked))}; updated weekly, normally on Monday mornings (SAST)."
+        health = H.markup(checked, script_src=script_src, cadence=H.TRUST_CADENCE, expected=H.TRUST_EXPECTED_TEXT)
+        banner_cadence = f"TrustWatch sources checked: {e(H.format_data_date(checked))}; TrustWatch ratings are re-checked every 6 months."
     elif build_meta and build_meta.get("data_date"):
         refreshed = H.from_data_date(build_meta["data_date"])
         script_src = f"{up}assets/health-line.js"
         script = H.script_tag(script_src)
         health = H.markup(refreshed, script_src=script_src)
-        banner_cadence = f"Data as of {e(H.format_data_date(refreshed))}; updated weekly, normally on Monday mornings (SAST)."
+        banner_cadence = f"Data as of {e(H.format_data_date(refreshed))}; bias data is updated weekly, normally on Monday mornings (SAST)."
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -1397,7 +1398,7 @@ def build(out_dir):
     )
     if not flags["coverage_gate_retired"]:
         status_legend_lines.append(
-            f'<li><strong>{STATUS_GATED}:</strong> Daily Maverick, GroundUp and The Citizen stay behind the coverage gate set for the second sample. Their coded samples and any findings are shown. Outlet and per-actor scores are <strong>not published</strong> until the project owner approves publication of the initial sample scores. The project owner determines whether this gate still applies.</li>'
+            f'<li><strong>{STATUS_GATED}:</strong> Scores for Daily Maverick, GroundUp and The Citizen are currently withheld. Their recorded articles and any findings are shown. Outlet and per-actor scores are <strong>not published</strong> at present. It has not yet been decided whether this restriction will continue.</li>'
         )
     status_legend = "\n".join(status_legend_lines)
     if flags["free_portion_sampling_active"]:
@@ -1659,14 +1660,14 @@ def build(out_dir):
     drivers = "".join(f"<li>{e(v)} <code>{e(k)}</code></li>" for k, v in DRIVER_NAMES.items())
     frames = "".join(f"<li><code>{e(k)}</code>: {e(v)}</li>" for k, v in FRAME_NOTES.items())
     if flags["coverage_gate_retired"]:
-        coverage_gate_text_method = "The earlier second-sample coverage gate has been retired (approved 29 Dec 2026). Every outlet with coded data uses these thresholds, which are unchanged."
+        coverage_gate_text_method = "The earlier restriction on publishing scores for Daily Maverick, GroundUp and The Citizen ended on 29 Dec 2026. Every outlet with coded data uses these thresholds, which are unchanged."
     else:
-        coverage_gate_text_method = "The second-sample coverage gate remains in force: Daily Maverick, GroundUp and The Citizen show findings, but their scores are not published until the project owner approves publication of the initial sample scores."
+        coverage_gate_text_method = "The restriction on publishing scores remains in force: Daily Maverick, GroundUp and The Citizen show findings, but their scores are not yet published."
     method = f"""<h1>Method</h1>
 <h2>What is measured</h2>
 <p>Each finding answers one question: relative to a <strong>named actor</strong>, does this published line (or a public post by a named newsroom figure) work <strong>FOR</strong> or <strong>AGAINST</strong> that actor, and by which driver? Signed scores run from &minus;2 to +2 per actor.</p>
 <h2>Drivers</h2><ul>{drivers}</ul>
-<p class="note">Daily Investor and Newsday findings use the official closed driver set. Unofficial names used when the first articles were recorded and classified were changed to the official names in CHG-MW-008; historical weights and signed scores were not rewritten.</p>
+<p class="note">Daily Investor and Newsday findings use the official closed driver set. Unofficial names used when the first articles were recorded and classified were changed to the official names; historical weights and signed scores were not rewritten.</p>
 <h2>Fact labels (closed set)</h2><ul>{labels}</ul>
 <h2>Thresholds</h2>
 <p>A score is shown only when <em>n</em> &ge; 10 counted findings for that outlet or writer and actor. With 5&ndash;9 it is marked provisional. Under 5, only the findings are shown. Writer scores drawn only from keyword searches are suppressed.</p>
@@ -1682,7 +1683,7 @@ def build(out_dir):
 <h2>Publisher terms</h2>
 <p>Automated collection is inactive for TimesLIVE, Sunday Times, Business Day, Sowetan, IOL and The Citizen, whose robots.txt blocks named AI assistant or retrieval agents, and for BizNews, Moneyweb, Netwerk24 and Rapport, whose publisher terms forbid automated collection. Their existing coded data and findings remain. News24 continues to be collected as before: the owner decided on 29 Dec 2026 to accept the risk posed by the 24.com User Rules, which bar robots and devices, and by its robots.txt, which blocks named AI agents. This is a draft, not-for-profit research site; quotes are short excerpts for criticism and review. The project's software is licensed under AGPL-3.0, and its editorial text, methodology, scores and commentary under CC BY-SA 4.0; others may reuse that material, commercially or not, under those licences. These licences do not extend to official or third-party source material, including quoted excerpts. EWN's terms restrict incorporating its material into another work or website, so EWN findings quote only the minimum needed.</p>
 <h2>Refresh cadence</h2>
-<p>Data as of {e(H.format_data_date(H.from_data_date(data_date)))}. The register is updated weekly, normally on Monday mornings (SAST). Each weekly run adds a new pre-registered sample and runs the full build and privacy checks before publication.</p>
+<p>Data as of {e(H.format_data_date(H.from_data_date(data_date)))}. Bias data in the register is updated weekly, normally on Monday mornings (SAST). TrustWatch ratings are re-checked every 6 months. Each weekly run adds a new pre-registered sample and runs the full build and privacy checks before publication.</p>
 <h2>Privacy</h2>
 <p>Journalists, editors and public figures are named in their public role. Whether a private person may be named is set by the privacy rules below; where this page and those rules differ, the rules apply. See the <a href="../privacy/index.html">privacy page</a>.</p>
 {watch_privacy_rules_html()}
@@ -1691,12 +1692,15 @@ def build(out_dir):
 
     contact = '<a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>'
     corrections = f"""<h1>Corrections and right of reply</h1>
+<h2>Bias findings</h2>
 <p>If you are a publication, journalist or named actor and believe a finding is wrong, unfair or missing context, you can ask for a correction or submit a reply.</p>
 <ul><li>Name the finding ID (for example <code>F-DI-01</code>) and say what is wrong.</li>
 <li>Link or attach the evidence you rely on.</li>
 <li>Say whether you want your reply published alongside the finding.</li></ul>
 <p><strong>Contact:</strong> {contact}</p>
-<p>Accepted corrections are recorded as a new, dated score run. Earlier scores are not silently rewritten. Replies are never published automatically.</p>"""
+<p>Accepted corrections are recorded as a new, dated score run. Earlier scores are not silently rewritten. Replies to bias findings are never published automatically.</p>
+<h2 id="trustwatch">TrustWatch ratings</h2>
+<p>For TrustWatch ratings, an outlet or anyone named on a TrustWatch page may respond or ask for a correction by writing to {contact}. If the outlet asks, we will publish its response alongside the score, and we will re-check any score the response affects. You can identify the rating by linking to the <a href="../trust/index.html">TrustWatch outlet page</a> and naming the criterion; no finding ID is needed.</p>"""
     write("corrections/index.html", "Corrections and right of reply", corrections, [("Corrections and right of reply", None)])
 
     privacy = f"""<h1>Privacy</h1>
@@ -1727,7 +1731,7 @@ def build(out_dir):
 
     if flags["coverage_gate_retired"]:
         coverage_gate_text = (
-            'The earlier second-sample coverage gate has been retired. Every outlet with coded data, including '
+            'The earlier restriction on publishing scores for some outlets has ended. Every outlet with coded data, including '
             'Daily Maverick, GroundUp and The Citizen, uses the same minimum-sample thresholds in '
             '<a href="../method/index.html">Methodology</a> (<em>n</em> &ge; 10 for a full score, '
             '5&ndash;9 provisional, under 5 findings only). These thresholds are unchanged.'
@@ -1736,8 +1740,8 @@ def build(out_dir):
         coverage_gate_text = (
             'Scores follow the minimum-sample thresholds in <a href="../method/index.html">Methodology</a> '
             '(<em>n</em> &ge; 10 for a full score, 5&ndash;9 provisional, under 5 findings only). '
-            'Daily Maverick, GroundUp and The Citizen are not yet past the second-sample coverage gate, '
-            'so their findings are shown and their scores are not published.'
+            'Scores for Daily Maverick, GroundUp and The Citizen are still withheld; '
+            'their findings are shown.'
         )
     if flags["status_split"]:
         coverage_status_text = 'Outlet status distinguishes <strong>Scored</strong> (<em>n</em> &ge; 10), <strong>Scored (provisional)</strong> (<em>n</em> 5&ndash;9) and <strong>Findings-only below threshold</strong>.'
@@ -1790,7 +1794,7 @@ def build(out_dir):
 <li><strong>Afrikaans and other-language outlets:</strong> Maroela Media, Netwerk24 and Rapport require an Afrikaans-capable coder who quotes the original Afrikaans verbatim alongside an English translation. Netwerk24 and Rapport are not automatically collected; any existing coded data is kept.</li>
 <li><strong>Broadcasters' news sites (eNCA, SABC News, Newzroom Afrika):</strong> a draft transcript and clip rule awaits owner approval. SABC News currently fails TLS certificate verification and remains uncollected until its certificate chain verifies.</li>
 {register_text}</ol>
-{terms_coverage}<p class="note">No login, paywall bypass, user-agent spoofing, archive workaround or weakened TLS verification is ever used. {'The same minimum sample thresholds apply to every outlet.' if flags["coverage_gate_retired"] else 'Minimum sample thresholds apply to every outlet whose scores are published; the second-sample coverage gate still applies to Daily Maverick, GroundUp and The Citizen.'}</p>"""
+{terms_coverage}<p class="note">No login, paywall bypass, user-agent spoofing, archive workaround or weakened TLS verification is ever used. {'The same minimum sample thresholds apply to every outlet.' if flags["coverage_gate_retired"] else 'Minimum sample thresholds apply to every outlet whose scores are published; scores are still withheld for Daily Maverick, GroundUp and The Citizen.'}</p>"""
     write("coverage/index.html", "Coverage plan", coverage, [("Coverage plan", None)])
 
     try:

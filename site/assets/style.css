@@ -1,4 +1,4 @@
-/* MediaWatch SA: plain CSS, no external fonts, CDNs or trackers. RFC-CHG-MW-002 */
+/* MediaWatch SA: plain CSS, no external fonts, CDNs or trackers. */
 :root{--fg:#1d1d1f;--muted:#5b5b66;--line:#dcdce3;--bg:#fff;--soft:#f5f5f8;--for:#1f6f43;--against:#9b2c2c;--warn:#8a5a00}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);line-height:1.55}

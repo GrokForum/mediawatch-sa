@@ -26,7 +26,7 @@ import public_wording  # noqa: E402
 TRUST = ROOT / "data" / "trust"
 VALID = {"0", "1", "2", "unknown"}
 ADVICE = "A proposal does not add an outlet to any source list."
-BAND_WORDS = ("high trust", "generally trustworthy", "mixed, use with corroboration", "low trust",
+BAND_WORDS = ("met most criteria checked", "met many criteria checked", "met some criteria checked", "met few criteria checked",
               "insufficient evidence", "not settled")
 
 # Internal names and process phrases that must not appear on public pages.
@@ -139,7 +139,7 @@ def test_every_row_has_source_url_and_checked_on():
     ("grocotts-mail", {
         "points": 16, "known": 8, "known_max": 16, "unknown": 2,
         "low": 16, "high": 20, "low_pct": 80, "high_pct": 100,
-        "band": "high trust", "settled": True,
+        "band": "met most criteria checked", "settled": True,
     }),
     ("journal-news", {
         "points": 7, "known": 5, "known_max": 10, "unknown": 5,
@@ -153,27 +153,27 @@ def test_unknown_is_never_counted_as_zero(oid, expected):
 
 
 @pytest.mark.parametrize("percent,expected", [
-    (100, "high trust"),
-    (85, "high trust"),
-    (80, "high trust"),
-    (79.9, "generally trustworthy"),
-    (60, "generally trustworthy"),
-    (59.9, "mixed, use with corroboration"),
-    (40, "mixed, use with corroboration"),
-    (39.9, "low trust"),
-    (0, "low trust"),
+    (100, "met most criteria checked"),
+    (85, "met most criteria checked"),
+    (80, "met most criteria checked"),
+    (79.9, "met many criteria checked"),
+    (60, "met many criteria checked"),
+    (59.9, "met some criteria checked"),
+    (40, "met some criteria checked"),
+    (39.9, "met few criteria checked"),
+    (0, "met few criteria checked"),
 ])
 def test_band_thresholds_are_inclusive(percent, expected):
     assert trust_pages.band_for(percent) == expected
 
 
 @pytest.mark.parametrize("scores,expected", [
-    (["2"] * 8 + ["0", "0"], "high trust"),
-    (["2"] * 7 + ["1", "0", "0"], "generally trustworthy"),
-    (["2"] * 6 + ["0"] * 4, "generally trustworthy"),
-    (["2"] * 5 + ["1", "0", "0", "0", "0"], "mixed, use with corroboration"),
-    (["2"] * 4 + ["0"] * 6, "mixed, use with corroboration"),
-    (["2"] * 3 + ["1", "0", "0", "0", "0", "0", "0"], "low trust"),
+    (["2"] * 8 + ["0", "0"], "met most criteria checked"),
+    (["2"] * 7 + ["1", "0", "0"], "met many criteria checked"),
+    (["2"] * 6 + ["0"] * 4, "met many criteria checked"),
+    (["2"] * 5 + ["1", "0", "0", "0", "0"], "met some criteria checked"),
+    (["2"] * 4 + ["0"] * 6, "met some criteria checked"),
+    (["2"] * 3 + ["1", "0", "0", "0", "0", "0", "0"], "met few criteria checked"),
 ])
 def test_summary_uses_inclusive_band_thresholds(scores, expected):
     _, by = trust_pages.load()
@@ -270,10 +270,10 @@ def test_no_band_is_shown_without_provisional(site):
     body = re.search(r"<tbody>(.*?)</tbody>", table.group(1), re.S).group(1)
     band_rows = [cells(row) for row in re.findall(r"<tr>(.*?)</tr>", body, re.S)]
     assert band_rows == [
-        ["80\u2013100%", "high trust (provisional)"],
-        ["60\u201379%", "generally trustworthy (provisional)"],
-        ["40\u201359%", "mixed, use with corroboration (provisional)"],
-        ["under 40%", "low trust (provisional)"],
+        ["80\u2013100%", "met most criteria checked (provisional)"],
+        ["60\u201379%", "met many criteria checked (provisional)"],
+        ["40\u201359%", "met some criteria checked (provisional)"],
+        ["under 40%", "met few criteria checked (provisional)"],
         ["fewer than 6 criteria known", "insufficient evidence (no provisional band)"],
     ]
     for row in band_rows[:4]:
@@ -282,7 +282,7 @@ def test_no_band_is_shown_without_provisional(site):
     index_table = re.search(r'<table id="trust-outlets">(.*?)</table>', index, re.S).group(1)
     index_bands = re.findall(r'<td class="trust-band">(.*?)</td>', index_table, re.S)
     assert [html.unescape(x) for x in index_bands] == [
-        "Provisional band: high trust.",
+        "Provisional band: met most criteria checked.",
         "Provisional band: insufficient evidence (fewer than 6 criteria known), so no provisional band is given.",
     ]
     for p in trust_pages_html(site):
@@ -475,7 +475,7 @@ JN3_FACT = (
     "and was not found on the Association of Independent Publishers' provincial member lists as at 29 December 2026. "
     "No Press Code statement or complaints route was found on the website pages checked on 29 December 2026. "
     "The contact page gives an editor email address and telephone number. This does not show that the publication "
-    "has no complaints route. The list entry \"The Journal Newspaper\" is a different publication."
+    "has no complaints route. The Press Council subscriber-member list entry \"The Journal Newspaper\" is a different publication: the Association of Independent Publishers' Gauteng member list places The Journal Newspaper in Ekurhuleni, while Journal News is based in Bloemfontein."
 )
 GM4_FACT = (
     "Unknown: no Press Council ruling with Grocott's Mail in its title was found among the rulings listed in the "
@@ -575,7 +575,7 @@ def test_pilot_results_after_marking_unsupported_criteria_unknown(site):
     manifest = {o["id"]: o for o in json.loads((site / "manifest.json").read_text(encoding="utf-8"))["trust"]["outlets"]}
     g, j = manifest["grocotts-mail"], manifest["journal-news"]
     assert (g["known_criteria"], g["possible_total_low"], g["possible_total_high"]) == (8, 16, 20)
-    assert g["band_provisional"] == "high trust"
+    assert g["band_provisional"] == "met most criteria checked"
     assert g["tier_proposal_advice_only"] == "tier 2 (local)"
     assert g["tier_description"] == TIER
     assert (j["known_criteria"], j["possible_total_low"], j["possible_total_high"]) == (5, 7, 17)
@@ -633,7 +633,7 @@ def test_reply_corrections_and_about_ratings(site):
 def test_bylines_and_editor_dates():
     assert criterion("grocotts-mail", 6)["fact"] == (
         "All 10 items on the NEWS category page carried a named byline, "
-        "for example a named byline on the 12 December 2026 council story."
+        "for example the 12 December 2026 council story."
     )
     assert "Named as editor in an article of 20 February 2026; not confirmed on the contact page as at 29 December 2026." in criterion("grocotts-mail", 2)["fact"]
 

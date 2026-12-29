@@ -6,7 +6,7 @@ does not add any outlet to any source list, collector or register.
 
 Data (both files can gain rows for more outlets without code changes):
   data/trust/outlets.csv  outlet_id, name, slug, base, tier_proposal, advertising_note
-  data/trust/scores.csv   outlet_id, criterion, score, fact, source_url, source_url_2, checked_on, source_url_3 (optional)
+  data/trust/scores.csv   outlet_id, criterion, score, fact, source_url, source_url_2, checked_on, source_url_3 (optional), source_url_4 (optional)
 
 Rules enforced here (the build fails otherwise):
   * score is one of 0, 1, 2 or "unknown"; a missing criterion fails the build;
@@ -22,6 +22,7 @@ from __future__ import annotations
 import csv
 import html
 import re
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -40,7 +41,7 @@ CRITERIA = {
     2: ("Editor named and contactable", "A named editor plus a public editorial contact route."),
     3: ("Ethics and complaints route", "Press Council membership or subscriber listing, membership of the Association of Independent Publishers, or a published code with a complaints route."),
     4: ("Rulings record", "No upheld Press Council ruling in the last 24 months scores 2; an upheld ruling that was corrected scores 1; repeated upheld rulings score 0."),
-    5: ("Corrections practice", "A published corrections policy together with visible corrections scores 2; only one of the two scores 1."),
+    5: ("Corrections practice", "A published corrections policy together with visible corrections scores 2; only one of the two scores 1; if the outlet confirms, or other evidence shows, that the outlet had no corrections policy and made no corrections as at the date checked, the score is 0; otherwise, if neither was found on the sources checked, the score is unknown."),
     6: ("Bylines", "Most news items carry a named byline."),
     7: ("News and opinion separated", "Opinion pieces and editorials are labelled."),
     8: ("Original reporting and sourcing", "Reports name sources, documents or meetings, and are not mainly rewrites."),
@@ -51,10 +52,10 @@ CRITERIA = {
 SCORE_WORDS = {"2": "2 (met)", "1": "1 (partly met)", "0": "0 (not met)", UNKNOWN: "unknown"}
 
 BANDS = (
-    (80, "high trust"),
-    (60, "generally trustworthy"),
-    (40, "mixed, use with corroboration"),
-    (0, "low trust"),
+    (80, "met most criteria checked"),
+    (60, "met many criteria checked"),
+    (40, "met some criteria checked"),
+    (0, "met few criteria checked"),
 )
 
 ADVICE_NOTE = (
@@ -126,6 +127,49 @@ def _iso_date(value: str) -> bool:
         return False
 
 
+_NOT_FOUND_WORDING = re.compile(
+    r"\b(?:not|never|n't)\s+(?:been\s+)?(?:found|located|discovered)\b"
+    r"|\b(?:not|n't|unable\s+to|failed\s+to)\s+(?:find|locate|discover)\b"
+    r"|\b(?:couldn|didn|can)['’]?t\s+(?:find|locate)\b"
+    r"|\b(?:found|find|finding|located)\s+(?:no|none|neither|nothing)\b"
+    r"|\b(?:no|none|neither|nothing)\b[^.!?;]*\b(?:found|located|discovered)\b"
+    r"|\b(?:does|do|did)\s+not\s+(?:show|mean|prove)\b"
+    r"|\bunknown\b",
+    re.I,
+)
+_ACTUAL_CORRECTIONS_ABSENCE = re.compile(
+    r"\b(?:had|has|have|having)\s+no\s+(?:published\s+)?corrections?\b"
+    r"|\b(?:made|makes|published|publishes|issued|issues)\s+no\s+corrections?\b"
+    r"|\bwithout\s+(?:a\s+|any\s+)?(?:published\s+)?corrections?\b"
+    r"|\b(?:did|does|had|has)\s+not\s+(?:have|had)\s+(?:a\s+|any\s+)?(?:published\s+)?corrections?\b"
+    r"|\b(?:never|did\s+not|has\s+not|had\s+not|does\s+not)\s+"
+    r"(?:make|made|publish|published|issue|issued)\s+(?:a\s+|any\s+)?corrections?\b"
+    r"|\b(?:never|has\s+never|had\s+never)\s+corrected\b"
+    r"|\bno\s+corrections?(?:\s+policy)?\s+(?:existed|exists|was\s+made|were\s+made|was\s+published|were\s+published)\b"
+    r"|\bcorrections?\s+policy\s+(?:did|does)\s+not\s+exist\b",
+    re.I,
+)
+
+
+def _check_corrections_zero(oid: str, fact: str) -> None:
+    """A zero for criterion 5 needs evidence of absence, not only a failed search."""
+    text = unicodedata.normalize("NFKC", html.unescape(fact))
+    text = re.sub("[\u200b\u200c\u200d\ufeff]", "", text).strip()
+    starts_unknown = bool(re.match(r"[\W_]*unknown\b", text, re.I))
+    clauses = [part.strip() for part in re.split(r"[.!?;,]|\b(?:but|however)\b", text, flags=re.I) if part.strip()]
+    # Keep the whole clause check: a failed search never establishes absence.
+    established = any(
+        _ACTUAL_CORRECTIONS_ABSENCE.search(part) and not _NOT_FOUND_WORDING.search(part)
+        for part in clauses
+    )
+    rests_on_search = bool(_NOT_FOUND_WORDING.search(text)) and not established
+    if starts_unknown or rests_on_search:
+        raise TrustDataError(
+            f"{oid} criterion 5: score 0 requires evidence that the outlet had no corrections policy "
+            "and made no corrections; record the score as unknown if neither was found"
+        )
+
+
 def load(outlets_file: Path = OUTLETS_FILE, scores_file: Path = SCORES_FILE):
     """Return (outlets, scores_by_outlet). Raises TrustDataError on invalid data."""
     outlets = _read(outlets_file)
@@ -167,9 +211,11 @@ def load(outlets_file: Path = OUTLETS_FILE, scores_file: Path = SCORES_FILE):
             raise TrustDataError(f"{oid} criterion {c}: score {score!r} not in 0, 1, 2, unknown")
         if not (r.get("fact") or "").strip():
             raise TrustDataError(f"{oid} criterion {c}: missing fact")
+        if c == 5 and score == "0":
+            _check_corrections_zero(oid, r["fact"])
         if not _https((r.get("source_url") or "").strip()):
             raise TrustDataError(f"{oid} criterion {c}: missing or non-https source_url")
-        for key in ("source_url_2", "source_url_3"):
+        for key in ("source_url_2", "source_url_3", "source_url_4"):
             extra = (r.get(key) or "").strip()
             if extra and not _https(extra):
                 raise TrustDataError(f"{oid} criterion {c}: {key} is not https")
@@ -269,11 +315,29 @@ def _sources_html(r: dict) -> str:
     if r.get("_missing"):
         return '<span class="note">No source recorded.</span>'
     links = []
-    for key in ("source_url", "source_url_2", "source_url_3"):
+    for key in ("source_url", "source_url_2", "source_url_3", "source_url_4"):
         u = (r.get(key) or "").strip()
         if u:
             links.append(f'<a href="{e(u)}" rel="noopener noreferrer nofollow">{e(u)}</a>')
     return "<br>".join(links) + f'<br><span class="note">Checked {e(r["checked_on"])}</span>'
+
+
+def _fact_html(r: dict) -> str:
+    """Escape the fact, linking the named list directly beside the entry it lists."""
+    rendered = e(r["fact"])
+    name = "Press Council subscriber-member list"
+    url = "https://presscouncilsa.org.za/subscriber-members/"
+    rest = ' entry "The Journal Newspaper"'
+    sources = [(r.get(k) or "").strip() for k in ("source_url", "source_url_2", "source_url_3", "source_url_4")]
+    if url in sources:
+        link = f'<a href="{e(url)}" rel="noopener noreferrer nofollow">{e(name)}</a>'
+        rendered = rendered.replace(e(name + rest), link + e(rest))
+    aip_name = "Association of Independent Publishers' Gauteng member list"
+    aip_url = "https://aip.org.za/our-members/gauteng/"
+    if aip_url in sources:
+        link = f'<a href="{e(aip_url)}" rel="noopener noreferrer nofollow">{e(aip_name)}</a>'
+        rendered = rendered.replace(e(aip_name), link)
+    return rendered
 
 
 def reply_html(up: str) -> str:
@@ -313,9 +377,9 @@ def validate_tier(o: dict, rows: dict[int, dict]) -> str:
     transparent = all(rows[c]["score"] == "2" for c in (1, 2, 3))
     band = s["band"]
     if tier == "2":
-        allowed = band in ("high trust", "generally trustworthy") and transparent
+        allowed = band in ("met most criteria checked", "met many criteria checked") and transparent
     else:
-        allowed = (band == "generally trustworthy" and not transparent) or band == "mixed, use with corroboration"
+        allowed = (band == "met many criteria checked" and not transparent) or band == "met some criteria checked"
     if not allowed:
         raise TrustDataError(
             f"{oid}: tier proposal {proposal!r} is not allowed for the provisional band {band!r} "
@@ -349,10 +413,10 @@ def index_body(outlets, by_outlet, up="../") -> str:
         for c, (name, rule) in CRITERIA.items()
     )
     band_rows = (
-        "<tr><td>80\u2013100%</td><td>high trust (provisional)</td></tr>"
-        "<tr><td>60\u201379%</td><td>generally trustworthy (provisional)</td></tr>"
-        "<tr><td>40\u201359%</td><td>mixed, use with corroboration (provisional)</td></tr>"
-        "<tr><td>under 40%</td><td>low trust (provisional)</td></tr>"
+        "<tr><td>80\u2013100%</td><td>met most criteria checked (provisional)</td></tr>"
+        "<tr><td>60\u201379%</td><td>met many criteria checked (provisional)</td></tr>"
+        "<tr><td>40\u201359%</td><td>met some criteria checked (provisional)</td></tr>"
+        "<tr><td>under 40%</td><td>met few criteria checked (provisional)</td></tr>"
         "<tr><td>fewer than 6 criteria known</td><td>insufficient evidence (no provisional band)</td></tr>"
     )
     outlet_rows = []
@@ -389,10 +453,10 @@ def index_body(outlets, by_outlet, up="../") -> str:
 <table id="trust-bands"><thead><tr><th>Share of 20</th><th>Band (provisional)</th></tr></thead><tbody>{band_rows}</tbody></table>
 <p>A band describes how far the outlet met these criteria on the evidence checked. It is not a finding about the outlet's honesty or motives, and any provisional band is shown with the facts behind each score on the outlet page.</p>
 <h2>Tier proposals</h2>
-<p>A trust rating may lead to a proposal for the tier an outlet could have on a source list. Proposed mapping: a provisional band of high trust or generally trustworthy, with criteria 1 to 3 met, may be proposed for tier 2; generally trustworthy with gaps, or mixed, may be proposed for tier 3; low trust is not proposed. Tier 1 is reserved for primary and official sources, and a trust score never makes an outlet tier 1. A tier proposal is shown only when the provisional band is settled and the proposal matches this mapping.</p>
+<p>A trust rating may lead to a proposal for the tier an outlet could have on a source list. Proposed mapping: a provisional band of "met most criteria checked" or "met many criteria checked", with criteria 1 to 3 met, may be proposed for tier 2; "met many criteria checked" with gaps, or "met some criteria checked", may be proposed for tier 3; "met few criteria checked" is not proposed. Tier 1 is reserved for primary and official sources, and a trust score never makes an outlet tier 1. A tier proposal is shown only when the provisional band is settled and the proposal matches this mapping.</p>
 {advice_html()}
 <h2>Re-checks</h2>
-<p>Scores are re-checked every 6 months, and sooner after an upheld Press Council ruling, a change of owner or editor, or a correction request.</p>
+<p>TrustWatch ratings are re-checked every 6 months, and sooner after an upheld Press Council ruling, a change of owner or editor, or a correction request. Bias data is updated separately, weekly, normally on Monday mornings (SAST).</p>
 <h2>Privacy</h2>
 <p>TrustWatch records outlets and their editors in their public roles only. Private individuals are not named, and no personal contact details are published.</p>
 {reply_html(up)}"""
@@ -406,7 +470,7 @@ def outlet_body(o: dict, rows: dict[int, dict], up="../../") -> str:
         trs.append(
             f'<tr data-criterion="{c}" data-score="{e(r["score"])}"><td class="num">{c}</td>'
             f'<td>{e(name)}</td><td class="trust-score">{e(SCORE_WORDS[r["score"]])}</td>'
-            f'<td class="trust-fact">{e(r["fact"])}</td><td class="trust-source">{_sources_html(r)}</td></tr>'
+            f'<td class="trust-fact">{_fact_html(r)}</td><td class="trust-source">{_sources_html(r)}</td></tr>'
         )
     note = (o.get("advertising_note") or "").strip()
     return f"""<h1>{e(o["name"])}: trust rating</h1>
@@ -431,7 +495,7 @@ def method_section_html() -> str:
         '2, 1 or 0, or is marked unknown when the evidence is missing; unknown is never counted as 0. Every score '
         'states its fact and links a dated source. Totals and bands are provisional until these first ratings are calibrated. '
         'Tier proposals are advice only and do not add an outlet to any source list. TrustWatch does not change '
-        'any MediaWatch bias score.</p>'
+        'any MediaWatch bias score. Bias data is updated weekly, normally on Monday mornings (SAST); TrustWatch ratings are re-checked every 6 months.</p>'
     )
 
 
@@ -499,7 +563,7 @@ def llms_section(site_url: str) -> str:
             if r.get("_missing"):
                 lines.append(f"- {c}. {name}: unknown. {r['fact']}")
             else:
-                urls = ", ".join(u for u in (r["source_url"], r.get("source_url_2"), r.get("source_url_3")) if u)
+                urls = ", ".join(u for u in (r["source_url"], r.get("source_url_2"), r.get("source_url_3"), r.get("source_url_4")) if u)
                 lines.append(f"- {c}. {name}: {SCORE_WORDS[r['score']]}. {r['fact']} "
                              f"Source: {urls} (checked {r['checked_on']}).")
         lines.append("")

@@ -1,6 +1,6 @@
 # RFC-CHG-MW-044: TrustWatch pilot pages under /trust/
 
-**Status:** Merged to main (pull request #34).
+**Status:** Merged into main through PR #34 (https://github.com/GrokForum/mediawatch-sa/pull/34), squash commit e74311eec760bf6b83ca0bcce91473853311fb61.
 **Base:** origin/main f200d63ee494a69923c6d09c720476498285282f.
 **Date:** 29 Dec 2026 (Africa/Johannesburg).
 **Environment:** DEV only. robots.txt stays Disallow: /, every page keeps noindex, nofollow, and the site keeps its DRAFT banner and indexable: false.
@@ -30,12 +30,12 @@ TrustWatch is built as a /trust/ module of the MediaWatch SA site. It rates how 
 ### Scoring rules
 
 - Each criterion scores 0, 1 or 2. Where the evidence is missing or does not settle the criterion, the score is "unknown". Unknown is never guessed and never counted as 0.
-- Unknown criteria are not counted as 0. This replaces the earlier rule that said unknown scores count as 0 ("Unknown scores 0"). If every unknown were counted as 0, Journal News would have shown 7 of 20, about 35% (low trust). This method instead shows its possible range, 7 to 17 of 20, and gives the result as insufficient evidence because only 5 criteria are known.
+- Unknown criteria are not counted as 0. This replaces the earlier rule that said unknown scores count as 0 ("Unknown scores 0"). If every unknown were counted as 0, Journal News would have shown 7 of 20, about 35% (met few criteria checked). This method instead shows its possible range, 7 to 17 of 20, and gives the result as insufficient evidence because only 5 criteria are known.
 - Every outlet must have one row for each of the ten criteria; a missing row fails the build. Each outlet must have a unique slug; duplicate slugs fail the build.
-- Criterion 5 (corrections practice): a published corrections policy together with visible corrections scores 2; only one of the two scores 1.
+- Criterion 5 (corrections practice): A published corrections policy together with visible corrections scores 2; only one of the two scores 1; if the outlet confirms, or other evidence shows, that the outlet had no corrections policy and made no corrections as at the date checked, the score is 0; otherwise, if neither was found on the sources checked, the score is unknown.
 - The page shows the known score (points on known criteria), the number of unknown criteria, and the possible total out of 20, from the known points to the known points plus 2 for each unknown criterion.
 - A provisional band is given only when the whole possible range falls in one band. If the range crosses bands, the band is shown as not settled. The text then gives only the number of unknown criteria and the possible total, and names no band. The existing minimum is 6 known criteria: if fewer than 6 criteria are known, the result is insufficient evidence, and neither a band nor a tier is shown.
-- The build fails if a tier proposal is not allowed by the outlet's settled provisional band. Tier 2 requires high trust or generally trustworthy and criteria 1 to 3 met. Tier 3 requires generally trustworthy with gaps in criteria 1 to 3, or mixed. Low trust, insufficient evidence and not settled allow no tier. Tier 1 and any other tier value fail the build.
+- The build fails if a tier proposal is not allowed by the outlet's settled provisional band. Tier 2 requires "met most criteria checked" or "met many criteria checked" and criteria 1 to 3 met. Tier 3 requires "met many criteria checked" with gaps in criteria 1 to 3, or "met some criteria checked". "met few criteria checked", insufficient evidence and not settled allow no tier. Tier 1 and any other tier value fail the build.
 - Where something was not found, the fact names the list or pages checked and the date checked. Not finding something on the named sources does not show that it does not exist.
 - All totals and bands are provisional until these first ratings are calibrated.
 - Every score of 0 or 1 is shown with the fact it rests on, in neutral wording.
@@ -48,7 +48,7 @@ Tier proposals are advice only. A proposal does not add an outlet to any source 
 
 | Outlet | Known score | Unknown criteria | Possible total | Provisional band | Tier proposal (advice only) |
 |---|---|---|---|---|---|
-| Grocott's Mail | 16 of 16 on 8 known criteria | 2 | 16 to 20 of 20 (80% to 100%) | high trust | tier 2 (local) |
+| Grocott's Mail | 16 of 16 on 8 known criteria | 2 | 16 to 20 of 20 (80% to 100%) | met most criteria checked (provisional) | tier 2 (local) |
 | Journal News | 7 of 10 on 5 known criteria | 5 | 7 to 17 of 20 (35% to 85%) | insufficient evidence | none |
 
 Grocott's Mail's rulings-record criterion is unknown because only the titles of Press Council rulings were checked. Journal News's ethics and complaints criterion is unknown because not finding a complaints route on the sources checked does not show that none exists.
