@@ -203,7 +203,7 @@ Also: places stay at town or police-station level, convicted people may be named
 **Gate change.**
 - **Slug gate.** `tests/test_headline_privacy.py` no longer uses `tests/headline_slug_allowlist.txt`, which is removed. A withheld item's slug may sit in any URL cell in `data/` (`url`, `source_url`, `original_url`, `final_url`, a stored-text path, or any http(s) value) and in a source-link href. It fails in any other data cell, in any other tracked file, or in visible page text.
 - **Names gate.** `scripts/view_privacy_scan.py` replaces the tracked-file names scan and the earlier CHG-MW-032 privacy-check script. It scans our own text (every non-URL data cell, and every other tracked file with bare URLs removed) and the built site with href and src values removed. It uses the shared `scripts/name_match.py` and both local lists. There is no ceiling for the v1 candidate table any more, because that table is untracked and URL cells are not our text.
-- **CI.** CI checks `tests/view_scan_attestation.json`. It fails, never skips, if any tracked file or path changed after the last local scan. That is a freshness check, not proof that the scan was honest.
+- **CI.** CI checks `tests/view_scan_fingerprint.json`. It fails, never skips, if any tracked file or path changed after the last local scan. That is a freshness check, not proof that the scan was honest.
 - **Masking tests.** New tests check that:
   - every rendered masked item has `Outlet, date` text, its full href, and no slug in visible text;
   - the child-identifying item is masked, not unlinked;

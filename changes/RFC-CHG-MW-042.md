@@ -65,8 +65,8 @@ No runtime robots.txt check is added; commit 6647d09 did not add one.
 - changes/RFC-CHG-MW-042.md
 - tests/test_outlet_terms_042.py: tests for the final decisions; sampler draws use tests/fixtures/synthetic_private_names.txt.
 - tests/test_collectors.py: the temporary test copy used to test free-portion storage still enables disabled outlets, only in that copy.
-- tests/test_method_flag_flip.py, tests/test_method_flags.py, tests/test_publications_view.py, tests/test_review_fixes_040.py, tests/test_site.py: updated expected collector sets and statuses.
-- tests/view_scan_attestation.json: refreshed in a separate final commit.
+- tests/test_method_flag_flip.py, tests/test_method_flags.py, tests/test_publications_view.py, tests/test_content_safeguards_040.py, tests/test_site.py: updated expected collector sets and statuses.
+- tests/view_scan_fingerprint.json: refreshed in a separate final commit.
 
 ## 4. What stays
 

@@ -119,7 +119,7 @@ def test_unofficial_drivers_marked_pending(site):
     for d in (out / "f").iterdir():
         h = text_of(d / "index.html")
         fid = re.search(r'data-finding="([^"]+)"', h).group(1)
-        pending = "driver name pending owner decision" in h
+        pending = "unofficial driver name" in h
         assert pending == (data[fid]["driver"] not in official), fid
 
 
@@ -1177,7 +1177,7 @@ def test_rfc_009_actor_counts_match_site_rollup():
     _, _, docs, excluded, _, _ = build_site.load()
     for line in build_site.format_pilot_actor_rollup(docs, excluded):
         assert line in rfc, line
-    # The reviewer's News24 counted figures must appear (paywalled findings excluded).
+    # The recorded News24 counted figures must appear (paywalled findings excluded).
     assert "AfriForum n=10 scored" in rfc
     assert "Solidarity n=5 provisional" in rfc
     assert "DA n=3 findings-only" in rfc

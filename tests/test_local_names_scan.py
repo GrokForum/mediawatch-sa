@@ -5,11 +5,11 @@ scans the built site (href and src values removed) and our own text in every tra
 cells and bare URLs removed) against the gitignored local lists, with the shared matcher
 scripts/name_match.py. Publisher URLs are kept in full and are not scanned. Nothing is printed.
 
-The lists are never committed, so CI cannot scan. The CI gate is tests/view_scan_attestation.json,
-written locally by `python scripts/view_privacy_scan.py --attest` with the lists present. CI FAILS,
+The lists are never committed, so CI cannot scan. The CI gate is tests/view_scan_fingerprint.json,
+written locally by `python scripts/view_privacy_scan.py --record-fingerprint` with the lists present. CI FAILS,
 it does not skip, if any tracked file or path changed after the last local scan. The fingerprint is a
 plain hash, so this is a freshness check, not proof that the scan was honest. The scan tests below
-skip where the lists are absent; the attestation test never skips.
+skip where the lists are absent; the fingerprint test never skips.
 """
 import json
 import sys
@@ -27,26 +27,26 @@ import view_privacy_scan as vps  # noqa: E402
 def _matcher():
     terms = name_match.load_terms(ROOT)
     if not terms:
-        pytest.skip("local names lists absent: tests/view_scan_attestation.json is the CI gate")
+        pytest.skip("local names lists absent: tests/view_scan_fingerprint.json is the CI gate")
     return name_match.Matcher(terms)
 
 
-def test_view_scan_attestation_is_current():
+def test_view_scan_fingerprint_is_current():
     """Fails (never skips) if any tracked file or path changed since the last local view scan."""
-    assert vps.ATTESTATION.is_file(), "no tests/view_scan_attestation.json: run the local view scan"
-    doc = json.loads(vps.ATTESTATION.read_text(encoding="utf-8"))
+    assert vps.FINGERPRINT.is_file(), "no tests/view_scan_fingerprint.json: run the local view scan"
+    doc = json.loads(vps.FINGERPRINT.read_text(encoding="utf-8"))
     assert doc["version"] == vps.VERSION
     assert doc["fingerprint"] == vps.fingerprint(ROOT), (
         "a tracked file or path changed since the last local view scan: run "
-        "`python scripts/view_privacy_scan.py --attest` with the local lists present, then commit the result")
+        "`python scripts/view_privacy_scan.py --record-fingerprint` with the local lists present, then commit the result")
 
 
-def test_attestation_matches_the_local_lists():
+def test_fingerprint_matches_the_local_lists():
     terms = name_match.load_terms(ROOT)
     lists = [ROOT / "tests" / n for n in name_match.NAME_FILES]
     if not (all(p.is_file() for p in lists) and vps.SALT_FILE.is_file()):
-        pytest.skip("both local lists and the salt are needed: the attestation freshness test is the CI gate")
-    doc = json.loads(vps.ATTESTATION.read_text(encoding="utf-8"))
+        pytest.skip("both local lists and the salt are needed: the fingerprint freshness test is the CI gate")
+    doc = json.loads(vps.FINGERPRINT.read_text(encoding="utf-8"))
     assert doc["terms"] == len(terms)
     assert doc["list_hmac"] == vps.list_hmac(terms, vps.SALT_FILE.read_text(encoding="utf-8").strip())
 
@@ -72,7 +72,7 @@ def test_view_scan_ignores_hrefs_but_not_link_text():
 
 
 def test_locator_is_only_a_whole_url_or_path(tmp_path):
-    """Privacy review of 48f2dc1, concern 2: a cell that starts with a URL but goes on is our own text."""
+    """A cell that starts with a URL but goes on is our own text."""
     assert vps.is_locator("https://x.example/a")
     assert vps.is_locator("  http://x.example/a  ")
     assert vps.is_locator("fetched_articles/neutral_random_v1/a.txt")

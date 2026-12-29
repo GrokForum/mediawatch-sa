@@ -56,7 +56,7 @@ The register lists 26 outlets (previously 22). The approved collector configurat
 - tests/test_collectors.py, tests/test_method_flags.py, tests/test_site.py, tests/test_method_flag_flip.py.
 - docs/STATUS.md, docs/METHODOLOGY.md, docs/LATER.md: current state.
 - changes/RFC-CHG-MW-040.md: this record.
-- tests/view_scan_attestation.json: refreshed in a separate final commit.
+- tests/view_scan_fingerprint.json: refreshed in a separate final commit.
 
 ## 6. What stays
 
@@ -92,6 +92,6 @@ On dev/chg-mw-040-method-flag-flip, or after merge on a new branch from main, ma
 | Rapport | https://www.24.com/gebruikersvoorwaardes/ | forbidden | inactive |
 
 - **Coverage text.** The approval sentence now includes free-portion sampling.
-- **RFC wording test.** tests/test_review_fixes_040.py checks the superseding wording in section 2.
+- **RFC wording test.** tests/test_content_safeguards_040.py checks the superseding wording in section 2.
 
-Files added or changed by these fixes, in addition to those in section 5: data/collectors.json, scripts/fetch_draw.py, tests/test_publications_view.py, tests/test_review_fixes_040.py and tests/fixtures/free_portion_hidden_paywalled_paragraphs.html.
+Files added or changed by these fixes, in addition to those in section 5: data/collectors.json, scripts/fetch_draw.py, tests/test_publications_view.py, tests/test_content_safeguards_040.py and tests/fixtures/free_portion_hidden_paywalled_paragraphs.html.

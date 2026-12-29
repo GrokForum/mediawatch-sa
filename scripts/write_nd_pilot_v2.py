@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import defaultdict, Counter
 
 NOW = "2026-11-05T11:20:00+02:00"
-ROOT = Path("/workspace/mediawatch-sa/data")
+ROOT = Path(__file__).resolve().parent.parent / "data"
 
 def F(**kw):
     direction = kw["direction"]
@@ -294,7 +294,7 @@ blob = {
     "created_at_sast": NOW,
     "scope": "Staff Writer / Newsday desk; @NewsdayZA (verified). EiC Not established.",
     "stop_rule": "~15-20 findings; neutral date sample + counter_pulls; rebuilt from verified fetched HTML URLs",
-    "popia": "PASS draft: public journalists/public figures only",
+    "popia": "Draft privacy conditions: public journalists/public figures only",
     "access_notes": [
       "All sampled bodies full via curl — free; /subscribe and /premium 404.",
       "May empty (pause). Sample weights Jul–Oct post-relaunch.",

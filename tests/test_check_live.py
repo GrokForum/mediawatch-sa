@@ -121,7 +121,7 @@ def test_pass_on_good_fixture(live_server, tmp_path):
                           "--sha", "abc", "--run-id", "99", "--event", "test"])
     assert rc == 0
     payload = json.loads(out.read_text(encoding="utf-8"))
-    assert payload["verdict"] == "PASS"
+    assert payload["verdict"] == "OK"
     assert payload["git_sha"] == "abc"
     assert payload["run_id"] == "99"
     assert payload["event"] == "test"

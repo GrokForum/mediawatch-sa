@@ -32,7 +32,7 @@ The Watch directory's shared groundwork (Wave 1, merged and tagged `geo-v1.0.0`)
    - `llms.txt` exists, starts with `# MediaWatch SA`, carries the DRAFT / not-indexed status line, the canonical licence line, `COMMERCIAL.md` and the third-party note, the sole contact `privacy@grokforum.site`, links to `/method/`, `/privacy/`, `/sitemap.xml`, `/manifest.json` and the dataset catalogue, shows the manifest `data_as_of`, and never claims the site is indexed;
    - `manifest.json` has `site_id`, `data_as_of`, `cadence_days`, `indexable: false` and `methodology_url`, keeps every existing key, records `geo_key_status: "exempt_optional"`, and no `geo-ref.lock.json` exists;
    - guardrails: `robots.txt` is exactly `User-agent: *` / `Disallow: /` (source and built) and does not advertise the sitemap; every built HTML page has `<meta name="robots" content="noindex, nofollow">` and the DRAFT banner; `changes/` is present and tracked; no email other than `privacy@grokforum.site` appears in the built site; the new files carry no private paths; the workflow allows the two new exact paths.
-6. **`tests/view_scan_attestation.json`**: refreshed by the local view-level private-names scan after the change.
+6. **`tests/view_scan_fingerprint.json`**: refreshed by the local view-level private-names scan after the change.
 7. **`docs/STATUS.md`**: one change-log row.
 
 ## Geography key

@@ -28,7 +28,7 @@ FINDINGS_FILES = [
 ]
 
 
-def _validator(schema, section):
+def _schema_checker(schema, section):
     sub = {
         "$schema": schema["$schema"],
         "$defs": schema.get("$defs", {}),
@@ -50,11 +50,11 @@ def validate():
     results = {}
     for name in FINDINGS_FILES:
         doc = json.loads((DATA / name).read_text(encoding="utf-8"))
-        errs = list(_validator(schema, "findings").iter_errors(doc["findings"]))
+        errs = list(_schema_checker(schema, "findings").iter_errors(doc["findings"]))
         results[name] = errs
     for name, section in (("people.csv", "people"), ("publications.csv", "publications")):
         rows = _csv_rows(name)
-        results[name] = list(_validator(schema, section).iter_errors(rows))
+        results[name] = list(_schema_checker(schema, section).iter_errors(rows))
     return results
 
 
@@ -68,7 +68,7 @@ def summarise(results):
             if path:
                 rows.add(path[0])
             field = path[1] if len(path) > 1 else "(row)"
-            kinds[f"{field}: {e.validator}"] += 1
+            kinds[f"{field}: {e.schema_path[-1] if e.schema_path else None}"] += 1
         out[name] = {"errors": len(errs), "rows_with_errors": len(rows), "by_field": dict(kinds)}
     return out
 
@@ -79,7 +79,7 @@ def main():
         print(json.dumps(summary, indent=2))
     else:
         for name, s in summary.items():
-            status = "PASS" if s["errors"] == 0 else "FAIL"
+            status = "OK" if s["errors"] == 0 else "FAIL"
             print(f"{status}  {name}: {s['errors']} errors in {s['rows_with_errors']} rows")
             for k, v in sorted(s["by_field"].items()):
                 print(f"        {k} x{v}")

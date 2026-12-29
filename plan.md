@@ -71,7 +71,7 @@ AfriForum, Solidarity, SAAI, ANC, DA, EFF, MK Party, GNU partners as named, Trum
 1. **Query construction (per outlet, per month May–Oct 2026):**  
    site search / outlet archive for each actor keyword set, e.g.  
    `AfriForum OR Solidarity OR "AfriSol" OR AfriMAGA` · `Trump AND (South Africa OR AGOA OR Afrikaner)` · `DA AND (GNU OR Cabinet)` · party names as exact.  
-2. **Inclusion:** news, analysis, investigations, editorials and named columns under the outlet brand. Exclude pure wire reprints unless the outlet adds framing (headline, standfirst, bullets).  
+2. **Inclusion:** news, analysis, investigations, editorials and named columns under the outlet brand. Exclude pure news-agency reprints unless the outlet adds framing (headline, standfirst, bullets).  
 3. **Stratified draw:** for each outlet×month, take up to **12** hits: prefer politics / national desk; if >12, sample every *k*-th by publish time so early/late month are covered. Cap **60 articles per outlet** for the 6-month pilot (~10/month).  
 4. **Public posts:** for named editors/writers in `people.csv`, pull posts in the window that mention actors or loaded labels; code as `public_posts` (same finding schema). Press Code / social guidance applies as context, not as a finding by itself.  
 5. **Double-read:** 10% of findings get a second coder; disagreement → escalate (no silent average).  

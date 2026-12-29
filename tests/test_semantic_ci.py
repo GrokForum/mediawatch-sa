@@ -1,10 +1,10 @@
-"""Semantic CI checks (CHG-MW-030c, second review of 48f2dc1, findings 3 and 8).
+"""Semantic CI checks (CHG-MW-030c).
 
 These run in CI with no local files. They read only tracked files: the findings documents,
 the public v2 draw and the public v2 fetch-status table. The candidate and replacement-attempt
 tables are private (owner option A) and are never read here.
 
-Frame rule for a coded `neutral_random_v2` article (RFC-CHG-MW-030, second-review fix):
+Frame rule for a coded `neutral_random_v2` article (RFC-CHG-MW-030):
   * its URL is an original drawn pick (in `neutral_random_draw_v2.csv`)  -> `neutral_random`;
   * it is a replacement pick, and the slot's original drawn pick is also a coded article
     (a locked News24 draw slot coded from its free portion)              -> `replacement_after_locked`;

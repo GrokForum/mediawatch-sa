@@ -2,7 +2,7 @@
 """After-deploy live check for https://mediawatch.grokforum.site (RFC-CHG-MW-003).
 
 Read-only: GETs the live site (or --base-url), writes a JSON result, exits 0 on
-PASS and 1 on FAIL. Standard library only. Never writes to git and never
+success and 1 on FAIL. Standard library only. Never writes to git and never
 changes Pages settings.
 
 Checks:
@@ -310,7 +310,7 @@ def report(meta: dict, checks: list[dict], attempts: int) -> dict:
         "run_id": meta["run_id"],
         "event": meta["event"],
         "attempts": attempts,
-        "verdict": "PASS" if ok else "FAIL",
+        "verdict": "OK" if ok else "FAIL",
         "checks": [{k: v for k, v in c.items() if k != "expected" or not c["pass"]} for c in checks],
     }
 
@@ -364,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
           f"{len(payload['checks'])} checks, {payload['attempts']} attempt(s); wrote {out}")
     if failed:
         print("failed: " + ", ".join(failed), file=sys.stderr)
-    return 0 if payload["verdict"] == "PASS" else 1
+    return 0 if payload["verdict"] == "OK" else 1
 
 
 if __name__ == "__main__":
