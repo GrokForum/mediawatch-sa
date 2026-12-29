@@ -1,6 +1,6 @@
 # RFC-CHG-MW-040: Enable the five approved method flags
 
-**Status:** DEV. Local branch dev/chg-mw-040-method-flag-flip. Not pushed, merged or deployed. Publication of this change needs a separate GO on the exact head.
+**Status:** DEV. Branch dev/chg-mw-040-method-flag-flip; for review; publish needs a GO on the exact head.
 **Pre-change SHA (rollback base):** 525adca40218de31b1cc604f862b072e2d49adae (CHG-MW-039, squash-merged to main from PR #31).
 **Date:** 29 Dec 2026 (Africa/Johannesburg).
 **Environment:** DEV only. robots.txt stays Disallow: /, every page keeps noindex, nofollow, and the site keeps its DRAFT banner and indexable: false.
@@ -38,7 +38,7 @@ No new numeric score appears, for any outlet or person. The newly displayed scor
 
 All three outlets change from **Scores held by the coverage gate** to **Findings-only below threshold**. Daily Investor changes from **Scored** to **Scored (provisional)** because of the status split; its numeric scores are unchanged. The 12 previously visible numeric scores remain unchanged.
 
-The register lists 26 outlets (previously 22), and 19 outlets are enabled in the collector (previously 6). Registered outlets with no coded data remain listed.
+The register lists 26 outlets (previously 22). The approved collector configuration has 19 outlets (previously 6); after the publisher-terms check in section 9, 15 are enabled and 4 are inactive. Registered outlets with no coded data remain listed.
 
 ## 4. Safeguards and tests
 
@@ -69,3 +69,29 @@ Rebuild the site and compare every score row with the previous build; check the 
 ## 8. Rollback
 
 On dev/chg-mw-040-method-flag-flip, or after merge on a new branch from main, make a forward commit setting the flags back to false (collector_expansion_active must be false whenever new_register_entries_active is false), or revert this change with forward commits. The pre-change state is 525adca40218de31b1cc604f862b072e2d49adae. No data migration is involved.
+
+## 9. Review fixes before merge (29 Dec 2026)
+
+- **Hidden content.** scripts/fetch_draw.py now removes, before reading a free portion, any element that is hidden or inside a hidden ancestor: the hidden attribute, aria-hidden="true", or an inline style with display:none or visibility:hidden. It also removes containers whose class exactly matches a short list of names for locked or subscriber-only content (LOCKED_CONTENT_CLASSES). Generic classes such as premium, paywall and hidden are not removed on their own, because they can also mark labels or responsive layouts that contain free teasers.
+- **Publisher terms.** Each of the 13 new collector entries in data/collectors.json has a terms_checked record from a plain fetch on 29 Dec 2026 using the collector's own user agent. Outlets whose terms explicitly forbid automated collection are inactive for collection, draws and fetching, even with all approval flags true. They remain listed in the publication register.
+
+| Outlet | Terms URL | Automated collection | Collector |
+|---|---|---|---|
+| IOL | https://iol.co.za/iol-terms-and-conditions/ | conditional | active |
+| Mail & Guardian | not found | unknown | active |
+| EWN | https://www.ewn.co.za/ewn-terms-and-conditions | not_addressed | active |
+| Maroela Media | https://maroelamedia.co.za/bepalings-en-voorwaardes | not_addressed | active |
+| Sowetan | https://www.sowetan.co.za/information/terms-and-conditions/ | not_addressed | active |
+| BizNews | https://www.biznews.com/terms-conditions | forbidden | inactive |
+| Moneyweb | https://www.moneyweb.co.za/moneyweb-company-pages/terms-of-use/ | forbidden | inactive |
+| Politicsweb | https://www.politicsweb.co.za/legal-notice | unknown | active |
+| TimesLIVE | https://www.timeslive.co.za/information/terms-and-conditions/ | not_addressed | active |
+| Sunday Times | https://www.sundaytimes.timeslive.co.za/information/terms-and-conditions/ | not_addressed | active |
+| Business Day | https://www.businessday.co.za/information/terms-and-conditions/ | not_addressed | active |
+| Netwerk24 | https://www.24.com/gebruikersvoorwaardes/ | forbidden | inactive |
+| Rapport | https://www.24.com/gebruikersvoorwaardes/ | forbidden | inactive |
+
+- **Coverage text.** The approval sentence now includes free-portion sampling.
+- **RFC wording test.** tests/test_review_fixes_040.py checks the superseding wording in section 2.
+
+Files added or changed by these fixes, in addition to those in section 5: data/collectors.json, scripts/fetch_draw.py, tests/test_publications_view.py, tests/test_review_fixes_040.py and tests/fixtures/free_portion_hidden_paywalled_paragraphs.html.

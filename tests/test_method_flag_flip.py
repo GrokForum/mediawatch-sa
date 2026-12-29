@@ -169,12 +169,14 @@ def test_committed_state_lists_the_approved_register_and_collector(tmp_path):
     register = {p["id"]: p for p in manifest["register"]}
     assert len(register) == 26
     assert set(NEW_REGISTER) <= set(register)
-    assert {pid for pid, p in register.items() if p["in_collector"]} == ORIGINAL | EXPANSION | FREE
+    assert {pid for pid, p in register.items() if p["in_collector"]} == (ORIGINAL | EXPANSION | FREE) - {"biznews", "moneyweb", "netwerk24", "rapport"}
 
     coverage = (out / "coverage" / "index.html").read_text(encoding="utf-8")
+    assert ("The owner approved the retirement of the coverage gate, the status split, "
+            "the expanded register, the expanded collector and free-portion sampling on 29 Dec 2026.") in coverage
     assert "The earlier phase-2 coverage gate has been retired" in coverage
     assert "These thresholds are unchanged." in coverage
-    assert "The register lists 26 outlets, and 19 outlets are enabled in the collector." in coverage
+    assert "The register lists 26 outlets, and 15 outlets are enabled in the collector." in coverage
     assert "a draft transcript and clip rule awaits owner approval" in coverage
     assert (out / "robots.txt").read_text(encoding="utf-8").count("Disallow: /") >= 1
     assert "noindex" in coverage

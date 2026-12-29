@@ -1704,11 +1704,11 @@ def build(out_dir):
     else:
         coverage_status_text = 'An outlet is shown as <strong>Scored</strong> when at least one named actor reaches the provisional or full threshold (<em>n</em> &ge; 5), and as <strong>Findings-only below threshold</strong> otherwise.'
     if flags["collector_expansion_active"]:
-        expansion_text = 'IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan, BizNews, Moneyweb and Politicsweb are enabled in the weekly collector for future draws. Each access is checked against robots.txt and uses public RSS or a sitemap, with TLS verification on.'
+        expansion_text = 'IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan and Politicsweb are enabled in the weekly collector for future draws. BizNews and Moneyweb are configured but inactive because their publisher terms forbid automated collection. Each access is checked against robots.txt and uses public RSS or a sitemap, with TLS verification on.'
     else:
         expansion_text = 'Adding IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan, BizNews, Moneyweb and Politicsweb to the weekly collector awaits owner approval. These outlets are not collected or drawn yet.'
     if flags["free_portion_sampling_active"]:
-        free_text = 'TimesLIVE, Sunday Times, Business Day, Netwerk24 and Rapport are enabled for free-portion sampling. The fetcher stores only the free portion a non-subscriber sees for these outlets, and free-text and free-portion counts are reported separately (METHODOLOGY &sect;5a.5).'
+        free_text = 'TimesLIVE, Sunday Times and Business Day are enabled for free-portion sampling. Netwerk24 and Rapport are configured for free-portion sampling but inactive because their publisher terms forbid automated collection. The fetcher stores only the free portion a non-subscriber sees for these outlets, and omits hidden and locked content; free-text and free-portion counts are reported separately (METHODOLOGY &sect;5a.5).'
     else:
         free_text = 'Sampling TimesLIVE, Sunday Times, Business Day, Netwerk24 and Rapport on the free portion a non-subscriber sees awaits owner approval. These outlets are not collected or drawn yet. Free-text and free-portion counts are reported separately (METHODOLOGY &sect;5a.5).'
     if flags["new_register_entries_active"]:
@@ -1722,7 +1722,7 @@ def build(out_dir):
     if all(flags[name] for name in method_flags.FLAGS):
         approval_text = (
             "<p>The owner approved the retirement of the coverage gate, the status split, "
-            "the expanded register and the expanded collector on 29 Dec 2026. "
+            "the expanded register, the expanded collector and free-portion sampling on 29 Dec 2026. "
             f"The register lists {len(pubs)} outlets, and {len(collected)} outlets are enabled in the collector.</p>\n"
         )
     coverage = f"""<h1>Coverage plan</h1>

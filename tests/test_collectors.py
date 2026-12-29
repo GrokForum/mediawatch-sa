@@ -770,8 +770,15 @@ def _run_fetch_draw(tmp_path, monkeypatch, pages):
     Only the network request is replaced; classification and file writing are the real ones."""
     data = tmp_path / "data"
     data.mkdir(exist_ok=True)
-    (data / "collectors.json").write_bytes((ROOT / "data" / "collectors.json").read_bytes())
     # These helper runs exercise the free-portion safety guard with the new outlets active.
+    # In this temporary copy only, enable the outlets that the committed configuration disables
+    # because of publisher terms, so the same storage guard is tested for every configured outlet.
+    test_config = json.loads((ROOT / "data" / "collectors.json").read_text(encoding="utf-8"))
+    for oid, outlet in test_config["outlets"].items():
+        if outlet.get("collector_enabled") is False:
+            outlet.pop("collector_enabled")
+            outlet["terms_checked"] = dict(outlet.get("terms_checked") or {}, automated_collection="not_addressed")
+    (data / "collectors.json").write_text(json.dumps(test_config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (data / "method_flags.json").write_bytes((ROOT / "data" / "method_flags.json").read_bytes())
     monkeypatch.setattr(fetch_draw, "DATA", data)
     rule = tmp_path / "rule.json"

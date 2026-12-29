@@ -58,6 +58,14 @@ def validate_combination(flags: dict) -> None:
 
 def outlet_active(outlet_id: str, flags: dict, config: dict | None = None) -> bool:
     """Whether an outlet may be collected, drawn or fetched under the current flags."""
+    outlet = ((config or {}).get("outlets") or {}).get(outlet_id) or {}
+    # An outlet disabled in the collector configuration stays disabled whatever the flags say.
+    # This includes outlets whose publisher terms forbid automated collection (CHG-MW-040).
+    if outlet.get("collector_enabled", True) is not True:
+        return False
+    terms = outlet.get("terms_checked")
+    if isinstance(terms, dict) and terms.get("automated_collection") == "forbidden":
+        return False
     if outlet_id in ORIGINAL_COLLECTOR_OUTLETS:
         return True
     if outlet_id in FREE_PORTION_COLLECTOR_OUTLETS:
@@ -65,7 +73,6 @@ def outlet_active(outlet_id: str, flags: dict, config: dict | None = None) -> bo
     if outlet_id in EXPANSION_COLLECTOR_OUTLETS:
         return flags["collector_expansion_active"]
     # Any other outlet configured as free-portion-only also needs free-portion sampling.
-    outlet = ((config or {}).get("outlets") or {}).get(outlet_id) or {}
     if outlet.get("visible_scope") == "free_portion":
         return flags["free_portion_sampling_active"]
     # Fail closed: an outlet that is in none of the known lists is inactive (CHG-MW-040).

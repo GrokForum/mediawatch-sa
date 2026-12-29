@@ -220,6 +220,129 @@ def _clean(text: str) -> str:
     return " ".join(html_lib.unescape(re.sub(r"<[^>]+>", " ", text or "")).split())
 
 
+_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+_CLOSES_P = {
+    "address", "article", "aside", "blockquote", "details", "div", "dl", "fieldset", "figcaption",
+    "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav",
+    "ol", "p", "pre", "section", "table", "ul",
+}
+# Exact class tokens that name content reserved for subscribers or otherwise locked.
+# Generic words such as "premium", "paywall" and "hidden" are not included: they also mark
+# labels, subscription notices, whole-page states or responsive layouts that contain teasers.
+LOCKED_CONTENT_CLASSES = {
+    "article__body--locked",   # already recognised by is_free_access()
+    "article-locked",
+    "locked-content",
+    "paywall-locked",
+    "paywalled-content",
+    "paywall-content",
+    "paywall__content",
+    "premium-only-content",
+    "subscribers-only",
+    "subscriber-only",
+    "subscribers-only-content",
+}
+
+
+def _hidden_element(raw_attrs) -> bool:
+    for key, value in raw_attrs:
+        key = key.lower()
+        value = (value or "").strip()
+        if key == "hidden":
+            return True
+        if key == "aria-hidden" and value.lower() == "true":
+            return True
+        if key == "style":
+            style = re.sub(r"/\*.*?\*/", "", value, flags=re.S)
+            if re.search(r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!\s*important\s*)?(?:;|$)",
+                         style, re.I):
+                return True
+        if key == "class" and any(c.lower() in LOCKED_CONTENT_CLASSES for c in value.split()):
+            return True
+    return False
+
+
+class _HiddenContent(HTMLParser):
+    """Locate elements, including hidden ancestors, that a non-subscriber does not see."""
+
+    def __init__(self, source: str) -> None:
+        super().__init__(convert_charrefs=False)
+        self.source = source
+        self.line_starts = [0]
+        for m in re.finditer("\n", source):
+            self.line_starts.append(m.end())
+        self.stack: list[tuple[str, int, bool]] = []
+        self.ranges: list[tuple[int, int]] = []
+        self.hidden_start: int | None = None
+
+    def _offset(self) -> int:
+        line, col = self.getpos()
+        return self.line_starts[line - 1] + col
+
+    def _close(self, index: int, end: int) -> None:
+        closed = self.stack[index:]
+        del self.stack[index:]
+        if self.hidden_start is not None and any(h for _, _, h in closed):
+            if not any(h for _, _, h in self.stack):
+                self.ranges.append((self.hidden_start, end))
+                self.hidden_start = None
+
+    def _auto_close_p(self, tag: str, pos: int) -> None:
+        if tag in _CLOSES_P and self.stack:
+            # A new block element implicitly closes an open paragraph.
+            for i in range(len(self.stack) - 1, -1, -1):
+                t = self.stack[i][0]
+                if t == "p":
+                    self._close(i, pos)
+                    break
+                if t in _CLOSES_P or t in {"li", "td", "th", "body"}:
+                    break
+
+    def handle_starttag(self, tag, attrs):
+        pos = self._offset()
+        self._auto_close_p(tag, pos)
+        hidden = _hidden_element(attrs)
+        if tag in _VOID_TAGS:
+            if hidden and self.hidden_start is None:
+                start_text = self.get_starttag_text() or ""
+                self.ranges.append((pos, pos + len(start_text)))
+            return
+        self.stack.append((tag, pos, hidden))
+        if hidden and self.hidden_start is None:
+            self.hidden_start = pos
+
+    def handle_startendtag(self, tag, attrs):
+        # In HTML, a trailing slash does not close non-void elements; browsers still read
+        # the following content as inside them.
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        pos = self._offset()
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                end = self.source.find(">", pos)
+                self._close(i, len(self.source) if end < 0 else end + 1)
+                return
+
+
+def remove_hidden_content(source: str) -> str:
+    parser = _HiddenContent(source)
+    parser.feed(source)
+    parser.close()
+    if parser.hidden_start is not None:
+        # Unclosed hidden element: drop the remainder rather than risk keeping hidden text.
+        parser.ranges.append((parser.hidden_start, len(source)))
+    out = []
+    last = 0
+    for start, end in sorted(parser.ranges):
+        if start > last:
+            out.append(source[last:start])
+        out.append(" ")
+        last = max(last, end)
+    out.append(source[last:])
+    return "".join(out)
+
+
 def visible_portion(html: str) -> dict:
     """What a non-subscriber sees on a locked page without logging in (owner rule, 10 Dec 2026).
 
@@ -229,10 +352,12 @@ def visible_portion(html: str) -> dict:
     articleBody, caches and archives are never read. Returns empty strings when nothing is shown.
     """
     stripped = re.sub(r"<(script|style|noscript|template)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    # Remove hidden elements and locked containers before reading any part of the free portion.
+    stripped = remove_hidden_content(stripped)
     h1 = re.search(r"<h1\b[^>]*>(.*?)</h1>", stripped, re.S | re.I)
     headline = _clean(h1.group(1)) if h1 else ""
     og = {}
-    for m in re.finditer(r"<meta\b[^>]*>", html, re.I):
+    for m in re.finditer(r"<meta\b[^>]*>", stripped, re.I):
         tag = m.group(0)
         key = re.search(r'(?:property|name)=["\']([^"\']+)["\']', tag, re.I)
         val = re.search(r'content=["\']([^"\']*)["\']', tag, re.I)

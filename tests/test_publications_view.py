@@ -243,6 +243,8 @@ def test_status_split_and_retired_gate_on_home_and_publication_pages(approved_bu
     for pid, r in other.items():
         if pid == "city_press":
             assert r["status"] == build_site.STATUS_CLOSED
+        elif pid in collectors and collectors[pid].get("collector_enabled") is False:
+            assert r["status"] == build_site.STATUS_NOT_COLLECTED, pid
         elif pid in collectors:
             # Configured in the collector is not the same as collected: until a draw or
             # fetch-status row exists for the outlet, it is registered, not yet collected.
@@ -506,7 +508,11 @@ def test_collector_outlet_without_a_draw_is_registered_not_collected(all_flags_o
     other = {r["outlet"]: r for r in _rows((built / "index.html").read_text(encoding="utf-8"), "outlets-not-coded")}
     collectors = json.loads((DATA / "collectors.json").read_text(encoding="utf-8"))["outlets"]
     drawn = _drawn_outlets()
-    pending = [pid for pid in other if pid in collectors and pid not in drawn]
+    disabled = [pid for pid in other if pid in collectors and collectors[pid].get("collector_enabled") is False]
+    assert set(disabled) >= {"biznews", "moneyweb", "netwerk24", "rapport"} - drawn
+    for pid in disabled:
+        assert other[pid]["status"] == build_site.STATUS_NOT_COLLECTED, pid
+    pending = [pid for pid in other if pid in collectors and pid not in drawn and pid not in disabled]
     assert pending, "expected collector outlets with no draw yet"
     for pid in pending:
         assert other[pid]["status"] == "Registered, not yet collected", pid
