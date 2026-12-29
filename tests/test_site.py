@@ -1218,7 +1218,16 @@ def test_health_line_js_is_limited(site):
         vis = visible_text(page)
         man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
         from datetime import date as date_cls
-        day = date_cls.fromisoformat(man["data_date"])
+        shown_date = man["data_date"]
+        parts = path.relative_to(out).parts
+        if parts and parts[0] == "trust":
+            shown_date = man["trust"]["checked_on"]
+            if len(parts) == 3:
+                import trust_pages as trust_mod
+                trust_outlets, trust_scores = trust_mod.load()
+                oid = next(o["outlet_id"] for o in trust_outlets if o["slug"] == parts[1])
+                shown_date = trust_mod.checked_date(trust_scores, {oid})
+        day = date_cls.fromisoformat(shown_date)
         display = f"{day.day} {day.strftime('%B %Y')}"
         assert f"Data date: {display}" in vis, path
         assert "Data last refreshed" not in vis, path
@@ -1231,7 +1240,7 @@ def test_health_line_js_is_limited(site):
         attr = time_tag.group(1)
         dt = re.search(r'datetime="([^"]+)"', attr, flags=re.I)
         assert dt and re.fullmatch(r"\d{4}-\d{2}-\d{2}", dt.group(1)), (path, attr)
-        assert dt.group(1) == man["data_date"], path
+        assert dt.group(1) == shown_date, path
         stamp = html.unescape(re.sub(r"<[^>]+>", "", time_tag.group(2))).strip()
         assert stamp == display, (path, stamp)
         vis_block = visible_text(block.group(0))

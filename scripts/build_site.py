@@ -350,7 +350,7 @@ def watch_privacy_rules_html():
             f'<ol>{items}</ol>{notes}</section>')
 
 
-def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
+def page(title, body, depth, crumbs=(), build_meta=None, counter=False, trust_checked=None):
     up = "../" * depth
     nav = (f'<nav aria-label="Site"><a href="{up}index.html">Home</a>'
            f'<a href="{up}method/index.html">Method</a>'
@@ -382,7 +382,13 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
     script = ""
     health = ""
     banner_cadence = "Updated weekly, normally on Monday mornings (SAST)."
-    if build_meta and build_meta.get("data_date"):
+    if trust_checked:
+        checked = H.from_data_date(trust_checked)
+        script_src = f"{up}assets/health-line.js"
+        script = H.script_tag(script_src)
+        health = H.markup(checked, script_src=script_src)
+        banner_cadence = f"TrustWatch sources checked: {e(H.format_data_date(checked))}; updated weekly, normally on Monday mornings (SAST)."
+    elif build_meta and build_meta.get("data_date"):
         refreshed = H.from_data_date(build_meta["data_date"])
         script_src = f"{up}assets/health-line.js"
         script = H.script_tag(script_src)
@@ -1266,11 +1272,12 @@ def build(out_dir):
     shutil.copy2(SITE_SRC / "assets" / "health-line.js", out_dir / "assets" / "health-line.js")
     (out_dir / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
 
-    def write(rel, title, body, crumbs=(), counter=False):
+    def write(rel, title, body, crumbs=(), counter=False, trust_checked=None):
         depth = rel.count("/")
         path = out_dir / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(page(title, body, depth, crumbs, build_meta=build_meta, counter=counter), encoding="utf-8")
+        path.write_text(page(title, body, depth, crumbs, build_meta=build_meta, counter=counter,
+                             trust_checked=trust_checked), encoding="utf-8")
 
     def item_href(key):
         kind, iid = key
@@ -1847,7 +1854,8 @@ def build(out_dir):
     (out_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
     (out_dir / "sitemap.xml").write_text(sitemap_xml(out_dir, data_date), encoding="utf-8")
-    (out_dir / "llms.txt").write_text(llms_txt(data_date), encoding="utf-8")
+    (out_dir / "llms.txt").write_text(
+        llms_txt(data_date) + "\n" + trust_pages.llms_section(SITE_URL), encoding="utf-8")
 
     return {
         "findings_rendered": len(findings),

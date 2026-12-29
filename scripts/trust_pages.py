@@ -14,6 +14,7 @@ Rules enforced here (the build fails otherwise):
   * "unknown" is never counted as 0: totals show the known points, the number of
     unknown criteria and the range the total could take;
   * every band is labelled "provisional" until the pilot is calibrated;
+  * no tier is proposed unless the outlet has a provisional band;
   * a tier proposal is advice only and adds no outlet to any source list.
 """
 from __future__ import annotations
@@ -62,15 +63,35 @@ ADVICE_NOTE = (
 )
 
 RIGHT_OF_REPLY = (
-    "Right of reply: an outlet, or anyone named on these pages, may respond to a score or ask for "
-    "a correction by writing to {contact}. Responses are considered and published where appropriate."
+    'Right of reply: an outlet, or anyone named on these pages, may respond to a score, give further'
+    ' information, or ask for a correction by writing to {contact}. We will consider every response.'
+    ' If the outlet asks, we will publish its response alongside the score, and we will re-check any'
+    ' score the response affects.'
 )
 
 CORRECTIONS_NOTE = (
-    "Corrections: if a score rests on a fact that turns out to be wrong or out of date, the score "
-    "is re-checked and corrected, and the change is recorded on the corrections page. "
-    "Report errors to {contact}."
+    'Corrections: if a score rests on a fact that turns out to be wrong or out of date, the score is'
+    ' re-checked and corrected, and the change is recorded on the corrections page with the date. '
+    'Report errors to {contact}.'
 )
+
+ABOUT_RATINGS = (
+    'About these ratings. TrustWatch checks whether a news outlet meets ten published criteria for '
+    'transparency and journalistic practice, using public sources. Each score is shown with the fact'
+    ' it rests on, the source and the date checked. Where a fact says something was "not found", '
+    'that means it was not found in the sources named, on the date checked. It does not mean the '
+    'thing does not exist. Scores, totals and bands are our assessment of how far the outlet met '
+    "these criteria on that evidence. They are not findings about the outlet's honesty, motives or "
+    'the truth of its reporting. Bands are provisional until the pilot is calibrated. Outlets can '
+    'respond or ask for a correction at {contact}.'
+)
+
+TIER_TEMPLATE = (
+    'Possible source-list tier: {tier}. This is an internal suggestion based on the provisional '
+    'scores above. It is not an endorsement, accreditation or recommendation of the outlet, and it '
+    'does not add the outlet to any source list.'
+)
+NUMBER_WORDS = ("Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten")
 
 PROVISIONAL_NOTE = (
     "All totals and bands on these pages are provisional until the pilot on the first two outlets "
@@ -192,7 +213,6 @@ def summarise(rows: dict[int, dict]) -> dict:
         else:
             out["band"] = "not settled"
             out["settled"] = False
-            out["band_range"] = (b_low, b_high)
     return out
 
 
@@ -200,14 +220,16 @@ def pct(x: float) -> str:
     return f"{x:.0f}%" if abs(x - round(x)) < 0.05 else f"{x:.1f}%"
 
 
-def band_text(s: dict) -> str:
+def band_text(s: dict, outlet_page: bool = False) -> str:
     if s["band"] == "insufficient evidence":
         return "Provisional band: insufficient evidence (fewer than 6 criteria known), so no provisional band is given."
     if s["band"] == "not settled":
-        lo, hi = s["band_range"]
-        return (f"Provisional band: not settled. Depending on the unknown criteria, the band could be "
-                f"\u201c{lo}\u201d, or higher up to \u201c{hi}\u201d. No band is assigned while the range "
-                f"crosses provisional bands; the facts behind each score are in the table on the outlet page.")
+        count = NUMBER_WORDS[s["unknown"]]
+        where = "the table above" if outlet_page else "the table on the outlet page"
+        return (f"Provisional band: not settled. {count} of the ten criteria could not be scored on the "
+                f"evidence checked, so the possible total ranges from {s['low']} to {s['high']} out of 20 "
+                f"and crosses more than one provisional band. No band is assigned. "
+                f"The facts behind each score are in {where}.")
     return f"Provisional band: {s['band']}."
 
 
@@ -227,7 +249,7 @@ def totals_html(s: dict) -> str:
         )
     else:
         parts.append(f'<p><strong>Total:</strong> {s["points"]} of 20 ({pct(s["low_pct"])}).</p>')
-    parts.append(f'<p class="trust-band"><strong>{e(band_text(s))}</strong> {e(PROVISIONAL_NOTE)}</p>')
+    parts.append(f'<p class="trust-band"><strong>{e(band_text(s, outlet_page=True))}</strong> {e(PROVISIONAL_NOTE)}</p>')
     return "\n".join(parts)
 
 
@@ -257,11 +279,30 @@ def advice_html() -> str:
     return f'<p class="trust-advice"><strong>Advice only.</strong> {e(ADVICE_NOTE)}</p>'
 
 
-def tier_text(o: dict, s: dict) -> str:
+def effective_tier(o: dict, s: dict) -> str:
     proposal = (o.get("tier_proposal") or "none").strip()
-    if proposal.lower() in ("", "none"):
+    if proposal.lower() in ("", "none") or not s["settled"]:
+        return "none"
+    return proposal
+
+
+def tier_text(o: dict, s: dict) -> str:
+    proposal = effective_tier(o, s)
+    if proposal == "none":
         return "No tier is proposed for this outlet at this stage."
-    return f"Proposed tier: {proposal}."
+    return TIER_TEMPLATE.format(tier=proposal)
+
+
+def checked_date(by_outlet, outlet_ids=None) -> str:
+    """Latest date on which a source shown on the page was checked."""
+    dates = [
+        r["checked_on"]
+        for oid, rows_ in by_outlet.items() if outlet_ids is None or oid in outlet_ids
+        for r in rows_.values() if r.get("checked_on")
+    ]
+    if not dates:
+        raise TrustDataError("no checked date recorded")
+    return max(dates)
 
 
 def index_body(outlets, by_outlet, up="../") -> str:
@@ -286,7 +327,9 @@ def index_body(outlets, by_outlet, up="../") -> str:
             f'<td class="num">{s["unknown"]}</td>'
             f'<td class="num">{s["low"]}\u2013{s["high"]} of 20</td>'
             f'<td class="trust-band">{e(band_text(s))}</td>'
-            f'<td>{e(tier_text(o, s))}</td></tr>'
+            f'<td class="trust-tier">{e(tier_text(o, s))}'
+            + (f'<br><strong>Advice only.</strong> {e(ADVICE_NOTE)}' if effective_tier(o, s) != "none" else "")
+            + '</td></tr>'
         )
     return f"""<h1>TrustWatch: trust ratings for news outlets</h1>
 <p>TrustWatch rates how far a news outlet meets published criteria for transparency and journalistic practice, regardless of its bias. It is separate from the MediaWatch bias scores, which are unchanged. The pilot covers two outlets. More outlets can be added later.</p>
@@ -295,6 +338,7 @@ def index_body(outlets, by_outlet, up="../") -> str:
 <h2>Pilot outlets</h2>
 <table id="trust-outlets"><thead><tr><th>Outlet</th><th>Base</th><th class="num">Known score</th><th class="num">Unknown criteria</th><th class="num">Possible total</th><th>Band</th><th>Tier proposal (advice only)</th></tr></thead><tbody>{"".join(outlet_rows)}</tbody></table>
 <h2 id="method">Method</h2>
+<p id="about-these-ratings">{e(ABOUT_RATINGS).replace("{contact}", f'<a href="mailto:{CONTACT}">{CONTACT}</a>')}</p>
 <p>Each outlet is scored on ten criteria. Each criterion scores 2 (met), 1 (partly met) or 0 (not met). If the evidence is missing or does not settle the criterion, the score is <strong>unknown</strong>. Unknown is never guessed and never counted as 0.</p>
 <p>Every score states the fact it rests on and links the source, with the date the source was checked. A score of 0 or 1 is shown only with that fact beside it. Scores describe what the sources showed on the date checked; they do not describe anyone's motives.</p>
 <table id="trust-criteria"><thead><tr><th class="num">#</th><th>Criterion</th><th>Evidence rule</th></tr></thead><tbody>{crit_rows}</tbody></table>
@@ -303,7 +347,7 @@ def index_body(outlets, by_outlet, up="../") -> str:
 <h2>Totals and unknown scores</h2>
 <p>The known score adds up the points on the criteria that could be scored. Each unknown criterion could add 0, 1 or 2 points, so the page also shows the possible total out of 20: from the known points (if every unknown scored 0) to the known points plus 2 for each unknown (if every unknown scored 2). Unknown criteria are never silently counted as 0.</p>
 <h2>Bands (provisional)</h2>
-<p>The bands below are a proposal and are provisional until the pilot is calibrated. A band is worked out from the total out of 20, shown as a percentage. If the possible total range falls within one provisional band, that provisional band is shown. If the range crosses provisional bands, the provisional band is shown as not settled. If fewer than 6 criteria are known, the result is insufficient evidence and no band is given.</p>
+<p>The bands below are a proposal and are provisional until the pilot is calibrated. A band is worked out from the total out of 20, shown as a percentage. If the possible total range falls within one provisional band, that provisional band is shown. If the range crosses provisional bands, the provisional band is shown as not settled, and only the possible total is given, without naming any band. If fewer than 6 criteria are known, the result is insufficient evidence and no band is given. No tier is proposed for an outlet unless it has a provisional band.</p>
 <table id="trust-bands"><thead><tr><th>Share of 20</th><th>Band (provisional)</th></tr></thead><tbody>{band_rows}</tbody></table>
 <p>A band describes how far the outlet met these criteria on the evidence checked. It is not a finding about the outlet's honesty or motives, and any provisional band is shown with the facts behind each score on the outlet page.</p>
 <h2>Tier proposals</h2>
@@ -328,7 +372,7 @@ def outlet_body(o: dict, rows: dict[int, dict], up="../../") -> str:
         )
     note = (o.get("advertising_note") or "").strip()
     return f"""<h1>{e(o["name"])}: trust rating</h1>
-<p>{e(o.get("base"))}. <a href="{up}trust/index.html">TrustWatch method and criteria</a>.</p>
+<p>{e(o.get("base"))}. <a href="{up}trust/index.html#method">TrustWatch method and criteria</a>. <a href="{up}trust/index.html#about-these-ratings">About these ratings</a>.</p>
 <p class="trust-provisional"><strong>Provisional.</strong> {e(PROVISIONAL_NOTE)}</p>
 <table id="trust-scores"><thead><tr><th class="num">#</th><th>Criterion</th><th>Score</th><th>Fact</th><th>Source and date checked</th></tr></thead><tbody>{"".join(trs)}</tbody></table>
 <h2>Total</h2>
@@ -367,11 +411,18 @@ def manifest_entry(outlets, by_outlet, sha256_file) -> dict:
             "possible_total_low": s["low"],
             "possible_total_high": s["high"],
             "band_provisional": s["band"],
-            "tier_proposal_advice_only": (o.get("tier_proposal") or "none").strip() or "none",
+            "band_description": band_text(s),
+            "tier_proposal_advice_only": effective_tier(o, s),
+            "tier_description": tier_text(o, s),
         })
     return {
         "url": "/trust/",
         "status": "pilot, provisional",
+        "checked_on": checked_date(by_outlet),
+        "about_these_ratings": ABOUT_RATINGS.replace("{contact}", CONTACT),
+        "tier_advice": "Advice only. " + ADVICE_NOTE,
+        "right_of_reply": RIGHT_OF_REPLY.replace("{contact}", CONTACT),
+        "corrections": CORRECTIONS_NOTE.replace("{contact}", CONTACT),
         "inputs": [
             {"path": p.relative_to(ROOT).as_posix(), "sha256": sha256_file(p)}
             for p in (OUTLETS_FILE, SCORES_FILE)
@@ -380,13 +431,52 @@ def manifest_entry(outlets, by_outlet, sha256_file) -> dict:
     }
 
 
+def llms_section(site_url: str) -> str:
+    outlets, by_outlet = load()
+    plain = lambda text: text.replace("{contact}", CONTACT)
+    lines = [
+        "## TrustWatch",
+        "",
+        f"TrustWatch sources checked on: {checked_date(by_outlet)}",
+        "",
+        plain(ABOUT_RATINGS),
+        "",
+    ]
+    for o in outlets:
+        s = summarise(by_outlet[o["outlet_id"]])
+        rows_ = by_outlet[o["outlet_id"]]
+        lines += [
+            f"### {o['name']}",
+            "",
+            f"- Page: {site_url}/trust/{o['slug']}/",
+            f"- Known score: {s['points']} of {s['known_max']} points on {s['known']} known criteria. "
+            f"Unknown: {s['unknown']} {'criterion' if s['unknown'] == 1 else 'criteria'}, not counted as 0.",
+            f"- Possible total: {s['low']} to {s['high']} of 20.",
+            f"- {band_text(s)}",
+            f"- {tier_text(o, s)} Advice only. {ADVICE_NOTE}",
+            "",
+        ]
+        for c, (name, _) in CRITERIA.items():
+            r = rows_[c]
+            if r.get("_missing"):
+                lines.append(f"- {c}. {name}: unknown. {r['fact']}")
+            else:
+                urls = ", ".join(u for u in (r["source_url"], r.get("source_url_2")) if u)
+                lines.append(f"- {c}. {name}: {SCORE_WORDS[r['score']]}. {r['fact']} "
+                             f"Source: {urls} (checked {r['checked_on']}).")
+        lines.append("")
+    lines += [plain(RIGHT_OF_REPLY), "", plain(CORRECTIONS_NOTE), ""]
+    return "\n".join(lines)
+
+
 def write_pages(write, sha256_file) -> dict:
-    """Write /trust/ and /trust/<slug>/ using the site's write(rel, title, body, crumbs) helper."""
+    """Write /trust/ and /trust/<slug>/ using the site's write helper."""
     outlets, by_outlet = load()
     write("trust/index.html", "TrustWatch", index_body(outlets, by_outlet),
-          [("TrustWatch", None)])
+          [("TrustWatch", None)], trust_checked=checked_date(by_outlet))
     for o in outlets:
         write(f"trust/{o['slug']}/index.html", f"{o['name']}: trust rating",
               outlet_body(o, by_outlet[o["outlet_id"]]),
-              [("TrustWatch", "trust/index.html"), (o["name"], None)])
+              [("TrustWatch", "trust/index.html"), (o["name"], None)],
+              trust_checked=checked_date(by_outlet, {o["outlet_id"]}))
     return manifest_entry(outlets, by_outlet, sha256_file)

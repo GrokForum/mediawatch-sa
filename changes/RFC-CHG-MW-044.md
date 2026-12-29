@@ -31,7 +31,9 @@ TrustWatch is built as a /trust/ module of the MediaWatch SA site. It rates how 
 
 - Each criterion scores 0, 1 or 2. Where the evidence is missing or does not settle the criterion, the score is "unknown". Unknown is never guessed and never counted as 0.
 - The page shows the known score (points on known criteria), the number of unknown criteria, and the possible total out of 20, from the known points to the known points plus 2 for each unknown criterion.
-- A provisional band is given only when the whole possible range falls in one band. If the range crosses bands, the band is shown as not settled. If fewer than 6 criteria are known, the result is insufficient evidence.
+- A provisional band is given only when the whole possible range falls in one band. If the range crosses bands, the band is shown as not settled. The text then gives only the number of unknown criteria and the possible total, and names no band. The existing minimum is 6 known criteria: if fewer than 6 criteria are known, the result is insufficient evidence, and neither a band nor a tier is shown.
+- A tier is not shown for any outlet whose band is not settled.
+- Where something was not found, the fact names the list or pages checked and the date checked. Not finding something on the named sources does not show that it does not exist.
 - All totals and bands are provisional until the pilot is calibrated.
 - Every score of 0 or 1 is shown with the fact it rests on, in neutral wording.
 
@@ -43,16 +45,22 @@ Tier proposals are advice only. A proposal does not add an outlet to any source 
 
 | Outlet | Known score | Unknown criteria | Possible total | Provisional band | Tier proposal (advice only) |
 |---|---|---|---|---|---|
-| Grocott's Mail | 18 of 18 on 9 known criteria | 1 | 18 to 20 of 20 (90% to 100%) | high trust | tier 2 (local) |
-| Journal News | 7 of 12 on 6 known criteria | 4 | 7 to 15 of 20 (35% to 75%) | not settled (range from low trust to generally trustworthy) | none |
+| Grocott's Mail | 16 of 16 on 8 known criteria | 2 | 16 to 20 of 20 (80% to 100%) | high trust | tier 2 (local) |
+| Journal News | 7 of 10 on 5 known criteria | 5 | 7 to 17 of 20 (35% to 85%) | insufficient evidence | none |
+
+Grocott's Mail's rulings-record criterion is unknown because only the titles of Press Council rulings were checked. Journal News's ethics and complaints criterion is unknown because not finding a complaints route on the sources checked does not show that none exists.
+
+Each tier proposal is described as an internal suggestion, not an endorsement, accreditation or recommendation. A tier is shown only on Grocott's Mail in this pilot.
+
+The TrustWatch pages show the date their sources were checked (29 December 2026) in their banner and data-date line. Other pages keep the main site's data date. The llms.txt file and the trust entry in manifest.json give the same bands, tier descriptions and notices as the pages. The llms.txt file lists each criterion's fact, source and date checked.
 
 ## 3. Files
 
 - data/trust/outlets.csv, data/trust/scores.csv: new.
 - scripts/trust_pages.py: new; loads and checks the data and renders the /trust/ pages.
-- scripts/build_site.py: navigation link, Method section, page writing, manifest entry and llms.txt link.
+- scripts/build_site.py: navigation link, Method section, page writing, dates on /trust/ pages, manifest entry and llms.txt section.
 - tests/test_trustwatch_044.py: new tests.
-- tests/test_site.py: the output allowlist accepts the new top-level trust/ directory.
+- tests/test_site.py: the output allowlist accepts the new top-level trust/ directory; the data-date test expects the TrustWatch check date on /trust/ pages only.
 - changes/RFC-CHG-MW-044.md: this record.
 - tests/view_scan_attestation.json: refreshed in a separate final commit.
 
@@ -66,7 +74,13 @@ Only outlets and their editors in their public roles are named. No personal phon
 
 ## 6. Right of reply and corrections
 
-An outlet, or anyone named on the TrustWatch pages, may respond to a score or ask for a correction at privacy@grokforum.site. Confirmed errors are corrected.
+Right of reply: an outlet, or anyone named on these pages, may respond to a score, give further information, or ask for a correction by writing to privacy@grokforum.site. We will consider every response. If the outlet asks, we will publish its response alongside the score, and we will re-check any score the response affects.
+
+Corrections: if a score rests on a fact that turns out to be wrong or out of date, the score is re-checked and corrected, and the change is recorded on the corrections page with the date. Report errors to privacy@grokforum.site.
+
+The corrections page is /corrections/. The Method section of /trust/ contains the following statement, linked from each outlet page:
+
+About these ratings. TrustWatch checks whether a news outlet meets ten published criteria for transparency and journalistic practice, using public sources. Each score is shown with the fact it rests on, the source and the date checked. Where a fact says something was "not found", that means it was not found in the sources named, on the date checked. It does not mean the thing does not exist. Scores, totals and bands are our assessment of how far the outlet met these criteria on that evidence. They are not findings about the outlet's honesty, motives or the truth of its reporting. Bands are provisional until the pilot is calibrated. Outlets can respond or ask for a correction at privacy@grokforum.site.
 
 ## 7. Rollback
 
