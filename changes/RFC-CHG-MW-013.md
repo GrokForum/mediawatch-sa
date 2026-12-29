@@ -70,3 +70,8 @@ Recorded on 28 Nov 2026 (Africa/Johannesburg), pytest 9.2.0:
 ## Rollback
 
 Before merge: drop the branch `dev/chg-mw-013-watch-backlink`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit on `main`. Pages will republish the previous chrome. Either restores the tree at rollback base `ddb7e4debb2e5285c4d7fb8fd6263adbddd785f2`. Never on `main`.
+
+## Recorded history and approval conditions
+
+- Merging to `main` publishes the site through GitHub Pages and requires the project owner's approval for the specific commit, covering both the merge and the deployment.
+- This record does not itself authorise publishing, merging or deploying.

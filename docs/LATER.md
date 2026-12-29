@@ -35,7 +35,7 @@ Ideas not worth tackling yet. Each line names what it is and why it waits. Nothi
 
 ## Next publications (historical note from CHG-MW-010)
 
-When CHG-MW-010 was written, phase 2 coded a locked `neutral_random_v1` sample for Daily Maverick, GroundUp and The Citizen only, and showed those findings behind the coverage gate (no published scores until the project owner approved publication after assessing the pilot). The outlets below were **not** in that phase-2 trio and were parked.
+When CHG-MW-010 was written, phase 2 coded a locked `neutral_random_v1` sample for Daily Maverick, GroundUp and The Citizen only, and showed those findings behind the coverage gate (no published scores until the project owner approves publication after assessing the initial sample). The outlets below were **not** in that phase-2 trio and were parked.
 
 Update, CHG-MW-039 (29 Dec 2026): the phase-2 coverage gate is proposed for retirement but remains in force while `coverage_gate_retired` in `data/method_flags.json` is false. Daily Maverick, GroundUp and The Citizen will use the normal *n* thresholds only when that flag is switched on. That retirement is a METHOD change and takes effect only with the owner's explicit approval naming it. Mail & Guardian, IOL and EWN are configured in `data/collectors.json` but remain inactive until `collector_expansion_active` is switched on after the owner's explicit approval naming the collector expansion. The parking conditions below describe the CHG-MW-010 position.
 

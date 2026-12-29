@@ -82,3 +82,8 @@ Local follow-up on `dev/chg-mw-022b-headline-privacy-followup`, from `ca7d158`. 
 ## Deploy and rollback
 
 Pages deploys from `main` through `pages.yml` (push to `main`, nightly, or manual run). The `github-pages` environment accepts `main` only. The deploy needs the project owner’s approval, after a privacy check. Nothing in the workflow removes `changes/`; it is not part of the build output. Rollback: revert the squash commit on `main`, and the Pages run redeploys the previous pages.
+
+## Recorded history and approval conditions
+
+- The deployment candidate was `dev/chg-mw-022-headline-privacy` at `ca7d15852a5f87a98c328c272ddbffc314e1b125`, based on `origin/main` `3d296f2e72a62c69fa0d9ff8eb6d0442ce98cb09`.
+- Deployment requires the project owner's approval for the specific commit, after a privacy check.

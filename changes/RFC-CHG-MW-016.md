@@ -34,7 +34,7 @@ The nine outlets are: City Press, Rapport, Maroela Media, Moneyweb, GroundUp, Bi
 ## What stays
 
 - Site logic, builders, tests (except the drift run below), `data/publications.csv` and all findings data are unchanged. The nine remain in the publications file as they already were.
-- RFC-CHG-MW-015 is not part of this change. It was not implemented.
+- RFC-CHG-MW-015 is not part of this change. It was not implemented. The branch `dev/chg-mw-015-park-outlets` at `2b5173880437a830beb4794bc10dd210080f161c` is kept as a record and is not deleted or edited by this RFC.
 - `robots.txt` (`User-agent: *` / `Disallow: /`), the `noindex, nofollow` robots meta, and the draft banner copy are unchanged.
 - The reserved repo-root `index.html` and `CNAME` are unchanged.
 - RFC-CHG-MW-012 sub-decisions A to D and E to K, and decisions 2 and 4 to 8, stay open.
@@ -72,3 +72,8 @@ Recorded on 29 Nov 2026 (Africa/Johannesburg), pytest 9.2.0:
 ## Rollback
 
 Before merge: drop the branch `dev/chg-mw-016-r4-owner-named`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit on `main`. Either restores the tree at rollback base `8ad4ac84d55db140699535159af36e567921e00b`. Never on `main`. This rollback does not delete or alter `dev/chg-mw-015-park-outlets`.
+
+## Recorded history and approval conditions
+
+- Pushing requires the project owner's approval for the specific commit. Merging to `main` publishes the site through GitHub Pages and requires the project owner's approval for the specific commit, covering both the merge and the deployment.
+- This record does not itself authorise publishing, merging or deploying.

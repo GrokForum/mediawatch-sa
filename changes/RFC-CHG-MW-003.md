@@ -114,3 +114,7 @@ Or, before merge, delete the branch. Pre-change SHA: `8294282db5e2e9774e89695e8b
 `scripts/check_live.py` no longer follows a redirect to a different host. Same-host redirects are still followed. A cross-host Location fails the live check (and the `fetch` helper) with a recorded error. `tests/test_check_live.py` covers a same-host follow and a cross-host failure (`127.0.0.1` redirecting to `localhost` on a second listener). Local DEV only; this commit is not a merge or deploy.
 
 Rollback for this follow-up: `3ea260fc181601eac7cb38b9e3e8f6364bb4bf17`.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.

@@ -64,3 +64,8 @@ Git: leave the branch unmerged, or, if it is ever merged, revert the merge commi
 1. **`cadence_days`.** RFC-WD-006 asks for a positive integer. MediaWatch SA has no agreed refresh cadence, so the key is `null` here. The owner or the shared-groundwork coordinator may set a cadence, or accept `null` with the `"unset"` cadence note.
 2. **`<lastmod>`.** Every URL carries the site data date. A page changed only by a code or template change keeps the older date until the data date moves.
 3. **Commit identity.** Commits on this change use `MediaWatch publisher <noreply@mediawatch.grokforum.site>`, the standing rule for this repository. The shared groundwork plan names a different neutral publisher identity; both meet the repository's commit-identity requirements.
+
+## Recorded history and approval conditions
+
+- Pushing, opening a pull request, merging and any deployment each require the project owner's approval for the specific commit.
+- When this record was written, publication of the ten shared privacy rules on the privacy and method pages required the project owner's approval.

@@ -98,3 +98,9 @@ Git: return this change to `4948167836d45e6fd2e0d5add4c7db935d44a15c`. Never on 
 ## Result
 
 SUCCEEDED.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.
+- Work on this branch began on top of `4948167`.
+- Pushing, opening a pull request, merging to `main` or deploying requires the project owner's approval for the specific commit.

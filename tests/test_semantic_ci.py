@@ -1,4 +1,4 @@
-"""Semantic CI checks (CHG-MW-030c).
+"""Semantic CI checks (CHG-MW-030c, following commit 48f2dc1).
 
 These run in CI with no local files. They read only tracked files: the findings documents,
 the public v2 draw and the public v2 fetch-status table. The candidate and replacement-attempt

@@ -216,14 +216,14 @@ Ownership line from same seed (Established except IOL share sizes): IOL / EWN / 
 
 ## 6. Locked defaults and remaining owner questions
 
-### Initial method defaults (applied 5 Nov 2026)
+### Initial method defaults (applied 5 Nov 2026; the project owner may change these)
 
-1. **Scale:** −2…+2 per actor, with current driver weights. — *Initial method default, 5 Nov 2026*
-2. **Sample sizes:** ≥10 findings → score; 5–9 → provisional; under 5 → findings only, no score. — *Initial method default, 5 Nov 2026*
-3. **Reposts:** own amplification finding against the reposter, linked to the original; **adds no weight to the original**. — *Initial method default, 5 Nov 2026*
-4. **AfriMAGA:** tag AfriForum/Solidarity only when context shows who is meant (AGOA, Washington memo, named delegation); set `target_inferred=true` and quote the context line; else actor = `unspecified (AfriMAGA)`. — *Initial method default, 5 Nov 2026*
-5. **City Press:** keep archive to **10 May 2026**, flagged ceased print; counts in window. — *Initial method default, 5 Nov 2026*
-6. **First names:** keep exactly as quoted; never match to real people. — *Initial method default, 5 Nov 2026*
+1. **Scale:** −2…+2 per actor, with current driver weights. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+2. **Sample sizes:** ≥10 findings → score; 5–9 → provisional; under 5 → findings only, no score. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+3. **Reposts:** own amplification finding against the reposter, linked to the original; **adds no weight to the original**. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+4. **AfriMAGA:** tag AfriForum/Solidarity only when context shows who is meant (AGOA, Washington memo, named delegation); set `target_inferred=true` and quote the context line; else actor = `unspecified (AfriMAGA)`. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+5. **City Press:** keep archive to **10 May 2026**, flagged ceased print; counts in window. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+6. **First names:** keep exactly as quoted; never match to real people. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
 
 ### Still open
 

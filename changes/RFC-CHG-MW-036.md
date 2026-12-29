@@ -71,3 +71,7 @@ Public figures are named in their public role only. No private person, victim, s
 ## Tests
 
 `tests/test_v5_sample.py` checks the rule pin, that the 22 articles match the fetch-status table (headline column blank), that each is coded clean or has a finding, and that both CHG-MW-036 findings follow METHODOLOGY 0.5. Full suite with the local lists present: 212 passed, 10 skipped, 0 failed when the gitignored fetched articles (`data/fetched_articles/`) are present locally (or 211 passed, 11 skipped, 0 failed without them). Indexing stays off: `test_every_page_noindex_and_robots` still asserts `Disallow: /` and `noindex`.
+
+## Recorded history and approval conditions
+
+- Pushing, opening a pull request, merging and deploying each require the project owner's approval for the specific commit.

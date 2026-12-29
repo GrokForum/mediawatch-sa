@@ -8,3 +8,7 @@
 **Rollback:** Revert the fix with `git revert -m 1 <merge sha>`, or turn Pages off. `main` before the fix is `bed21e7`.
 **History note:** On 17 Nov 2026, on the owner's approval, the repo history was rewritten to remove a private individual's name. All SHAs changed, and earlier SHAs (such as `c4f6e11` and `11d96ba`) no longer exist on any branch.
 **Out of scope:** Purging the GitHub-held PR refs from before the rewrite, and removing already-cached copies from search engines.
+
+## Recorded history and approval conditions
+
+- Merging the fix required the project owner's approval.

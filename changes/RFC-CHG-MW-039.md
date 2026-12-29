@@ -154,3 +154,8 @@ The code applied pending changes unconditionally while the documents said they a
 ---
 
 ## Result
+
+## Recorded history and approval conditions
+
+- This code, view and documentation change requires the project owner's approval for the specific commit.
+- The seven items were proposals requiring the project owner's explicit approval before they became decisions.

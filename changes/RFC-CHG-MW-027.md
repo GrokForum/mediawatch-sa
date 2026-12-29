@@ -1,7 +1,7 @@
 # CHG-MW-027 — Basson's X account is no longer on X: source notes, completed repost texts, person note
 
 **Status:** Historical change record.
-**Environment:** Does not point at a production host, database, mailbox or DNS.
+**Environment:** Does not point at a production host, database, mailbox or DNS. Merging to `main` would trigger the Pages deploy of the generated site, so the merge requires the project owner's approval. No archive capture is submitted, nobody is contacted, nothing is posted.
 **Pre-change SHA (rollback base):** `02d996600689c5468b7a66ec184044b865f8d208` (`origin/main` when this change started, 9 Dec 2026, Africa/Johannesburg).
 **Date:** 9 Dec 2026 (Africa/Johannesburg)
 **Owner ask (9 Dec 2026):** build four follow-ups from the Basson X note: (1) a "no longer on X" note on each Basson X finding (wording later revised on owner input, see Additional changes 3); (2) complete the cut-off repost texts from the live originals; (3) record on his person record and page that the account is no longer on X, reason Not established (wording later revised on owner input, see Additional changes 3); (4) a small RFC for a structured source-availability field (RFC-CHG-MW-028, Proposed only).
@@ -78,9 +78,9 @@ The following corrections were made:
 
 Test counts on this round's head: 167 passed and 2 skipped with the gitignored local names file present; 164 passed and 5 skipped without it. The 3 extra skips are the denylist-dependent tests. The earlier head ran 161/2 and 158/5; this round replaces one check and adds six tests (19 in `tests/test_source_availability.py`).
 
-## Additional changes 3: wording clarification (10 Dec 2026)
+## Additional changes 3: fresh single-commit branch (10 Dec 2026)
 
-Owner decision (10 Dec 2026): revised the wording of the source-availability notes as described below.
+Owner decision (10 Dec 2026): the project owner chose a fresh single-commit branch, `dev/chg-mw-027b-basson-x-availability`, cut from `origin/main` `02d996600689c5468b7a66ec184044b865f8d208` and carrying the whole change as one commit, to be checked before the project owner approves it. The earlier branch is left untouched.
 
 1. **Account-status wording.** The earlier notes said "unavailable", which left open whether the account was closed by its holder or suspended by X. Owner input (10 Dec 2026): Basson deactivated the account himself, and a suspension would show differently on X. The person note and the finding and post notes now use one shared status sentence:
 
@@ -93,3 +93,8 @@ Owner decision (10 Dec 2026): revised the wording of the source-availability not
 3. **Correction** of the "no other page changes" line: the Basson writer's item list also gained a date (see "Seen, not touched").
 4. **Malformed timestamps.** `utc_to_sast_minute` returned an empty string for a malformed timestamp, which let the build fall back silently to the finding's time. It now raises a build error, like a timestamp without a zone. Tests cover malformed values and the fallback path.
 5. **Stale wording (follow-up, 10 Dec 2026).** The quoted finding-note example in section 1 of this RFC still showed the earlier "unavailable" wording. It now quotes the new finding note exactly. The owner-ask line above and the 9 Dec 2026 row in `docs/STATUS.md` are brought into line. The stored field value `unavailable` is unchanged.
+
+## Recorded history and approval conditions
+
+- The second set of changes was applied as one forward commit on top of `05cb1f0a8d50d493cca3c1e84cbb8638eb19fe60`.
+- Pushing, opening a pull request or merging requires the project owner's approval for the specific commit.

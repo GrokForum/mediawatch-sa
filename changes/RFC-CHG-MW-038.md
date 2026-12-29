@@ -170,3 +170,7 @@ Rollback is git. Revert the change commit on the branch, or, after a merge, reve
 The privacy-check fingerprint did not initially match the final files. The privacy scan itself was clean (0 hits), and the fingerprint was regenerated after the last change so that deployment checks would succeed.
 
 Known issues carried to the follow-up change (CHG-MW-039): the cumulative tables blend free-text and free-portion counts, which §5a.5 says must be reported separately (for example, 52 of News24's 157 coded articles and 3 of the 113 shown findings are free-portion); the per-sample breakdown iterates a fixed sample list, so a later sample would appear in the cumulative totals but not in the breakdown; two News24 rows share one URL (pre-existing, no findings).
+
+## Recorded history and approval conditions
+
+- This code, view and documentation change requires the project owner's approval for the specific commit.

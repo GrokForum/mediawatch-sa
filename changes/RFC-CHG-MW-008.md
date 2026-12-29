@@ -178,3 +178,11 @@ Rollback for this follow-up: `90c06534a0c8a2accf113c9418e5016c0d52904a`.
 ## Additional changes 4 (21 Nov 2026)
 
 Locks the scorecard badge text (`provisional`, `findings only`, `score`) and the n-threshold note with a unit test. Rollback: `b0973f3610a7612d6ecd58693440ac130110ec0e`.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.
+- CHG-MW-007 wording was merged forward at `b34c700`.
+- The collector corrections were built on the rebuilt CHG-MW-008 commit `4948167836d45e6fd2e0d5add4c7db935d44a15c` and the forward merge of the CHG-MW-003 to CHG-MW-005 changes.
+- The CHG-MW-003 branch commit recorded in the status log at that time was `3ea260f`.
+- Pushing, opening a pull request, merging to `main` or deploying requires the project owner's approval for the specific commit.

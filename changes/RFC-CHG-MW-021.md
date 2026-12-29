@@ -59,3 +59,7 @@ MediaWatch is published from this repository by GitHub Pages; there is no separa
 Third-party code and data: no vendored third-party code under a licence that conflicts with AGPL-3.0 was found in the tracked tree. Python dependencies are used, not redistributed. Official and third-party source material keeps its own terms and is not relicensed.
 
 **Result:** No separate result was recorded in this document.
+
+## Recorded history and approval conditions
+
+- Merging changes files that GitHub Pages serves at the site root (`/LICENSE`, `/LICENSE-DATA`, `/COMMERCIAL.md`, `/README.md`), so merging requires the project owner's approval for the specific commit.

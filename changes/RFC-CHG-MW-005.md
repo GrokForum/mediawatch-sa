@@ -88,3 +88,8 @@ Pre-change SHA: `8294282db5e2e9774e89695e8b75e0e4c16a759b`. No Pages settings ch
 The `/privacy/` page was added to the live-check sample paths, together with the CHG-MW-003 and CHG-MW-004 changes. No other behaviour changed.
 
 Rollback for this follow-up: `34f81ae93c2fa87cbd580bbffd488366e0521683`.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.
+- Pull request [PR #6](https://github.com/GrokForum/mediawatch-sa/pull/6) included commit `e2da734271a17403385ad54f49f6c4b6c4bf71f1`.

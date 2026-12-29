@@ -93,3 +93,7 @@ Make a forward commit on dev/chg-mw-042-outlet-terms-decisions, or on a new bran
 - The method page and methodology describe this draft, not-for-profit research site and its licences consistently with COMMERCIAL.md.
 - The coverage page marks The Citizen and IOL as historical entries whose coded data is kept but which are no longer automatically collected. It also notes that Netwerk24 and Rapport are not automatically collected.
 - Collector logic is unchanged in this round.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit.

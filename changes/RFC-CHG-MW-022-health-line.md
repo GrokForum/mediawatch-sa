@@ -67,3 +67,7 @@ The Pages allowlist now names the exact path `_site/assets/health-line.js`. A gl
 The visible health line now reads "Data date:" plus the calendar date (for example "Data date: 20 November 2026"), with no clock time, because the source value is a date only. The `<time datetime>` attribute is that same date (`YYYY-MM-DD`), not midnight SAST.
 
 Amber cannot trigger while the refresh cadence is unset. That is a known item, not fixed here.
+
+## Recorded history and approval conditions
+
+- Merging and any later publication of the generated site each require the project owner's approval for the specific commit.

@@ -161,3 +161,8 @@ Low. The register is documentation with a structure test. The live statuses are 
 ## Rollback
 
 Before merge: drop the branch `dev/chg-mw-019-source-expansion`, or revert its commits. After merge: revert the merge (or squash) commit on `main`. Either restores the tree at rollback base `08e618f8371ea250bc93f5a4984a83f25dd742b1`. Never on `main`.
+
+## Recorded history and approval conditions
+
+- Pushing requires the project owner's approval for the specific commit. Merging to `main` publishes the site through GitHub Pages and requires the project owner's approval for the specific commit, covering both the merge and the deployment.
+- This record does not itself authorise publishing, merging or deploying.

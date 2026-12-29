@@ -64,3 +64,7 @@ Implementing this beyond the Basson findings, an automated link checker, third-p
 1. Is `altered` wanted now, or only `unavailable`?
 2. Should a finding with `unavailable` and no local record be hidden from the built site until checked, or shown with a "not preserved" note?
 3. How often should the register recheck sources, and who runs it?
+
+## Recorded history and approval conditions
+
+- Adopting this proposal requires the project owner's approval.

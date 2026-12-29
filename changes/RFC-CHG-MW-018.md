@@ -186,3 +186,7 @@ Unrelated dead code, CHG-MW-015 parked-outlets work, findings, DRAFT / pilot wor
 ## Pages / Jekyll exposure (checked 29 Nov 2026)
 
 mediawatch-sa is the GitHub Pages source (legacy Jekyll). `_config.yml` already excludes `data/`, `docs/`, `changes/`, `scripts/`, `tests/`, `plan.md`, and `README.md`. There is no `.nojekyll`. This RFC file is `changes/RFC-CHG-MW-018.md` and is already covered by `changes/`. `docs/STATUS.md` is already covered by `docs/`. No `_config.yml` change in this change.
+
+## Recorded history and approval conditions
+
+- Placing the pixel or the visible counter on the live site requires a deployment plan and the project owner's written approval. Each go-live decision requires the project owner's approval.

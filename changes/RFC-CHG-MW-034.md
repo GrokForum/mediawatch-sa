@@ -77,3 +77,8 @@ Public figures are named in their public role only. No private person, victim, s
 ## Newsday headline and privacy checks
 
 The proposed Newsday headline finding was removed, the page was recorded as coded clean, and every scorecard place affected by it was restored. Private-name checks were extended to cover sensitive items from this week; the private lists are not committed.
+
+## Recorded history and approval conditions
+
+- The version at `c1533a8` contained a proposed Newsday headline finding. A later forward commit removed that finding, recorded the page as coded clean, and restored every scorecard place that had changed because of it to its `origin/main` state.
+- Pushing, opening a pull request, merging and deploying each require the project owner's approval for the specific commit.

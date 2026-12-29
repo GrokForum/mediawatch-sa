@@ -105,3 +105,7 @@ No private person or child is named in any new text. **0 headlines withheld** in
 ## Rollback
 
 Git is the rollback: leave `dev/chg-mw-037-weekly-cadence` unmerged, or revert its merge commit on `main`. Rollback base: `7e364897731a4b68e498d1424509bb28bd811ede`.
+
+## Recorded history and approval conditions
+
+- The attribution corrected in `changes/RFC-CHG-MW-033.md` was the one recorded in `da07ef8`.

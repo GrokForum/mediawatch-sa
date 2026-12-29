@@ -78,3 +78,8 @@ Before merge: drop the branch `dev/chg-mw-014-eoe-notice`, or revert the commit(
 ## Dependency
 
 RFC-CHG-MW-013 must already be on `main`, or this change (which includes 013) must be merged as a whole.
+
+## Recorded history and approval conditions
+
+- Merging to `main` publishes the site through GitHub Pages and requires the project owner's approval for the specific commit, covering both the merge and the deployment.
+- This branch was based on RFC-CHG-MW-013, which had to be merged first or together with this change.

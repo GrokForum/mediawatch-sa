@@ -10,14 +10,14 @@
 
 ## Initial method defaults (5 Nov 2026)
 
-Marked **Initial method default, 5 Nov 2026** wherever they lock a choice:
+Marked **Initial method default, 5 Nov 2026 (the project owner may change this)** wherever they lock a choice:
 
-1. **Scale:** −2…+2 per actor, with the driver weights in §3. — *Initial method default, 5 Nov 2026*
-2. **Sample sizes:** *n* ≥ 10 findings for a publication×actor score; 5–9 = provisional; under 5 = findings only, no score. — *Initial method default, 5 Nov 2026*
-3. **Reposts:** a repost is its **own amplification finding** against the person who reposted, linked to the original via `repost_of_post_id`. It **adds no weight to the original**. — *Initial method default, 5 Nov 2026*
-4. **AfriMAGA tagging:** tag AfriForum/Solidarity cluster only when context shows who is meant (e.g. AGOA, Washington memo, named delegation). Set `target_inferred=true` and quote the context line. If context does not show it, actor = `unspecified (AfriMAGA)`. — *Initial method default, 5 Nov 2026*
-5. **City Press:** keep archive through **10 May 2026**, status `ceased print`; counts in the May–Oct window for dates ≤ 10 May. — *Initial method default, 5 Nov 2026*
-6. **First names:** keep first names **exactly as quoted**; never match them to real people. — *Initial method default, 5 Nov 2026*
+1. **Scale:** −2…+2 per actor, with the driver weights in §3. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+2. **Sample sizes:** *n* ≥ 10 findings for a publication×actor score; 5–9 = provisional; under 5 = findings only, no score. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+3. **Reposts:** a repost is its **own amplification finding** against the person who reposted, linked to the original via `repost_of_post_id`. It **adds no weight to the original**. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+4. **AfriMAGA tagging:** tag AfriForum/Solidarity cluster only when context shows who is meant (e.g. AGOA, Washington memo, named delegation). Set `target_inferred=true` and quote the context line. If context does not show it, actor = `unspecified (AfriMAGA)`. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+5. **City Press:** keep archive through **10 May 2026**, status `ceased print`; counts in the May–Oct window for dates ≤ 10 May. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
+6. **First names:** keep first names **exactly as quoted**; never match them to real people. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
 
 
 
@@ -195,7 +195,7 @@ person_actor_score = mean(article_actor_score ∪ post_actor_score)
 ```
 
 Weight articles and public posts equally in v0.1 (owner may later weight articles higher).  
-A **repost** is a separate `public_posts` row linked via `repost_of_post_id`. It is coded as its **own amplification finding** against the **reposter** (same drivers/actors as warranted by the amplified text). It **adds no weight to the original** author's score. — *Initial method default, 5 Nov 2026*
+A **repost** is a separate `public_posts` row linked via `repost_of_post_id`. It is coded as its **own amplification finding** against the **reposter** (same drivers/actors as warranted by the amplified text). It **adds no weight to the original** author's score. — *Initial method default, 5 Nov 2026 (the project owner may change this)*
 
 ### 6.3 Publication score (per actor)
 
@@ -213,7 +213,7 @@ Alternative (owner decision): mean of article-level means (prevents one mega-thr
 | Provisional | 5 ≤ *n* < 10 | Show provisional score + *n* |
 | Full score (−2…+2 + CI) | *n* ≥ 10 | Public score |
 
-*Initial method default, 5 Nov 2026*
+*Initial method default, 5 Nov 2026 (the project owner may change this)*
 
 Person-level scores: same thresholds on that person's findings for the actor.
 

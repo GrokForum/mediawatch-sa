@@ -165,3 +165,8 @@ A third catch-up commit on this change (does not amend). Rollback of **only** th
 
 
 ---
+
+## Recorded history and approval conditions
+
+- On 15 Nov 2026 at 20:50 SAST, commit `f74158a9fbe9d5a8b864895d668c567525c10164` was published in draft [PR #1](https://github.com/GrokForum/mediawatch-sa/pull/1). At that time nothing had been merged to `main`.
+- Later pushes required the project owner's approval for the specific commit. Approval of the specific commit is also required before production deployment.

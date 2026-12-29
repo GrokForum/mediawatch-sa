@@ -67,3 +67,7 @@ Recorded on 27 Nov 2026 (Africa/Johannesburg), pytest 9.2.0:
 ## Rollback
 
 Before merge: drop the branch `dev/chg-mw-sec-deps-2026-11`, or revert the commit(s) on it. After merge: revert the merge commit. Either restores `pytest==8.3.4` on top of `5ae6eb3d8a7c089e6b478fc8bfb7149e73cfa30f`. Never on `main`.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.

@@ -104,3 +104,8 @@ Pre-change SHA: `8294282db5e2e9774e89695e8b75e0e4c16a759b`. No Pages settings ch
 Manifest tests no longer treat the builder's own `sha256_file` helper as an oracle: each input digest is checked against `hashlib.sha256` of the file bytes and must be 64 lowercase hex characters. The manifest `build.git_sha` must be a 40-character lowercase hex git object name; a short sha or the fallback `unknown` does not pass.
 
 Rollback for this follow-up: the merge commit that brought in the CHG-MW-003 cross-host redirect fix (`0964084e03de004383ad1f3ff88e0b682536e1dd` at the time of writing; `git log` on this change).
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.
+- Pull request [PR #5](https://github.com/GrokForum/mediawatch-sa/pull/5) included commit `79f1ba61aac02607388b14da20685e0591054464`.

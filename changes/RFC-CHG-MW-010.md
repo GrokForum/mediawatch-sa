@@ -140,3 +140,9 @@ The `fetch_draw.main` fail-closed test now points `load_private_name_terms` at t
 ## Conditions for phase-2 scores
 
 Phase-2 scores were not to be published until the project owner approved publication after assessing the pilot.
+
+## Recorded history and approval conditions
+
+- The branch included a forward merge of `origin/main` at `14f60a7c1ee925811ae9106398df6cf45c5b4f2a` on 25 Nov 2026.
+- Pushing, opening a pull request, merging to `main` or deploying requires the project owner's approval for the specific commit.
+- Publishing scores for the second sample required separate approval from the project owner after assessing the initial sample.

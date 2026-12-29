@@ -177,3 +177,8 @@ Git. Before implementation: delete the branch or do not merge it. After an imple
 This proposal does not itself authorise implementation. Implementation needs the project owner’s approval naming this RFC and the chosen option (A or B).
 
 Outcome (to be filled by the implementation): SUCCEEDED / FAILED.
+
+## Recorded history and approval conditions
+
+- This record does not itself authorise publishing, merging or deploying.
+- Any implementation, merge or publication requires a separate pull request and the project owner's written approval for the specific commit. Approval of something else, or silence, is not approval.

@@ -113,7 +113,7 @@ The 22 outlets already in `data/publications.csv` are **grandfathered**: this RF
 
 Summary: all 22 now pass at least one test. Thirteen already passed on free evidence (News24, Netwerk24, IOL, Daily Maverick, TimesLive, Sunday Times, Mail & Guardian, Business Day, eNCA, SABC News, The Citizen, Sowetan, Newzroom Afrika). Mail & Guardian passes only on R3, and Newzroom Afrika's R2 status in its own name is Not established. The other nine (City Press, Rapport, Maroela Media, Moneyweb, GroundUp, BizNews, Daily Investor, EWN, Newsday) are named under R4 and therefore pass. None is dropped.
 
-**Sub-decision L, closed 29 Nov 2026.** The owner first decided on 28 Nov 2026; that wording was reversed and closed on 29 Nov 2026. In the owner's words (29 Nov 2026): "Keep all 9, name them under R4, drop the removal change." Result: keep all 22; the nine are owner-named under R4 (decision dated 28 Nov 2026, reversed and closed 29 Nov 2026). A removal change, RFC-CHG-MW-015, was started after the 28 Nov wording; it was dropped and not implemented. The close of L is recorded in RFC-CHG-MW-016.
+**Sub-decision L, closed 29 Nov 2026.** The owner first decided on 28 Nov 2026; that wording was reversed and closed on 29 Nov 2026. In the owner's words (29 Nov 2026): "Keep all 9, name them under R4, drop the removal change." Result: keep all 22; the nine are owner-named under R4 (decision dated 28 Nov 2026, reversed and closed 29 Nov 2026). A removal change, RFC-CHG-MW-015, was started after the 28 Nov wording; it was dropped and not implemented; it is kept as a record on `dev/chg-mw-015-park-outlets` at `2b5173880437a830beb4794bc10dd210080f161c`. The close of L is recorded in RFC-CHG-MW-016.
 
 ### Outlets this phase would add (new to the register), run through the same tests
 
@@ -311,3 +311,7 @@ Delete the branch `dev/chg-mw-012-ombud-findings`. Base remains `ddb7e4debb2e528
 ## Later implementation
 
 Any later implementation requires a separate decision by the project owner.
+
+## Recorded history and approval conditions
+
+- This proposal was opened as draft [PR #13](https://github.com/GrokForum/mediawatch-sa/pull/13). Pushing a later commit or merging requires the project owner's approval for the specific commit. Any later implementation requires separate approval from the project owner.

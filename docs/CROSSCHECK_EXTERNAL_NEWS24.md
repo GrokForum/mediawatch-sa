@@ -1,7 +1,7 @@
 # Cross-check: external News24 bias meter vs MediaWatch SA pilot
 
 **Date:** 5 Nov 2026 (Africa/Johannesburg)  
-**Seed:** Private external comparison (reference only)  
+**Seed:** Private external comparison (reference only). The comparison dataset is kept privately outside the repository and must not be deleted.  
 **Constraint:** draft only. The external comparison’s lean/Ground News labels are **not** imported into primary scores **or** into the secondary lean meter. Secondary lean (if shown) is derived only from MediaWatch primary findings × `data/actor_axis_map.csv` — see `docs/LEFT_RIGHT_METHOD.md`.
 
 ## Mapping outcome
@@ -30,7 +30,7 @@
 
 - **The external comparison’s Ground News–style lean scale as an input.** Not imported into primary findings and **not** used as lean inputs for the secondary meter. Owner later approved a *separate* secondary left/right view (`docs/LEFT_RIGHT_METHOD.md`) derived only from our FOR/AGAINST findings × published `actor_axis_map.csv` — that is not the external comparison’s meter.
 - **Treating subject lists as findings.** Naming Cowan/Basson/du Toit is a research tip, not evidence.
-- **Source material:** retained privately; reference-only.
+- **Source material:** retained privately; reference-only. The comparison dataset is kept privately outside the repository and must not be deleted.
 
 ## Coverage gap (identified by the external comparison)
 

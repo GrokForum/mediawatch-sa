@@ -95,3 +95,7 @@ On dev/chg-mw-040-method-flag-flip, or after merge on a new branch from main, ma
 - **RFC wording test.** tests/test_content_safeguards_040.py checks the superseding wording in section 2.
 
 Files added or changed by these fixes, in addition to those in section 5: data/collectors.json, scripts/fetch_draw.py, tests/test_publications_view.py, tests/test_content_safeguards_040.py and tests/fixtures/free_portion_hidden_paywalled_paragraphs.html.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit.

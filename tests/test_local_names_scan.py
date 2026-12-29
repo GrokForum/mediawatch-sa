@@ -72,7 +72,7 @@ def test_view_scan_ignores_hrefs_but_not_link_text():
 
 
 def test_locator_is_only_a_whole_url_or_path(tmp_path):
-    """A cell that starts with a URL but goes on is our own text."""
+    """Since commit 48f2dc1: a cell that starts with a URL but goes on is our own text."""
     assert vps.is_locator("https://x.example/a")
     assert vps.is_locator("  http://x.example/a  ")
     assert vps.is_locator("fetched_articles/neutral_random_v1/a.txt")

@@ -268,3 +268,9 @@ Also: places stay at town or police-station level, convicted people may be named
 ## Rollback
 
 Delete the CHG-MW-030c branch. If it is ever merged, revert the squash commit. The base for rollback is `02d996600689c5468b7a66ec184044b865f8d208`, or `a7374f8274b7893b52d99474974f4f850214cd90` as merged forward.
+
+## Recorded history and approval conditions
+
+- The first branch was `dev/chg-mw-030-data-run-2026-11-20-to-12-10`, created from `origin/main` at `02d996600689c5468b7a66ec184044b865f8d208`. `origin/main` later moved to `a7374f8274b7893b52d99474974f4f850214cd90` (CHG-MW-027b), which was merged forward into this branch.
+- Pushing, opening a pull request, merging or deploying requires the project owner's approval for the specific commit. Merging, marking the pull request ready or deploying required a separate approval for the specific commit.
+- CHG-MW-030c was a forward commit on `48f2dc1`, with additional privacy checks.

@@ -77,3 +77,8 @@ Delete the branch `dev/chg-mw-011-politicsweb`. Base remains `14f60a7c1ee925811a
 ## Later implementation
 
 Implementation (collector and `outlet_type` field) requires a later, separate change.
+
+## Recorded history and approval conditions
+
+- The branch was created from `origin/main` at `1dcd5b7fcac0cd76d19f80d6b6ecead464cc5014` and then forward-merged `origin/main` at `14f60a7c1ee925811ae9106398df6cf45c5b4f2a` on 27 Nov 2026.
+- Pushing, opening a pull request, merging or deploying requires the project owner's approval for the specific commit.

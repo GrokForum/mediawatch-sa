@@ -103,13 +103,13 @@ Pilot build: **160 pages, 81 findings rendered** (News24 39, Daily Investor 19, 
 - *n* counts the findings that enter the mean: `bias`, `borderline` and `control` rows. `accountability_exempt` rows are shown for audit but not counted (§8b). Excluded paywalled findings are neither shown nor counted.
 - Thresholds: *n* ≥ 10 shows the score; 5–9 shows it with a **provisional** badge; under 5 shows findings only (no number).
 - Person × actor scores drawn only from `keyword`-frame findings are suppressed (§8a rule 2) and marked so.
-- Every scorecard shows the sample-frame mix. `purposive` is labelled "judgement sample".
+- Every scorecard shows the sample-frame mix. `purposive` is labelled "judgement sample (provisional)".
 - Daily Investor and Newsday findings with unofficial driver names are rendered as recorded, with a visible "unofficial driver name" badge. They are **not** recoded. Scorecards show how many such findings each row contains.
 - **Secondary left/right meter:** not read by the generator (`lean_scores_draft.json` and `actor_axis_map.csv` are never opened) and not in the output. A test checks both. It stays hidden until the owner's approval.
 
 ### noindex
 
-Every page carries `<meta name="robots" content="noindex, nofollow">`, and `robots.txt` disallows everything, until a separate approval by the project owner.o index.
+Every page carries `<meta name="robots" content="noindex, nofollow">`, and `robots.txt` disallows everything, until the project owner separately approves indexing.
 
 ---
 
@@ -210,3 +210,8 @@ Private-name denylist test: `test_no_private_citizen_names` skips in CI by desig
 The junior City Power employee is not included in the output; internal notes are stripped from three steelmen at render; X user ids are not rendered. The live Jekyll exposure (fixed by INC-MW-001) and the private name in git history (removed by the 17 Nov rewrite) are recorded under "Seen, not touched".
 
 Owner decision (17 Nov 2026, 20:01 SAST): approved merging this change.
+
+## Recorded history and approval conditions
+
+- This branch was rebuilt on `main` `d1029af` after the second history rewrite on 17 Nov 2026.
+- Approval to merge is not approval to deploy the site or to enable indexing; each requires its own approval from the project owner.

@@ -92,3 +92,7 @@ Low to medium. This is one purposive finding plus an article row and docs. It wi
 ## Rollback
 
 Before merge: drop the branch `dev/chg-mw-017-twatterbaas-finding`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit on `main`. Either restores the tree at rollback base `83d76824917c9f046238615969749bd5f41e3660`. Never on `main`.
+
+## Recorded history and approval conditions
+
+- Pushing requires the project owner's approval for the specific commit. Merging to `main` publishes the site through GitHub Pages and requires the project owner's approval for the specific commit, covering both the merge and the deployment.

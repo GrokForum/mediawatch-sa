@@ -71,3 +71,7 @@ Recorded on 2 Dec 2026 (Africa/Johannesburg) in the RFC and the pull-request bod
 ## Rollback
 
 Before merge: drop the branch `dev/chg-mw-sec-02-csp-meta`, or revert the commit(s) on it. After merge: revert the merge (or squash) commit. Either restores `scripts/build_site.py` and `tests/test_site.py` on top of `83d76824917c9f046238615969749bd5f41e3660`. Never on `main`.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.

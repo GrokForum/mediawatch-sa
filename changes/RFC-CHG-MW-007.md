@@ -77,3 +77,8 @@ Or delete the branch `dev/chg-mw-007-police-wording`. If this RFC is later merge
 ## Owner decision
 
 Owner decision (20 Nov 2026): approved logging the error, monitoring it, and adding the same official-wording rule as the project's other registers.
+
+## Recorded history and approval conditions
+
+- Publishing requires the project owner's approval for the specific commit; merging or deploying also requires that approval.
+- This change was merged into `dev/chg-mw-008-collectors` at `be75ded` as part of [PR #7](https://github.com/GrokForum/mediawatch-sa/pull/7).

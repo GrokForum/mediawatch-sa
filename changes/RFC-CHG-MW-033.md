@@ -59,3 +59,8 @@ Left as they are: the dated historical records `changes/RFC-CHG-MW-002.md` and `
 9. `plan.md`: "Private citizens in stories stay unnamed (generic description)." now reads "Private people in stories are named only as the shared watch-site privacy rules allow (see the privacy page); otherwise a generic description."
 10. `tests/test_privacy_rules.py` now rebuilds the shared rules file from the builder's constant (heading line, blank line, then "1. " to "10. " plus each rule, with the trailing newline) and asserts its sha256 is `f6cde1ea89012d262997dcc350015ed3be709dc9c6bcbbdab8e1f24f19bda85c`, the approved file of 15 Dec 2026. The test's own copy of the ten rules is checked the same way. The test holds the heading and the hash only, and reads no file outside the repository.
 11. line 21 above says the test checks the draft banner on the privacy page, but it did not. `tests/test_privacy_rules.py` now asserts the draft banner (`<p class="draft"><strong>Draft preview (DEV).</strong>`) on `/privacy/`, so line 21 is accurate.
+
+## Recorded history and approval conditions
+
+- These changes corrected the attribution in `da07ef8` and made the pages consistent with the ten privacy rules.
+- Pushing, opening a pull request or merging requires the project owner's approval for the specific commit; merging to `main` deploys the generated site.
