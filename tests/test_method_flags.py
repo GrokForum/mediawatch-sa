@@ -120,7 +120,7 @@ def test_all_flags_false_withholds_scores_like_main(tmp_path, monkeypatch):
         assert st[pid] == "Scores held by the coverage gate"
         page = (out / "p" / pid / "index.html").read_text(encoding="utf-8")
         assert "<h2>Scores not published</h2>" in page
-        assert "Phase 2 (not yet past the coverage gate)" in page
+        assert "Second sample (not yet past the coverage gate)" in page
         assert "Scorecard by named actor" not in page
         assert 'class="score-row"' not in page
     dm = (out / "p" / "daily_maverick" / "index.html").read_text(encoding="utf-8")
@@ -171,7 +171,7 @@ def test_coverage_gate_flag(tmp_path, monkeypatch, enabled):
         assert _scores(writer, "person", 5) == []
         assert "coverage gate has been retired" not in coverage
         assert "coverage gate has been retired" not in method
-        assert "not yet past the phase-2 coverage gate" in coverage
+        assert "not yet past the second-sample coverage gate" in coverage
         assert "coverage gate remains in force" in method
         assert "Scores held by the coverage gate" in home
 

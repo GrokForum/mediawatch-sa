@@ -49,6 +49,9 @@ def test_built_site_has_only_public_wording(built):
     files = [p for p in sorted(built.rglob("*")) if p.is_file()]
     assert (built / "llms.txt").is_file()
     assert (built / "manifest.json").is_file()
+    assert {"trust/index.html", "trust/grocotts-mail/index.html", "trust/journal-news/index.html"} <= {
+        p.relative_to(built).as_posix() for p in files
+    }
     for path in files:
         rel = path.relative_to(built).as_posix()
         problems += report(rel + " (file name)", rel, names)
@@ -72,7 +75,8 @@ def test_all_tracked_files_have_only_public_wording():
     names = public_wording.local_agent_names()
     problems = []
     files = public_wording.repository_files()
-    assert {"README.md", "docs/METHODOLOGY.md", "scripts/build_site.py", "tests/test_site.py"} <= set(files)
+    assert {"README.md", "docs/METHODOLOGY.md", "scripts/build_site.py", "tests/test_site.py",
+            "scripts/trust_pages.py", "data/trust/outlets.csv", "data/trust/scores.csv"} <= set(files)
     tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0")) - {""}
     assert {f for f in tracked if (ROOT / f).exists()} <= set(files)
     for rel in files:
