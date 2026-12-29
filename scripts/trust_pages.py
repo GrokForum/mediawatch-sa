@@ -22,6 +22,7 @@ from __future__ import annotations
 import csv
 import html
 import re
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -126,6 +127,49 @@ def _iso_date(value: str) -> bool:
         return False
 
 
+_NOT_FOUND_WORDING = re.compile(
+    r"\b(?:not|never|n't)\s+(?:been\s+)?(?:found|located|discovered)\b"
+    r"|\b(?:not|n't|unable\s+to|failed\s+to)\s+(?:find|locate|discover)\b"
+    r"|\b(?:couldn|didn|can)['’]?t\s+(?:find|locate)\b"
+    r"|\b(?:found|find|finding|located)\s+(?:no|none|neither|nothing)\b"
+    r"|\b(?:no|none|neither|nothing)\b[^.!?;]*\b(?:found|located|discovered)\b"
+    r"|\b(?:does|do|did)\s+not\s+(?:show|mean|prove)\b"
+    r"|\bunknown\b",
+    re.I,
+)
+_ACTUAL_CORRECTIONS_ABSENCE = re.compile(
+    r"\b(?:had|has|have|having)\s+no\s+(?:published\s+)?corrections?\b"
+    r"|\b(?:made|makes|published|publishes|issued|issues)\s+no\s+corrections?\b"
+    r"|\bwithout\s+(?:a\s+|any\s+)?(?:published\s+)?corrections?\b"
+    r"|\b(?:did|does|had|has)\s+not\s+(?:have|had)\s+(?:a\s+|any\s+)?(?:published\s+)?corrections?\b"
+    r"|\b(?:never|did\s+not|has\s+not|had\s+not|does\s+not)\s+"
+    r"(?:make|made|publish|published|issue|issued)\s+(?:a\s+|any\s+)?corrections?\b"
+    r"|\b(?:never|has\s+never|had\s+never)\s+corrected\b"
+    r"|\bno\s+corrections?(?:\s+policy)?\s+(?:existed|exists|was\s+made|were\s+made|was\s+published|were\s+published)\b"
+    r"|\bcorrections?\s+policy\s+(?:did|does)\s+not\s+exist\b",
+    re.I,
+)
+
+
+def _check_corrections_zero(oid: str, fact: str) -> None:
+    """A zero for criterion 5 needs evidence of absence, not only a failed search."""
+    text = unicodedata.normalize("NFKC", html.unescape(fact))
+    text = re.sub("[\u200b\u200c\u200d\ufeff]", "", text).strip()
+    starts_unknown = bool(re.match(r"[\W_]*unknown\b", text, re.I))
+    clauses = [part.strip() for part in re.split(r"[.!?;,]|\b(?:but|however)\b", text, flags=re.I) if part.strip()]
+    # Keep the whole clause check: a failed search never establishes absence.
+    established = any(
+        _ACTUAL_CORRECTIONS_ABSENCE.search(part) and not _NOT_FOUND_WORDING.search(part)
+        for part in clauses
+    )
+    rests_on_search = bool(_NOT_FOUND_WORDING.search(text)) and not established
+    if starts_unknown or rests_on_search:
+        raise TrustDataError(
+            f"{oid} criterion 5: score 0 requires evidence that the outlet had no corrections policy "
+            "and made no corrections; record the score as unknown if neither was found"
+        )
+
+
 def load(outlets_file: Path = OUTLETS_FILE, scores_file: Path = SCORES_FILE):
     """Return (outlets, scores_by_outlet). Raises TrustDataError on invalid data."""
     outlets = _read(outlets_file)
@@ -167,6 +211,8 @@ def load(outlets_file: Path = OUTLETS_FILE, scores_file: Path = SCORES_FILE):
             raise TrustDataError(f"{oid} criterion {c}: score {score!r} not in 0, 1, 2, unknown")
         if not (r.get("fact") or "").strip():
             raise TrustDataError(f"{oid} criterion {c}: missing fact")
+        if c == 5 and score == "0":
+            _check_corrections_zero(oid, r["fact"])
         if not _https((r.get("source_url") or "").strip()):
             raise TrustDataError(f"{oid} criterion {c}: missing or non-https source_url")
         for key in ("source_url_2", "source_url_3"):

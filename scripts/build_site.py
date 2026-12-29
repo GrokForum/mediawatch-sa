@@ -95,7 +95,7 @@ FRAME_NOTES = {
     "external_seed": "re-verified outside seed",
     "purposive": "judgement sample, no pre-registered random rule (frame pending owner acceptance)",
     "replacement_after_locked": ("News24 v2 replacement tries after a locked draw: the earliest-sorted unused "
-                                 "page of the week, not a random pick (CHG-MW-030b); kept out of neutral_random"),
+                                 "page of the week, not a random pick; kept out of neutral_random"),
 }
 # METHODOLOGY 8a option (b): weight locked neutral_random highest.
 # legacy_neutral is not treated as the locked v1 frame.

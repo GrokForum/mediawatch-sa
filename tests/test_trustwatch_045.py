@@ -1,6 +1,7 @@
 """Tests for TrustWatch band labels, replies and rating presentation (CHG-MW-045)."""
 from __future__ import annotations
 
+import csv
 import html
 import json
 import re
@@ -202,3 +203,75 @@ def test_reader_facing_method_and_coverage_wording(site):
             raw = p.read_text(encoding="utf-8").lower()
             for phrase in ("chg-mw-008", "phase-2 coverage gate", "open owner decision"):
                 assert phrase not in raw, (p, phrase)
+
+
+
+@pytest.mark.parametrize("line,slug", [(6, "grocotts-mail"), (16, "journal-news")])
+def test_existing_unknown_corrections_rows_render_as_unknown(site, line, slug):
+    with (ROOT / "data/trust/scores.csv").open(encoding="utf-8", newline="") as fh:
+        data = list(csv.DictReader(fh))
+    row = data[line - 2]
+    assert (row["outlet_id"], row["criterion"], row["score"]) == (slug, "5", "unknown")
+    raw = (site / "trust" / slug / "index.html").read_text(encoding="utf-8")
+    rendered = re.search(r'<tr data-criterion="5" data-score="([^"]+)">(.*?)</tr>', raw, re.S)
+    assert rendered and rendered.group(1) == "unknown"
+    assert '<td class="trust-score">unknown</td>' in rendered.group(2)
+    assert normalise(row["fact"]) in normalise(rendered.group(2))
+    llms = (site / "llms.txt").read_text(encoding="utf-8")
+    assert f"- 5. Corrections practice: unknown. {row['fact']}" in llms
+
+
+@pytest.mark.parametrize("fact,allowed", [
+    ("Unknown: the outlet had no corrections policy and made no corrections.", False),
+    ("  unknown - see the website.", False),
+    ("A corrections policy was not found on the website on 29 December 2026.", False),
+    ("No corrections policy or correction notice was found on the website on 29 December 2026.", False),
+    ("We found no corrections policy. We did not find any corrections.", False),
+    ("The website was checked on 29 December 2026. No corrections were found.", False),
+    ("The editor confirmed that the outlet had no corrections policy and made no corrections as at 29 December 2026.", True),
+    ("The outlet's records show that it had no corrections policy and made no corrections as at 29 December 2026. No corrections notice was found on its website.", True),
+])
+def test_corrections_zero_requires_evidence_of_absence(tmp_path, fact, allowed):
+    with (ROOT / "data/trust/scores.csv").open(encoding="utf-8", newline="") as fh:
+        data = list(csv.DictReader(fh))
+    row = next(r for r in data if r["outlet_id"] == "journal-news" and r["criterion"] == "5")
+    row.update(score="0", fact=fact)
+    path = tmp_path / "scores.csv"
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(data[0]))
+        writer.writeheader()
+        writer.writerows(data)
+    outlets = ROOT / "data/trust/outlets.csv"
+    if allowed:
+        _, by = trust_pages.load(outlets, path)
+        assert by["journal-news"][5]["score"] == "0"
+    else:
+        with pytest.raises(trust_pages.TrustDataError, match="criterion 5.*score 0"):
+            trust_pages.load(outlets, path)
+
+
+def test_corrections_zero_on_existing_facts_fails_site_build(tmp_path, monkeypatch):
+    with (ROOT / "data/trust/scores.csv").open(encoding="utf-8", newline="") as fh:
+        data = list(csv.DictReader(fh))
+    row = next(r for r in data if r["outlet_id"] == "journal-news" and r["criterion"] == "5")
+    row["score"] = "0"
+    row["fact"] = row["fact"].removeprefix("Unknown: ")
+    path = tmp_path / "scores.csv"
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(data[0]))
+        writer.writeheader()
+        writer.writerows(data)
+    original = trust_pages.load
+    monkeypatch.setattr(trust_pages, "load", lambda: original(ROOT / "data/trust/outlets.csv", path))
+    with pytest.raises(build_site.BuildError, match="criterion 5.*score 0"):
+        build_site.build(tmp_path / "site")
+
+
+def test_removed_change_identifiers_are_absent_from_public_output(site):
+    for p in site.rglob("*"):
+        if p.is_file():
+            raw = p.read_text(encoding="utf-8")
+            assert "CHG-MW-030b" not in raw, p
+            assert "RFC-CHG-MW-002" not in raw, p
+    for rel in ("method/index.html", "p/news24/index.html"):
+        assert "not a random pick; kept out of neutral_random" in normalise((site / rel).read_text(encoding="utf-8")), rel
