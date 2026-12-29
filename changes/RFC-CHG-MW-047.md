@@ -8,6 +8,8 @@
 
 Add a pull-request check so that a failure in a clean build or test run is found before a change reaches `main`. This addresses problem PRB-WN-2026-002. GitHub Pages run [52471402487](https://github.com/GrokForum/mediawatch-sa/actions/runs/52471402487) for CHG-MW-040 (`a36a93439e88feac4370ebd3503a5d5f4cf5d673`) failed because three tests depended on the local-only private-names list, which continuous integration does not have. The deployment was skipped. CHG-MW-041 corrected those tests, and CHG-MW-042 brought the correction to `main`.
 
+Project owner rule, 29 December 2026: the project owner approved this change as a follow-up to incident INC-003: a pull-request check that runs the full build and tests from a clean checkout and never deploys.
+
 ## 2. Design
 
 `.github/workflows/pr-check.yml` runs on every pull request to `main`, with no path filter, and on `workflow_dispatch`. Its single job is named `pr-check / build-and-test`.
@@ -15,11 +17,13 @@ Add a pull-request check so that a failure in a clean build or test run is found
 The job:
 
 1. Checks out the code with the same pinned `actions/checkout` as `.github/workflows/pages.yml`, without persisting credentials.
-2. Fails if `tests/private_names.local.txt`, any other `*.local.*` file, or another gitignored local data directory is present.
+2. Fails if `tests/private_names.local.txt`, any other `*.local.*` file, any `*.env` file, any `private-evidence.txt` file, `drafts-local/`, `archive-walk/` or another local data directory is present.
 3. Installs Python 3.12 and the pinned packages from `requirements.txt`, as `pages.yml` does.
 4. Builds the full site with `python scripts/build_site.py --out _site`.
 5. Runs the full suite with `python -m pytest -q` and `CI=true`.
 6. Runs the same indexing and output file-type checks as `pages.yml`.
+
+The job stops after 20 minutes. A new run for the same pull request cancels the superseded run; manual runs are grouped by reference.
 
 Workflow and job permissions are `contents: read` only. The workflow has no Pages or id-token permission, deploys nothing and uploads no artifacts.
 

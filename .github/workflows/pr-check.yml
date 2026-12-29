@@ -10,10 +10,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     name: pr-check / build-and-test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     env:
@@ -30,7 +35,7 @@ jobs:
             echo "Unexpected local-only file: tests/private_names.local.txt"
             exit 1
           fi
-          found=$(find . -path ./.git -prune -o \( -name '*.local.*' -o -path ./seed -o -path ./data/fetched_articles -o -path './data/sampling/*candidates*' -o -path './data/sampling/*replacement_attempts*' \) -print)
+          found=$(find . -path ./.git -prune -o \( -name '*.local.*' -o -path ./seed -o -path ./data/fetched_articles -o -path './data/sampling/*candidates*' -o -path './data/sampling/*replacement_attempts*' -o -name '*.env' -o -path ./drafts-local -o -path ./archive-walk -o -name 'private-evidence.txt' \) -print)
           if [ -n "$found" ]; then
             echo "Unexpected local-only files in the checkout:"
             echo "$found"
