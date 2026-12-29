@@ -213,7 +213,11 @@ def test_eoe_notice_on_every_page(site):
         assert "Report errors to privacy@grokforum.site" in vis, p
         assert "confirmed errors will be retracted." in vis, p
         assert '<a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>; confirmed errors will be retracted.' in h, p
-        assert "updated weekly, normally on Monday mornings (SAST)." in vis, p
+        if p.relative_to(out).parts[0] == "trust":
+            assert "TrustWatch ratings are re-checked every 6 months." in vis, p
+            assert "updated weekly" not in vis.lower(), p
+        else:
+            assert "bias data is updated weekly, normally on monday mornings (sast)." in vis.lower(), p
         link = re.search(r'published on the <a href="((?:\.\./)*method/index.html)">Method</a> page', h)
         assert link, p
         target = (p.parent / link.group(1)).resolve()
@@ -711,7 +715,7 @@ def test_health_line_uses_data_date_not_build_clock(site):
     home = (out / "index.html").read_text(encoding="utf-8")
     assert f'data-refreshed="{man["data_refreshed_sast"]}"' in home
     assert 'data-cadence="weekly"' in home
-    assert "Updated weekly, normally on Monday mornings (SAST)." in home
+    assert "Bias data is updated weekly, normally on Monday mornings (SAST)." in home
     from datetime import date as date_cls
     day = date_cls.fromisoformat(man["data_date"])
     display = f"{day.day} {day.strftime('%B %Y')}"
@@ -742,7 +746,16 @@ def test_footer_build_stamp_and_manifest_link(site):
         h = text_of(p)
         assert 'class="build-stamp"' in h, p
         assert "Africa/Johannesburg" in h
-        assert f'data date {json.loads((out / "manifest.json").read_text(encoding="utf-8"))["data_date"]}' in h
+        stamp_date = json.loads((out / "manifest.json").read_text(encoding="utf-8"))["data_date"]
+        parts = p.relative_to(out).parts
+        if parts[0] == "trust":
+            import trust_pages as trust_mod
+            trust_outlets, trust_scores = trust_mod.load()
+            ids = None
+            if len(parts) == 3:
+                ids = {o["outlet_id"] for o in trust_outlets if o["slug"] == parts[1]}
+            stamp_date = trust_mod.checked_date(trust_scores, ids)
+        assert f'data date {stamp_date}' in h
         assert "manifest.json" in h
         assert '<meta name="robots" content="noindex, nofollow">' in h
 
@@ -1118,7 +1131,7 @@ def test_phase2_coverage_gate_is_retired_and_normal_thresholds_apply(approved_si
             assert "F-CIT-NRV1-01" in raw
             assert "F-CIT-NRV1-02" in raw
     cov = visible_text(text_of(out / "coverage" / "index.html"))
-    assert "coverage gate has been retired" in cov
+    assert "The earlier restriction on publishing scores for some outlets has ended" in cov
     assert "SABC News" in cov and "TLS" in cov
 
 
@@ -1184,7 +1197,7 @@ def test_rfc_009_actor_counts_match_site_rollup():
     assert "Cyril Ramaphosa n=2 findings-only" in rfc
 
 
-HEALTH_LINE_JS_SHA256 = "c6f4bb442300bef480324ae7d91abda27f39609b746d120737b80c367f4595a4"
+HEALTH_LINE_JS_SHA256 = "ba1cb11b73ed1d285520534cd0040ffcaf465cf7e31e70b2f980e3fc7f6d59a5"
 
 LIMITED_JS_BAN = (
     "fetch(",

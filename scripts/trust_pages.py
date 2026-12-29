@@ -40,7 +40,7 @@ CRITERIA = {
     2: ("Editor named and contactable", "A named editor plus a public editorial contact route."),
     3: ("Ethics and complaints route", "Press Council membership or subscriber listing, membership of the Association of Independent Publishers, or a published code with a complaints route."),
     4: ("Rulings record", "No upheld Press Council ruling in the last 24 months scores 2; an upheld ruling that was corrected scores 1; repeated upheld rulings score 0."),
-    5: ("Corrections practice", "A published corrections policy together with visible corrections scores 2; only one of the two scores 1."),
+    5: ("Corrections practice", "A published corrections policy together with visible corrections scores 2; only one of the two scores 1; if neither a corrections policy nor visible corrections were found, the score is 0."),
     6: ("Bylines", "Most news items carry a named byline."),
     7: ("News and opinion separated", "Opinion pieces and editorials are labelled."),
     8: ("Original reporting and sourcing", "Reports name sources, documents or meetings, and are not mainly rewrites."),
@@ -51,10 +51,10 @@ CRITERIA = {
 SCORE_WORDS = {"2": "2 (met)", "1": "1 (partly met)", "0": "0 (not met)", UNKNOWN: "unknown"}
 
 BANDS = (
-    (80, "high trust"),
-    (60, "generally trustworthy"),
-    (40, "mixed, use with corroboration"),
-    (0, "low trust"),
+    (80, "met most criteria checked"),
+    (60, "met many criteria checked"),
+    (40, "met some criteria checked"),
+    (0, "met few criteria checked"),
 )
 
 ADVICE_NOTE = (
@@ -276,6 +276,19 @@ def _sources_html(r: dict) -> str:
     return "<br>".join(links) + f'<br><span class="note">Checked {e(r["checked_on"])}</span>'
 
 
+def _fact_html(r: dict) -> str:
+    """Escape the fact, linking the named list directly beside the entry it lists."""
+    rendered = e(r["fact"])
+    name = "Press Council subscriber-member list"
+    url = "https://presscouncilsa.org.za/subscriber-members/"
+    rest = ' entry "The Journal Newspaper"'
+    sources = [(r.get(k) or "").strip() for k in ("source_url", "source_url_2", "source_url_3")]
+    if url in sources:
+        link = f'<a href="{e(url)}" rel="noopener noreferrer nofollow">{e(name)}</a>'
+        rendered = rendered.replace(e(name + rest), link + e(rest))
+    return rendered
+
+
 def reply_html(up: str) -> str:
     contact = f'<a href="mailto:{CONTACT}">{CONTACT}</a>'
     return (
@@ -313,9 +326,9 @@ def validate_tier(o: dict, rows: dict[int, dict]) -> str:
     transparent = all(rows[c]["score"] == "2" for c in (1, 2, 3))
     band = s["band"]
     if tier == "2":
-        allowed = band in ("high trust", "generally trustworthy") and transparent
+        allowed = band in ("met most criteria checked", "met many criteria checked") and transparent
     else:
-        allowed = (band == "generally trustworthy" and not transparent) or band == "mixed, use with corroboration"
+        allowed = (band == "met many criteria checked" and not transparent) or band == "met some criteria checked"
     if not allowed:
         raise TrustDataError(
             f"{oid}: tier proposal {proposal!r} is not allowed for the provisional band {band!r} "
@@ -349,10 +362,10 @@ def index_body(outlets, by_outlet, up="../") -> str:
         for c, (name, rule) in CRITERIA.items()
     )
     band_rows = (
-        "<tr><td>80\u2013100%</td><td>high trust (provisional)</td></tr>"
-        "<tr><td>60\u201379%</td><td>generally trustworthy (provisional)</td></tr>"
-        "<tr><td>40\u201359%</td><td>mixed, use with corroboration (provisional)</td></tr>"
-        "<tr><td>under 40%</td><td>low trust (provisional)</td></tr>"
+        "<tr><td>80\u2013100%</td><td>met most criteria checked (provisional)</td></tr>"
+        "<tr><td>60\u201379%</td><td>met many criteria checked (provisional)</td></tr>"
+        "<tr><td>40\u201359%</td><td>met some criteria checked (provisional)</td></tr>"
+        "<tr><td>under 40%</td><td>met few criteria checked (provisional)</td></tr>"
         "<tr><td>fewer than 6 criteria known</td><td>insufficient evidence (no provisional band)</td></tr>"
     )
     outlet_rows = []
@@ -389,10 +402,10 @@ def index_body(outlets, by_outlet, up="../") -> str:
 <table id="trust-bands"><thead><tr><th>Share of 20</th><th>Band (provisional)</th></tr></thead><tbody>{band_rows}</tbody></table>
 <p>A band describes how far the outlet met these criteria on the evidence checked. It is not a finding about the outlet's honesty or motives, and any provisional band is shown with the facts behind each score on the outlet page.</p>
 <h2>Tier proposals</h2>
-<p>A trust rating may lead to a proposal for the tier an outlet could have on a source list. Proposed mapping: a provisional band of high trust or generally trustworthy, with criteria 1 to 3 met, may be proposed for tier 2; generally trustworthy with gaps, or mixed, may be proposed for tier 3; low trust is not proposed. Tier 1 is reserved for primary and official sources, and a trust score never makes an outlet tier 1. A tier proposal is shown only when the provisional band is settled and the proposal matches this mapping.</p>
+<p>A trust rating may lead to a proposal for the tier an outlet could have on a source list. Proposed mapping: a provisional band of "met most criteria checked" or "met many criteria checked", with criteria 1 to 3 met, may be proposed for tier 2; "met many criteria checked" with gaps, or "met some criteria checked", may be proposed for tier 3; "met few criteria checked" is not proposed. Tier 1 is reserved for primary and official sources, and a trust score never makes an outlet tier 1. A tier proposal is shown only when the provisional band is settled and the proposal matches this mapping.</p>
 {advice_html()}
 <h2>Re-checks</h2>
-<p>Scores are re-checked every 6 months, and sooner after an upheld Press Council ruling, a change of owner or editor, or a correction request.</p>
+<p>TrustWatch ratings are re-checked every 6 months, and sooner after an upheld Press Council ruling, a change of owner or editor, or a correction request. Bias data is updated separately, weekly, normally on Monday mornings (SAST).</p>
 <h2>Privacy</h2>
 <p>TrustWatch records outlets and their editors in their public roles only. Private individuals are not named, and no personal contact details are published.</p>
 {reply_html(up)}"""
@@ -406,7 +419,7 @@ def outlet_body(o: dict, rows: dict[int, dict], up="../../") -> str:
         trs.append(
             f'<tr data-criterion="{c}" data-score="{e(r["score"])}"><td class="num">{c}</td>'
             f'<td>{e(name)}</td><td class="trust-score">{e(SCORE_WORDS[r["score"]])}</td>'
-            f'<td class="trust-fact">{e(r["fact"])}</td><td class="trust-source">{_sources_html(r)}</td></tr>'
+            f'<td class="trust-fact">{_fact_html(r)}</td><td class="trust-source">{_sources_html(r)}</td></tr>'
         )
     note = (o.get("advertising_note") or "").strip()
     return f"""<h1>{e(o["name"])}: trust rating</h1>
@@ -431,7 +444,7 @@ def method_section_html() -> str:
         '2, 1 or 0, or is marked unknown when the evidence is missing; unknown is never counted as 0. Every score '
         'states its fact and links a dated source. Totals and bands are provisional until these first ratings are calibrated. '
         'Tier proposals are advice only and do not add an outlet to any source list. TrustWatch does not change '
-        'any MediaWatch bias score.</p>'
+        'any MediaWatch bias score. Bias data is updated weekly, normally on Monday mornings (SAST); TrustWatch ratings are re-checked every 6 months.</p>'
     )
 
 

@@ -7,7 +7,9 @@ from zoneinfo import ZoneInfo
 
 SAST = ZoneInfo("Africa/Johannesburg")
 CADENCE = "weekly"
-EXPECTED_TEXT = "Updated weekly, normally on Monday mornings (SAST)."
+EXPECTED_TEXT = "Bias data is updated weekly, normally on Monday mornings (SAST)."
+TRUST_CADENCE = "six-monthly"
+TRUST_EXPECTED_TEXT = "TrustWatch ratings are re-checked every 6 months."
 STALE_NOTE = "This is past the expected refresh."
 SCRIPT_SRC = "assets/health-line.js"  # rewritten per page depth in build_site
 LABEL = "Data date:"

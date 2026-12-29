@@ -161,8 +161,8 @@ def test_coverage_gate_flag(tmp_path, monkeypatch, enabled):
             rows = _scores(path, level, 5)
             assert rows and any(r["flag"] == "provisional" and r["score"] != "" for r in rows)
             assert "Scores not published" not in path.read_text(encoding="utf-8")
-        assert "coverage gate has been retired" in coverage
-        assert "coverage gate has been retired" in method
+        assert "The earlier restriction on publishing scores for some outlets has ended" in coverage
+        assert "ended on 29 Dec 2026" in method
         assert "Scores held by the coverage gate" not in home
     else:
         assert st["daily_maverick"] == "Scores held by the coverage gate"
@@ -171,8 +171,8 @@ def test_coverage_gate_flag(tmp_path, monkeypatch, enabled):
         assert _scores(writer, "person", 5) == []
         assert "coverage gate has been retired" not in coverage
         assert "coverage gate has been retired" not in method
-        assert "not yet past the phase-2 coverage gate" in coverage
-        assert "coverage gate remains in force" in method
+        assert "Scores for Daily Maverick, GroundUp and The Citizen are still withheld" in coverage
+        assert "restriction on publishing scores remains in force" in method
         assert "Scores held by the coverage gate" in home
 
 

@@ -48,6 +48,14 @@
     if (cadence === "nightly") {
       return new Date(refreshed.getTime() + DAY_MS + graceMs);
     }
+    if (cadence === "six-monthly") {
+      var start = sastParts(refreshed);
+      var month = start.month + 6;
+      var year = start.year + Math.floor(month / 12);
+      month = month % 12;
+      var lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+      return new Date(fromSast(year, month, Math.min(start.day, lastDay), 0, 0).getTime() + graceMs);
+    }
     if (cadence === "weekly") {
       return new Date(refreshed.getTime() + 7 * DAY_MS + graceMs);
     }
@@ -76,7 +84,7 @@
     el.classList.remove("health-line--stale", "health-line--ok");
     if (isStale(refreshed, cadence, dueHour, graceHours, now)) {
       el.classList.add("health-line--stale");
-    } else if (cadence === "nightly" || cadence === "weekday-daily" || cadence === "weekly") {
+    } else if (cadence === "nightly" || cadence === "weekday-daily" || cadence === "weekly" || cadence === "six-monthly") {
       el.classList.add("health-line--ok");
     }
   }
