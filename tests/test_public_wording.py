@@ -227,12 +227,19 @@ def test_site_with_inserted_name_fails_without_local_list(synthetic_hashes, tmp_
     site.mkdir()
     (site / "llms.txt").write_text("", encoding="utf-8")
     (site / "manifest.json").write_text("{}", encoding="utf-8")
-    page = site / "index.html"
-    page.write_text("<p>Public information.</p>", encoding="utf-8")
+    pages = [site / "index.html"] + [
+        site / "trust" / part
+        for part in ("index.html", "grocotts-mail/index.html", "journal-news/index.html")
+    ]
+    for page in pages:
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text("<p>Public information.</p>", encoding="utf-8")
     test_built_site_has_only_public_wording(site)
-    page.write_text("<p>Public information from ExampleAgent.</p>", encoding="utf-8")
-    with pytest.raises(AssertionError, match="name withheld"):
-        test_built_site_has_only_public_wording(site)
+    for page in pages:
+        page.write_text("<p>Public information from ExampleAgent.</p>", encoding="utf-8")
+        with pytest.raises(AssertionError, match="name withheld"):
+            test_built_site_has_only_public_wording(site)
+        page.write_text("<p>Public information.</p>", encoding="utf-8")
     assert public_wording.repository_find("docs/STATUS.md", "ExampleAgent", synthetic_hashes)
     assert public_wording.repository_find(
         "scripts/public_wording_patterns.json", "ExampleAgent", synthetic_hashes

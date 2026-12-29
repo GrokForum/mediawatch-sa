@@ -1661,7 +1661,7 @@ def build(out_dir):
     if flags["coverage_gate_retired"]:
         coverage_gate_text_method = "The earlier second-sample coverage gate has been retired (approved 29 Dec 2026). Every outlet with coded data uses these thresholds, which are unchanged."
     else:
-        coverage_gate_text_method = "The coverage gate for the second sample remains in force: Daily Maverick, GroundUp and The Citizen show findings, but their scores are not published until the project owner approves publication of the initial sample scores."
+        coverage_gate_text_method = "The second-sample coverage gate remains in force: Daily Maverick, GroundUp and The Citizen show findings, but their scores are not published until the project owner approves publication of the initial sample scores."
     method = f"""<h1>Method</h1>
 <h2>What is measured</h2>
 <p>Each finding answers one question: relative to a <strong>named actor</strong>, does this published line (or a public post by a named newsroom figure) work <strong>FOR</strong> or <strong>AGAINST</strong> that actor, and by which driver? Signed scores run from &minus;2 to +2 per actor.</p>
