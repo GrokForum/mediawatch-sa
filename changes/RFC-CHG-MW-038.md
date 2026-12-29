@@ -165,3 +165,7 @@ Rollback is git. Revert the change commit on the branch, or, after a merge, reve
 ## Result
 
 Pending review.
+
+## Review fix (attestation)
+
+The first review found that the committed view-scan attestation did not match the committed tree, so the attestation test (and the deploy workflow's test step) would have failed. The privacy scan itself was clean (0 hits). The attestation was regenerated as the last step. Note: the attestation's local private-name term count is now 49 (previously 50), matching the current local lists; no published text depends on that count.
