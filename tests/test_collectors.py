@@ -772,9 +772,7 @@ def _run_fetch_draw(tmp_path, monkeypatch, pages):
     data.mkdir(exist_ok=True)
     (data / "collectors.json").write_bytes((ROOT / "data" / "collectors.json").read_bytes())
     # These helper runs exercise the free-portion safety guard with the new outlets active.
-    (data / "method_flags.json").write_text(json.dumps({
-        "collector_expansion_active": True, "free_portion_sampling_active": True,
-    }), encoding="utf-8")
+    (data / "method_flags.json").write_bytes((ROOT / "data" / "method_flags.json").read_bytes())
     monkeypatch.setattr(fetch_draw, "DATA", data)
     rule = tmp_path / "rule.json"
     rule.write_text(json.dumps({

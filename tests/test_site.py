@@ -676,11 +676,21 @@ def test_manifest_json_present_and_valid(site):
     assert counts["items"] == stats["items"]
     assert counts["writers"] == stats["writers"]
     assert counts["publications"] == 8
-    # Default data/method_flags.json keeps the behaviour on main: 22 registered outlets,
-    # 6 collector outlets and 3 outlets behind the coverage gate.
-    assert counts["registered_publications"] == 22
-    assert counts["collector_outlets"] == 6
-    assert counts["phase2_publications"] == 3
+    # CHG-MW-040: all five approved flags are on: 26 registered outlets,
+    # 19 collector outlets and no outlet behind the coverage gate.
+    assert counts["registered_publications"] == 26
+    assert counts["collector_outlets"] == 19
+    assert counts["phase2_publications"] == 0
+    assert set(doc["method_flags"]) == {
+        "coverage_gate_retired", "status_split", "new_register_entries_active",
+        "collector_expansion_active", "free_portion_sampling_active",
+    }
+    assert all(value is True for value in doc["method_flags"].values())
+    assert len(doc["register"]) == counts["registered_publications"]
+    assert {p["id"] for p in doc["register"]} >= {
+        "the_south_african", "briefly_news", "daily_dispatch", "politicsweb",
+    }
+    assert sum(1 for p in doc["register"] if p["in_collector"]) == counts["collector_outlets"]
     paths = [i["path"] for i in doc["inputs"]]
     assert paths == list(build_site.MANIFEST_INPUTS)
     for item in doc["inputs"]:

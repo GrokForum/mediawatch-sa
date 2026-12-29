@@ -1,8 +1,8 @@
 {
-  "note": "CHG-MW-039 pending changes. Each flag defaults to false, which keeps the behaviour on main. A flag may be set to true only after the owner's explicit GO naming that item, passed through the project manager. The fetcher always enforces free-portion-only storage for outlets configured with visible_scope free_portion, whatever these flags say.",
-  "coverage_gate_retired": false,
-  "status_split": false,
-  "new_register_entries_active": false,
-  "collector_expansion_active": false,
-  "free_portion_sampling_active": false
+  "note": "CHG-MW-040: the owner explicitly approved each of these five items by name on 29 Dec 2026 at 08:53 SAST, via the project manager. Setting a flag back to false restores the earlier behaviour for that item. Further changes to these flags need the owner's explicit GO naming the item. The fetcher always enforces free-portion-only storage for outlets configured with visible_scope free_portion, whatever these flags say. collector_expansion_active requires new_register_entries_active.",
+  "coverage_gate_retired": true,
+  "status_split": true,
+  "new_register_entries_active": true,
+  "collector_expansion_active": true,
+  "free_portion_sampling_active": true
 }
