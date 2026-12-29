@@ -1,0 +1,67 @@
+# RFC-CHG-MW-047: build and test pull requests from a fresh checkout.
+# This workflow only reads repository contents and never deploys.
+name: Pull request check
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: pr-check / build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that local-only files are absent
+        run: |
+          set -euo pipefail
+          if [ -e tests/private_names.local.txt ] || [ -L tests/private_names.local.txt ]; then
+            echo "Unexpected local-only file: tests/private_names.local.txt"
+            exit 1
+          fi
+          found=$(find . -path ./.git -prune -o \( -name '*.local.*' -o -path ./seed -o -path ./data/fetched_articles -o -path './data/sampling/*candidates*' -o -path './data/sampling/*replacement_attempts*' -o -name '*.env' -o -path ./drafts-local -o -path ./archive-walk -o -name 'private-evidence.txt' \) -print)
+          if [ -n "$found" ]; then
+            echo "Unexpected local-only files in the checkout:"
+            echo "$found"
+            exit 1
+          fi
+          echo "No local-only files found."
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/build_site.py --out _site
+      - run: python -m pytest -q
+        env:
+          CI: "true"
+      - name: Check no indexing
+        run: |
+          set -eu
+          printf 'User-agent: *\nDisallow: /\n' | cmp - _site/robots.txt
+          total=$(find _site -name '*.html' | wc -l)
+          tagged=$(grep -rl --include='*.html' '<meta name="robots" content="noindex, nofollow">' _site | wc -l)
+          echo "html=$total noindex=$tagged"
+          test "$total" -gt 0 && test "$total" -eq "$tagged"
+      - name: Check only allowed file types
+        run: |
+          set -eu
+          # html, css, robots.txt, manifest.json (RFC-CHG-MW-004), assets/health-line.js (CHG-MW-022 health-line),
+          # and sitemap.xml and llms.txt at the site root (CHG-MW-035).
+          bad=$(find _site ! -type d \( ! -type f -o \( ! -name '*.html' ! -name '*.css' ! -path '_site/robots.txt' ! -path '_site/manifest.json' ! -path '_site/assets/health-line.js' ! -path '_site/sitemap.xml' ! -path '_site/llms.txt' \) \))
+          if [ -n "$bad" ]; then echo "Unexpected files in _site:"; echo "$bad"; exit 1; fi
