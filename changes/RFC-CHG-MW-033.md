@@ -37,9 +37,9 @@ Git: leave the branch unmerged, or, if it is ever merged, revert the merge commi
 
 Full `pytest -q` run: 211 passed, 11 skipped at the follow-up commit. The review kit against `origin/main` is CLEAN. The staged private-names denylist check passes and the pickaxe check over both local lists finds 0 hits. The local view-level private-names scan finds 0 hits and the attestation is current.
 
-## Review follow-up (privacy review FAIL of `da07ef8`)
+## Review follow-up (privacy reviewer FAIL and independent reviewer PASS_WITH_CONCERNS of `da07ef8`)
 
-The first commit added the ten rules beside two older sentences that contradicted them. A privacy review failed the change for that. This follow-up is one forward commit that reconciles the pages:
+The first commit added the ten rules beside two older sentences that contradicted them. The privacy reviewer returned FAIL and the independent reviewer returned PASS_WITH_CONCERNS on `da07ef8`. This follow-up reconciles the pages and addresses both reviews:
 
 1. **Privacy page, "What is not published".** The sentence "Private individuals who appear in a story are never named. They are described by role only (for example a municipal employee, or a spokesperson)." contradicted rules 2 and 5. It is replaced with the reviewer's text: "Private people who appear in a story are named only as the privacy rules below allow: for example, people convicted by a court (rule 2) and dead adults as the source names them (rule 5). Other private people are described by role, initials or a description such as "a man, 34"." The rules section follows lower on the page, so "below" is correct.
 2. **Method page, "Privacy" paragraph.** The sentence "Private individuals who appear in stories are described by role, never named." contradicted rules 2 and 5. The paragraph now reads: "Journalists, editors and public figures are named in their public role. Whether a private person may be named is set by the privacy rules below; where this page and those rules differ, the rules apply. See the privacy page." The rules section directly follows that paragraph, so "below" is correct.
@@ -47,7 +47,7 @@ The first commit added the ten rules beside two older sentences that contradicte
 4. **Tests.** `tests/test_site.py` no longer asserts a bare "never named" on the privacy page; it asserts the new sentence. `tests/test_privacy_rules.py` adds checks that "are never named" and "described by role, never named" appear on no built page outside the rules section (rule 4 itself says children are never named), that the privacy page carries the new sentence, and that on the method page the rules section comes after the sentence that says "below".
 5. **`tests/view_scan_attestation.json`** refreshed again by the local scan (0 hits).
 
-Files in this change: `scripts/build_site.py`, `tests/test_privacy_rules.py`, `tests/test_site.py`, `docs/METHODOLOGY.md`, `tests/view_scan_attestation.json`, `changes/RFC-CHG-MW-033.md`.
+Files in this change: `scripts/build_site.py`, `tests/test_privacy_rules.py`, `tests/test_site.py`, `docs/METHODOLOGY.md`, `plan.md`, `tests/view_scan_attestation.json`, `changes/RFC-CHG-MW-033.md`.
 
 Left as they are: the dated historical records `changes/RFC-CHG-MW-002.md` and `changes/RFC-CHG-MW-005.md` say private individuals are never named; they record earlier changes and are not published on the site. `docs/METHODOLOGY.md` line 54 ("described generically") is about scoring, not naming.
 

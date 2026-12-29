@@ -142,3 +142,14 @@ def test_builder_rules_rebuild_the_shared_rules_file():
 
 def test_expected_rules_in_this_file_rebuild_the_shared_rules_file():
     assert hashlib.sha256(rebuild_shared_rules_file(RULES)).hexdigest() == SHARED_RULES_SHA256
+
+
+@pytest.mark.parametrize("rel", ["privacy/index.html", "method/index.html"])
+def test_privacy_rule_interpretation_notes_present(built, rel):
+    """Owner 29 Dec 2026 interpretation notes for rules 1 and 4 appear without altering the ten rules."""
+    vis = html.unescape(re.sub(r"<[^>]+>", " ", (built / rel).read_text(encoding="utf-8")))
+    vis = re.sub(r"\s+", " ", vis)
+    assert 'Rule 1 ("officials"): means people in the public eye with public functions.' in vis
+    assert "Junior staff are not automatically named." in vis
+    assert "Rule 4 (children): items about children are handled tactfully." in vis
+    assert "A neutral heading with no child's name (or school) is allowed." in vis

@@ -252,3 +252,21 @@ def test_pages_workflow_allows_sitemap_and_llms():
     assert "! -path '_site/sitemap.xml'" in raw
     assert "! -path '_site/llms.txt'" in raw
     assert "! -name '*.xml'" not in raw and "! -name '*.txt'" not in raw
+
+
+def test_sitemap_xml_escapes_special_characters(tmp_path):
+    """sitemap_xml escapes XML-special characters in URL paths (CHG-MW-037)."""
+    import xml.etree.ElementTree as ET
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build_site
+
+    (tmp_path / "index.html").write_text("<html></html>", encoding="utf-8")
+    special = tmp_path / "p" / "a&b'c" / "index.html"
+    special.parent.mkdir(parents=True)
+    special.write_text("<html></html>", encoding="utf-8")
+
+    xml_text = build_site.sitemap_xml(tmp_path, "2026-12-29")
+    assert "&amp;" in xml_text
+    root = ET.fromstring(xml_text)
+    locs = [el.text for el in root.findall(f".//{{{build_site.SITEMAP_NS}}}loc")]
+    assert f"{build_site.SITE_URL}/p/a&b'c/" in locs

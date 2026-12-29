@@ -319,11 +319,21 @@ WATCH_PRIVACY_RULES = [
 ]
 
 
+WATCH_PRIVACY_INTERPRETATION_NOTES = (
+    'Rule 1 ("officials"): means people in the public eye with public functions. '
+    'A junior official may be named when the story is in the public interest, decided case by case '
+    'with the exact context and examples. Junior staff are not automatically named.',
+    'Rule 4 (children): items about children are handled tactfully. '
+    "A neutral heading with no child's name (or school) is allowed.",
+)
+
+
 def watch_privacy_rules_html():
     items = "".join(f"<li>{e(t)}</li>" for t in WATCH_PRIVACY_RULES)
+    notes = "".join(f'<p class="note">{e(n)}</p>' for n in WATCH_PRIVACY_INTERPRETATION_NOTES)
     return ('<section id="privacy-rules"><h2>Privacy rules</h2>'
             '<p>These rules apply on every Watch site:</p>'
-            f'<ol>{items}</ol></section>')
+            f'<ol>{items}</ol>{notes}</section>')
 
 
 def page(title, body, depth, crumbs=(), build_meta=None, counter=False):

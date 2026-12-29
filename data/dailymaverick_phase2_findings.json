@@ -1412,7 +1412,7 @@
       "iso_week": "2026-W52",
       "draw_index": 1,
       "visible_scope": "full_text",
-      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5). Timestamp note (CHG-MW-037): stored published_at_sast (2026-12-22T23:57:06+02:00) is later than fetch time, matching Daily Maverick's own datePublished metadata (2026-12-22T21:57:06.000Z) via the established Z-to-SAST conversion."
     },
     {
       "id": "A-DM-NRV5-2026W52-2",
@@ -1431,7 +1431,7 @@
       "iso_week": "2026-W52",
       "draw_index": 2,
       "visible_scope": "full_text",
-      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5)."
+      "note": "Coded in CHG-MW-036 under METHODOLOGY 0.5 from a free fetch of the neutral_random_v5 draw (algorithm_id neutral_random_v5). Timestamp note (CHG-MW-037): stored published_at_sast (2026-12-22T22:41:17+02:00) is later than fetch time, matching Daily Maverick's own datePublished metadata (2026-12-22T20:41:17.000Z) via the established Z-to-SAST conversion."
     }
   ],
   "public_posts": [],
@@ -1998,8 +1998,8 @@
       "steelman_for": "Daily Maverick carries an explicit 'Analysis' badge stating the piece includes the author's judgment and expertise, and J Brooks Spector is an experienced US-affairs columnist offering a year-ahead interpretive essay on American politics after the 2026 midterms.",
       "steelman_against": "Daily Maverick's own 'Analysis' disclosure distinguishes the format from Opinion by stating that 'it aims to be more objective', yet the opening paragraph speaks on behalf of 'the rest of us' and presents contested, pejorative characterisations ('appalling presidential policy choices, blatantly corrupt self-enrichment schemes') as settled fact rather than attributed argument, steering reader judgement against Trump / US government.",
       "evidence_notes": "Quote Proven in the free fetch of the 22 December 2026 Daily Maverick Analysis piece (neutral_random_v5 slot daily_maverick 2026-W52 #1). The corruption and policy characterisations are the author's unattributed assertions and are labelled Alleged.",
-      "weight": 1.0,
-      "signed_score": -1.0,
+      "weight": 1,
+      "signed_score": -1,
       "methodology_version": "0.5-draft",
       "coder": "mediawatch-sa-036",
       "created_at": "2026-12-22T22:15:00+02:00",
