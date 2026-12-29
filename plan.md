@@ -25,7 +25,7 @@ This file is the hub. Supporting artefacts:
 2. **Drivers per finding:** loaded labels (e.g. "AfriMAGA", "far-right"), one-sided sourcing, missing right of reply, omission, framing, headline vs body gap, factual errors and corrections.
 3. **Evidence:** every finding quotes the exact line and links the source URL. Steelman both sides.
 4. **Fact labels (only these five):** Proven, Established, Alleged, Disputed, Not established.
-5. **POPIA:** journalists and editors are public figures; published work and public posts may be named and quoted. No doxxing, no private details. Private citizens in stories stay unnamed (generic description).
+5. **POPIA:** journalists and editors are public figures; published work and public posts may be named and quoted. No doxxing, no private details. Private people in stories are named only as the shared watch-site privacy rules allow (see the privacy page); otherwise a generic description.
 6. **Never fabricate.** Quotes, URLs, bylines and dates must come from a real fetched source; otherwise omit or mark unverified.
 
 ---

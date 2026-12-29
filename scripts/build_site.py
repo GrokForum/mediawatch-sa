@@ -304,12 +304,46 @@ def slug(s):
     return re.sub(r"[^A-Za-z0-9_-]+", "-", str(s)).strip("-")
 
 
+# CHG-MW-033: shared watch-site privacy rules (owner GO t1311u, 15 Dec 2026), word for word.
+WATCH_PRIVACY_RULES = [
+    "Politicians, officials and very public figures are named in their public role, with sources, even when they're accused or caught up in a scandal over public funds. The same rule applies on every site.",
+    'People convicted by a court may be named.',
+    'Private people who are accused, arrested or out on bail get initials or a description, like "a man, 34". Junior police officers count as private people here.',
+    "Children are never named and their school is never given, whether they're a victim, a witness or accused, living or dead. We only link the article.",
+    'Dead adults may be named the way the source names them.',
+    'Places stay at town or police-station level, with no suburb, village, street, farm name or mall.',
+    'Private people are never doxxed. That means no home address, phone, email, ID number, account details or family members.',
+    "Source links are always kept and never dropped. If a link's address or headline breaks these rules, only our link text changes, to the outlet and date.",
+    "Claims stay marked Alleged until they're proven or a court rules, and every fact has a source.",
+    "Anything naming a private person gets a privacy review before it's published. Corrections and removal requests go to privacy@grokforum.site.",
+]
+
+
+WATCH_PRIVACY_INTERPRETATION_NOTES = (
+    'Rule 1 ("officials"): means people in the public eye with public functions. '
+    'A junior official may be named when the story is in the public interest, decided case by case '
+    'with the exact context and examples. Junior staff are not automatically named. '
+    'Rule 3 is unchanged: junior police officers stay private people and get initials or a description by default, and any exception needs a case-by-case owner decision on the exact context.',
+    'Rule 4 (children): items about children are handled tactfully. '
+    "A neutral heading with no child's name (or school) is allowed.",
+)
+
+
+def watch_privacy_rules_html():
+    items = "".join(f"<li>{e(t)}</li>" for t in WATCH_PRIVACY_RULES)
+    notes = "".join(f'<p class="note">{e(n)}</p>' for n in WATCH_PRIVACY_INTERPRETATION_NOTES)
+    return ('<section id="privacy-rules"><h2>Privacy rules</h2>'
+            '<p>These rules apply on every Watch site:</p>'
+            f'<ol>{items}</ol>{notes}</section>')
+
+
 def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
     up = "../" * depth
-    nav = (f'<nav><a href="{up}index.html">Publications</a><a href="{up}method/index.html">Method</a>'
+    nav = (f'<nav aria-label="Site"><a href="{up}index.html">Home</a>'
+           f'<a href="{up}method/index.html">Method</a>'
+           f'<a href="{up}privacy/index.html">Privacy</a>'
            f'<a href="{up}coverage/index.html">Coverage plan</a>'
-           f'<a href="{up}corrections/index.html">Corrections &amp; right of reply</a>'
-           f'<a href="{up}privacy/index.html">Privacy</a></nav>')
+           f'<a href="{up}corrections/index.html">Corrections &amp; right of reply</a></nav>')
     crumb_html = ""
     if crumbs:
         parts = [f'<a href="{up}{href}">{e(label)}</a>' if href else e(label) for label, href in crumbs]
@@ -333,11 +367,13 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
         )
     script = ""
     health = ""
+    banner_cadence = "Updated weekly, normally on Monday mornings (SAST)."
     if build_meta and build_meta.get("data_date"):
         refreshed = H.from_data_date(build_meta["data_date"])
         script_src = f"{up}assets/health-line.js"
         script = H.script_tag(script_src)
         health = H.markup(refreshed, script_src=script_src)
+        banner_cadence = f"Data as of {e(H.format_data_date(refreshed))}; updated weekly, normally on Monday mornings (SAST)."
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -351,18 +387,19 @@ def page(title, body, depth, crumbs=(), build_meta=None, counter=False):
 {script}
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="brand" href="{up}index.html">MediaWatch SA</a>{nav}</div></header>
-<main class="wrap">
-<p class="draft"><strong>Draft preview (DEV).</strong> Pilot data, not yet reviewed for publication. Scores are provisional and may change.</p>
+<main id="main" class="wrap">
+<div class="draft" role="note"><strong>DRAFT.</strong> This site is an unfinished draft and is not published. It is not indexed. Every fact carries a source and a label. {banner_cadence}</div>
 {health}
 {crumb_html}
 {body}
 </main>
-<footer><div class="wrap">MediaWatch SA: bias FOR or AGAINST named actors, with the exact line, the source link and both sides' strongest case for every finding. Paywalled pieces are judged on the free portion a non-subscriber sees, and each such finding says so.{stamp}
-<p class="footer-nav"><a href="{up}privacy/index.html">Privacy</a></p>
+<footer><div class="wrap"><p>MediaWatch SA: bias FOR or AGAINST named actors, with the exact line, the source link and both sides' strongest case for every finding. Paywalled pieces are judged on the free portion a non-subscriber sees, and each such finding says so. Fact labels: Proven, Established, Alleged, Disputed, Not established (<a href="{up}method/index.html">Method</a>). <a href="{up}privacy/index.html">Privacy notice</a>.</p>{stamp}
 {gc}
-<p><a href="https://watch.grokforum.site/">Part of the Watch network — watch.grokforum.site</a></p>
-<p><abbr title="Errors and omissions excepted">E&amp;OE</abbr>. Bias assessments are subject to the source data. Our methodology is <a href="{up}method/index.html">published</a>. Report errors to privacy@grokforum.site; confirmed errors will be retracted.</p></div></footer>
+<p><a href="https://watch.grokforum.site/" rel="noopener noreferrer">Part of the Watch network — watch.grokforum.site</a></p>
+<p>Software: AGPL-3.0. Data and text: CC BY-SA 4.0.</p>
+<p><abbr title="Errors and omissions excepted">E&amp;OE</abbr>. Findings are subject to the source data. Our methodology is published on the <a href="{up}method/index.html">Method</a> page. Report errors to <a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>; confirmed errors will be retracted.</p></div></footer>
 </body>
 </html>
 """
@@ -722,6 +759,95 @@ def v1_sample_stats(doc, excluded_ids=frozenset()):
         "findings": len(findings),
         "replaced": replaced,
     }
+
+
+# ------------------------------------------------ Wave 2 shared groundwork (CHG-MW-035)
+# /sitemap.xml and /llms.txt are written by this builder. Indexing stays off: robots.txt
+# stays "Disallow: /" and every page keeps noindex, nofollow. The two files are aids for
+# readers and AI agents; they are not a request to index.
+SITE_URL = "https://mediawatch.grokforum.site"
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+# Paths never listed in the sitemap: the error page, change records and raw data files.
+SITEMAP_EXCLUDED_FILES = {"404.html"}
+SITEMAP_EXCLUDED_DIRS = {"changes", "data"}
+LLMS_STATUS = "Status: DRAFT (not indexed; robots.txt Disallow: /; noindex, nofollow)"
+LICENCE_LINE = "Software: AGPL-3.0. Data and text: CC BY-SA 4.0."
+CONTACT_EMAIL = "privacy@grokforum.site"
+# RFC-WD-004 per-portal note: geography is optional for MediaWatch SA.
+GEO_KEY_STATUS = "exempt_optional"
+GEO_KEY_NOTE = (
+    "Geography is optional for MediaWatch SA (RFC-WD-004: no municipal dimension). "
+    "The register has no municipal columns, so no geo-ref.lock.json is pinned."
+)
+
+
+def page_url_path(rel):
+    """Site-relative URL path for a built HTML page: index.html -> /, x/y/index.html -> /x/y/."""
+    rel = Path(rel).as_posix()
+    if rel == "index.html":
+        return "/"
+    if rel.endswith("/index.html"):
+        return "/" + rel[: -len("index.html")]
+    return "/" + rel
+
+
+def sitemap_pages(out_dir):
+    """Sorted built HTML pages for the sitemap, minus 404.html, changes/ and data/."""
+    out_dir = Path(out_dir)
+    pages = []
+    for p in out_dir.rglob("*.html"):
+        rel = p.relative_to(out_dir)
+        if rel.name in SITEMAP_EXCLUDED_FILES:
+            continue
+        if rel.parts[0] in SITEMAP_EXCLUDED_DIRS:
+            continue
+        pages.append(rel.as_posix())
+    # Home first, then the rest by URL path.
+    return sorted(pages, key=lambda r: (r != "index.html", page_url_path(r)))
+
+
+def sitemap_xml(out_dir, lastmod):
+    """Sitemap 0.9 document. lastmod is the site data date (YYYY-MM-DD), not the build clock,
+    so the same inputs give the same file on every rebuild."""
+    from xml.sax.saxutils import escape
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(lastmod or "")):
+        raise BuildError(f"sitemap lastmod is not an ISO date: {lastmod!r}")
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             f'<urlset xmlns="{SITEMAP_NS}">']
+    for rel in sitemap_pages(out_dir):
+        loc = escape(SITE_URL + page_url_path(rel))
+        lines += ["  <url>", f"    <loc>{loc}</loc>", f"    <lastmod>{lastmod}</lastmod>", "  </url>"]
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def llms_txt(data_as_of):
+    """llms.txt for the site root. Static text apart from the data date."""
+    u = SITE_URL
+    return f"""# MediaWatch SA
+
+> Pilot register of media bias for or against named public actors in South African publications, with the exact quoted line, the source link and the strongest case on both sides for every finding.
+
+- {LLMS_STATUS}
+- Licence: {LICENCE_LINE} Closed or proprietary use requires a written agreement (see COMMERCIAL.md in the project repository). Official and third-party source material remains under its own terms.
+- Static HTML. One self-hosted script only shows how fresh the data is; every page reads without it. Drafts are labelled. Findings are subject to the source data (E&OE).
+- Data as of: {data_as_of}
+- Contact: {CONTACT_EMAIL}
+
+## Pages
+
+- Home: {u}/
+- Method: {u}/method/
+- Privacy: {u}/privacy/
+- Coverage plan: {u}/coverage/
+- Corrections and right of reply: {u}/corrections/
+- Sitemap: {u}/sitemap.xml
+
+## Machine-readable data
+
+- Manifest: {u}/manifest.json
+- Watch directory dataset catalogue: https://watch.grokforum.site/data/index.json
+"""
 
 
 # ---------------------------------------------------------------- build
@@ -1128,8 +1254,11 @@ def build(out_dir):
 <h2>Official wording vs media wording</h2>
 <p>A SAPS or NPA charge sheet records what was charged, not what happened. The charge itself is Proven as a charge; it does not prove or disprove the acts. Each injury or act claim is labelled on its own evidence (for example Alleged if only a family member or lobby group asserts it; Established if hospital records or court testimony back it). A gap in either direction &mdash; downplaying or inflating &mdash; is a framing or omission finding once there is an exact quote and a contrary record.</p>
 <p>The same rule applies to official statistics and media reports of them. A misreported official figure is a factual error. The official table figure, checked in the primary release, is Proven. A speech or briefing is a primary record of what was said, but it does not override the statistical tables when the two conflict. This rule is shared with the project's other registers so they all treat official wording consistently.</p>
+<h2>Refresh cadence</h2>
+<p>Data as of {e(H.format_data_date(H.from_data_date(data_date)))}. The register is updated weekly, normally on Monday mornings (SAST). Each weekly run adds a new pre-registered sample and runs the full build and privacy checks before publication.</p>
 <h2>Privacy</h2>
-<p>Journalists, editors and public figures are named in their public role only. Private individuals who appear in stories are described by role, never named. See the <a href="../privacy/index.html">privacy page</a>.</p>"""
+<p>Journalists, editors and public figures are named in their public role. Whether a private person may be named is set by the privacy rules below; where this page and those rules differ, the rules apply. See the <a href="../privacy/index.html">privacy page</a>.</p>
+{watch_privacy_rules_html()}"""
     write("method/index.html", "Method", method, [("Method", None)])
 
     contact = '<a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>'
@@ -1148,8 +1277,9 @@ def build(out_dir):
 <p>The site publishes findings about free, publicly available news articles and public posts. Each finding quotes a published line, links to that source, names the actor the line is for or against, gives a fact label, and sets out the strongest case on both sides.</p>
 <p>Journalists, editors and public figures are named only in their public or professional role (for example an editor-in-chief, a bylined journalist, or a public official). Publication names, owner groups and public social-media accounts are shown only where they are already public.</p>
 <h2>What is not published</h2>
-<p>Private individuals who appear in a story are never named. They are described by role only (for example a municipal employee, or a spokesperson).</p>
+<p>Private people who appear in a story are named only as the privacy rules below allow: for example, people convicted by a court (rule 2) and dead adults as the source names them (rule 5). Other private people are described by role, initials or a description such as "a man, 34".</p>
 <p>The site does not publish private contact details, identity numbers, home addresses, or other personal information of private people. It does not publish the text of paywalled articles beyond short quotes from the free portion. Internal working notes are not rendered.</p>
+{watch_privacy_rules_html()}
 <h2>How this site treats visitors</h2>
 <p>The site uses no cookies. It has no accounts and no forms. It uses one self-hosted script that only shows how fresh the page is; it makes no network calls and sets no cookies or storage; the date shows without it. An image pixel and GoatCounter's official &quot;Views for this page&quot; SVG badge are used on the home page only. The visible badge is fetched from GoatCounter on each home-page view. GoatCounter stores aggregates only: browser, operating system, country-level location, language, and path counts. IP addresses are not stored in the GoatCounter database. GoatCounter keeps an in-memory copy of the IP address and User-Agent for up to 8 hours. Individual pageviews stay off. The public counter setting is used to display the badge. Hosted data is in Finland and Germany; the operator is in Ireland. Every page carries a noindex instruction, and robots.txt disallows crawling, until a separate decision to index.</p>
 <h2>Corrections and removal</h2>
@@ -1201,9 +1331,22 @@ def build(out_dir):
         "inputs": [
             {"path": rel, "sha256": sha256_file(ROOT / rel)} for rel in MANIFEST_INPUTS
         ],
+        # RFC-WD-006 minimum manifest keys (CHG-MW-035). Existing keys above are unchanged.
+        "site_id": "mediawatch",
+        "data_as_of": data_date,
+        # Weekly refresh cadence (CHG-MW-037); data_cadence is "weekly".
+        "cadence_days": 7,
+        "indexable": False,
+        "methodology_url": SITE_URL + "/method/",
+        "geo_key_status": GEO_KEY_STATUS,
+        "geo_key_note": GEO_KEY_NOTE,
+        "sitemap_url": SITE_URL + "/sitemap.xml",
+        "llms_url": SITE_URL + "/llms.txt",
     }
     (out_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    (out_dir / "sitemap.xml").write_text(sitemap_xml(out_dir, data_date), encoding="utf-8")
+    (out_dir / "llms.txt").write_text(llms_txt(data_date), encoding="utf-8")
 
     return {
         "findings_rendered": len(findings),
