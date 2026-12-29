@@ -209,6 +209,15 @@ Alternative (owner decision): mean of article-level means (prevents one mega-thr
 
 Person-level scores: same thresholds on that person's findings for the actor.
 
+**Post-pilot outlet status and coverage gate retirement (CHG-MW-039, project-manager decision, 29 Dec 2026, subject to owner override):**
+- The earlier phase-2 coverage gate (which held back Daily Maverick, GroundUp and The Citizen scores pending a separate pilot review sign-off) is **retired**. Every outlet with coded data is now governed by the same minimum sample thresholds above (thresholds unchanged).
+- Outlet status labels on the Publications page and individual publication pages distinguish full from provisional scoring:
+  - **Scored:** at least one named actor reaches the full threshold (*n* ≥ 10).
+  - **Scored (provisional):** no named actor reaches *n* = 10, and at least one reaches the provisional threshold (5 ≤ *n* < 10).
+  - **Findings-only below threshold:** no named actor reaches *n* = 5 (findings are shown; no numeric score is published).
+- **Afrikaans and other-language coding (CHG-MW-039):** Afrikaans outlets in the collector (Maroela Media, Netwerk24, Rapport) must be coded by an Afrikaans-capable coder, quoting the original Afrikaans line verbatim alongside an English translation.
+- **Broadcaster transcripts and clips (draft):** a draft rule for eNCA, SABC News and Newzroom Afrika is at `docs/BROADCASTER_TRANSCRIPT_RULE_DRAFT.md` (draft for owner approval; no collector code enabled; SABC News remains blocked on TLS verification).
+
 ### 6.5 Confidence
 
 ```

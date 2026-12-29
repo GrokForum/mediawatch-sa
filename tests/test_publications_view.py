@@ -1,10 +1,11 @@
-"""CHG-MW-038: the Publications page counts come from the data files, not hand-typed text.
+"""CHG-MW-038 / CHG-MW-039: Publications page counts, statuses, §5a.5 separation and dynamic samples.
 
 Each expected count is recomputed here from data/*.json independently of the builder.
 """
 import csv
 import json
 import re
+import shutil
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -16,6 +17,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_site  # noqa: E402
 
 DATA = ROOT / "data"
+KEYS = (
+    "articles_coded_free_text",
+    "articles_coded_free_portion",
+    "coded_clean",
+    "findings_shown_free_text",
+    "findings_shown_free_portion",
+    "excluded_paywalled",
+)
 
 
 @pytest.fixture(scope="module")
@@ -26,7 +35,6 @@ def built(tmp_path_factory):
 
 
 def _excluded_ids():
-    # Same exclusion set the builder uses (paywall register detection plus the listed exclusions).
     return set(build_site.load()[3])
 
 
@@ -36,7 +44,22 @@ def _sample(article, pid):
     algo = article.get("algorithm_id") or ""
     if algo.startswith("neutral_random_"):
         return algo
+    for k, v in article.items():
+        if v and re.fullmatch(r"v\d+_draw", k):
+            return f"neutral_random_{k[:-5]}"
     return "earlier"
+
+
+def _is_excluded_paywalled(article, has_shown):
+    if has_shown or article.get("visible_scope") == "free_portion":
+        return False
+    acc = (article.get("access") or "").strip()
+    if acc in build_site.FREE_ACCESS:
+        return False
+    if not acc:
+        note = ((article.get("access_note") or "") + " " + (article.get("note") or "")).lower()
+        return ("paywall" in note) or ("wayback" in note)
+    return True
 
 
 def expected_counts():
@@ -50,23 +73,35 @@ def expected_counts():
             if f.get("article_id"):
                 f_by_art[f["article_id"]].append(f["id"])
         per = defaultdict(Counter)
+        seen_urls = set()
         for a in arts.values():
             s = _sample(a, pid)
             ids = f_by_art.get(a["id"], [])
-            if a.get("access") == "paywalled_meta_only" and all(i in excluded for i in ids):
+            shown = [i for i in ids if i not in excluded]
+            if _is_excluded_paywalled(a, bool(shown)):
                 continue
-            per[s]["articles_coded"] += 1
+            url = (a.get("url") or "").strip()
+            if url and url in seen_urls and not shown:
+                continue
+            if url:
+                seen_urls.add(url)
+            if a.get("visible_scope") == "free_portion":
+                per[s]["articles_coded_free_portion"] += 1
+            else:
+                per[s]["articles_coded_free_text"] += 1
             if not ids:
                 per[s]["coded_clean"] += 1
         for f in doc["findings"]:
             a = arts.get(f.get("article_id"))
             s = _sample(a, pid) if a is not None else ("public_posts" if f.get("public_post_id") else "earlier")
-            per[s]["excluded_paywalled" if f["id"] in excluded else "findings_shown"] += 1
-        result[pid] = {k: dict(v) for k, v in per.items()}
+            if f["id"] in excluded:
+                per[s]["excluded_paywalled"] += 1
+            elif f.get("visible_scope") == "free_portion":
+                per[s]["findings_shown_free_portion"] += 1
+            else:
+                per[s]["findings_shown_free_text"] += 1
+        result[pid] = {k: dict(v) for k, v in per.items() if any(v.get(c, 0) > 0 for c in KEYS)}
     return result
-
-
-KEYS = ("articles_coded", "coded_clean", "findings_shown", "excluded_paywalled")
 
 
 def _rows(html_text, table_id):
@@ -86,11 +121,12 @@ def _rows(html_text, table_id):
         st = re.search(r'data-status="([^"]+)"', body)
         if st:
             row["status"] = st.group(1)
+        row["html"] = body
         rows.append(row)
     return rows
 
 
-def test_cumulative_counts_match_data(built):
+def test_cumulative_counts_match_data_and_separate_free_portion(built):
     exp = expected_counts()
     rows = {r["outlet"]: r for r in _rows((built / "index.html").read_text(encoding="utf-8"), "outlets-coded")}
     assert set(exp) <= set(rows)
@@ -104,6 +140,11 @@ def test_cumulative_counts_match_data(built):
         grand.update(tot)
     for k in KEYS:
         assert rows["__total__"][k] == grand[k], k
+    # METHODOLOGY 5a.5: News24 free-text and free-portion counts stay separate (never blended).
+    assert rows["news24"]["articles_coded_free_text"] == 84
+    assert rows["news24"]["articles_coded_free_portion"] == 52
+    assert rows["news24"]["findings_shown_free_text"] == 46
+    assert rows["news24"]["findings_shown_free_portion"] == 3
 
 
 def test_breakdown_counts_match_data(built):
@@ -139,63 +180,99 @@ def test_every_registered_outlet_is_listed_once(built):
     assert set(coded) | set(other) == pubs
 
 
-def test_status_follows_existing_rules(built):
+def test_status_split_and_retired_gate_on_home_and_publication_pages(built):
     text = (built / "index.html").read_text(encoding="utf-8")
     rows = {r["outlet"]: r for r in _rows(text, "outlets-coded")}
-    for pid in build_site.PHASE2:
-        assert rows[pid]["status"] == build_site.STATUS_GATED
+    expected_status = {
+        "news24": build_site.STATUS_SCORED,
+        "newsday": build_site.STATUS_SCORED,
+        "daily_investor": build_site.STATUS_SCORED_PROVISIONAL,
+        "daily_maverick": build_site.STATUS_BELOW,
+        "citizen": build_site.STATUS_BELOW,
+        "groundup": build_site.STATUS_BELOW,
+        "iol": build_site.STATUS_BELOW,
+        "ewn": build_site.STATUS_BELOW,
+    }
+    for pid, want in expected_status.items():
+        assert rows[pid]["status"] == want, (pid, rows[pid]["status"], want)
         page = (built / "p" / pid / "index.html").read_text(encoding="utf-8")
-        assert "Scores not published" in page
-        assert "Scorecard by named actor" not in page
-    for pid in build_site.PILOT:
-        assert rows[pid]["status"] == build_site.STATUS_SCORED
-    for pid in build_site.WATCH:
-        assert rows[pid]["status"] == build_site.STATUS_BELOW
+        assert f'data-status="{want}"' in page, (pid, want)
+        assert "Scorecard by named actor" in page
+        assert "Scores not published" not in page
+
     other = {r["outlet"]: r for r in _rows(text, "outlets-not-coded")}
-    collectors = set(json.loads((DATA / "collectors.json").read_text(encoding="utf-8"))["outlets"])
+    collectors = json.loads((DATA / "collectors.json").read_text(encoding="utf-8"))["outlets"]
     for pid, r in other.items():
         if pid == "city_press":
             assert r["status"] == build_site.STATUS_CLOSED
         elif pid in collectors:
             assert r["status"] == build_site.STATUS_COLLECTED
+            if collectors[pid].get("visible_scope") == "free_portion":
+                assert "Yes (free portion)" in r["html"]
         else:
             assert r["status"] == build_site.STATUS_NOT_COLLECTED
 
 
-def test_pilot_framing_removed_only_where_outdated(built):
+def test_pilot_framing_removed_and_table_note_explains_counts(built):
     text = (built / "index.html").read_text(encoding="utf-8")
     visible = re.sub(r"<[^>]+>", " ", text)
     for phrase in ("Pilot publications", "Phase 2 (not yet past the coverage gate)",
                    "Error watch (outside the pilot sample)", "register (pilot)",
-                   "scored three-outlet pilot", "scored pilot covers three outlets"):
+                   "scored three-outlet pilot", "scored pilot covers three outlets",
+                   "Scores held by the coverage gate"):
         assert phrase not in visible, phrase
     assert "Data as of" in visible
+    assert "one article can carry several findings" in visible
+    assert "counts findings (not articles)" in visible
+    assert "separate columns and never blended" in visible
 
 
-def test_counts_change_when_data_changes(tmp_path, monkeypatch):
-    """Adding a coded-clean article to a copy of the data must change the rendered count."""
+def test_dynamic_v7_sample_and_counts_change_when_data_changes(tmp_path, monkeypatch):
+    """Adding a coded-clean v7 article changes the count AND adds a neutral_random_v7 row dynamically."""
     data_copy = tmp_path / "data"
-    import shutil
     shutil.copytree(DATA, data_copy)
     fn = data_copy / build_site.FINDINGS_FILES["groundup"]
     doc = json.loads(fn.read_text(encoding="utf-8"))
     base = dict(doc["articles"][-1])
-    base["id"] = "A-TEST-EXTRA-CLEAN"
-    base["url"] = base["url"] + "#test-extra"
+    base["id"] = "A-TEST-V7-EXTRA-CLEAN"
+    base["url"] = base["url"] + "#test-v7-extra"
+    base["algorithm_id"] = "neutral_random_v7"
+    base.pop("v1_draw", None)
     doc["articles"].append(base)
     fn.write_text(json.dumps(doc), encoding="utf-8")
     monkeypatch.setattr(build_site, "DATA", data_copy)
     out = tmp_path / "_site"
     build_site.build(out)
-    rows = {r["outlet"]: r for r in _rows((out / "index.html").read_text(encoding="utf-8"), "outlets-coded")}
+    html_text = (out / "index.html").read_text(encoding="utf-8")
+    rows = {r["outlet"]: r for r in _rows(html_text, "outlets-coded")}
     real = {r["outlet"]: r for r in _rows(Path(_real_index(tmp_path)).read_text(encoding="utf-8"), "outlets-coded")}
-    assert rows["groundup"]["articles_coded"] == real["groundup"]["articles_coded"] + 1
+    assert rows["groundup"]["articles_coded_free_text"] == real["groundup"]["articles_coded_free_text"] + 1
     assert rows["groundup"]["coded_clean"] == real["groundup"]["coded_clean"] + 1
+    b_rows = _rows(html_text, "outlets-by-sample")
+    assert any(r["outlet"] == "groundup" and r["sample"] == "neutral_random_v7" for r in b_rows)
+
+
+def test_outlet_with_zero_coded_rows_moves_to_not_coded_table(tmp_path, monkeypatch):
+    """Outlets enter the coded table by count, not by whether a findings file exists."""
+    data_copy = tmp_path / "data"
+    shutil.copytree(DATA, data_copy)
+    fn = data_copy / build_site.FINDINGS_FILES["groundup"]
+    doc = json.loads(fn.read_text(encoding="utf-8"))
+    doc["articles"] = []
+    doc["findings"] = []
+    fn.write_text(json.dumps(doc), encoding="utf-8")
+    monkeypatch.setattr(build_site, "DATA", data_copy)
+    out = tmp_path / "_site"
+    build_site.build(out)
+    html_text = (out / "index.html").read_text(encoding="utf-8")
+    coded = {r["outlet"] for r in _rows(html_text, "outlets-coded")}
+    other = {r["outlet"] for r in _rows(html_text, "outlets-not-coded")}
+    assert "groundup" not in coded
+    assert "groundup" in other
 
 
 def _real_index(tmp_path):
     out = tmp_path / "_real"
-    # Build from the real data directory.
     saved = build_site.DATA
     try:
         build_site.DATA = DATA

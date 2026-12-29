@@ -376,10 +376,7 @@ def test_publication_scores_recomputed_independently(site):
     for pid, fn in build_site.FINDINGS_FILES.items():
         doc = json.loads((ROOT / "data" / fn).read_text(encoding="utf-8"))
         h = text_of(out / "p" / pid / "index.html")
-        if pid in build_site.PHASE2:
-            assert 'data-level="publication"' not in h
-            assert "Scorecard by named actor" not in h
-            continue
+        # CHG-MW-039: phase-2 coverage gate retired; every coded outlet renders its scorecard.
         acc = defaultdict(list)
         for f in doc["findings"]:
             if f["id"] in excluded or f.get("accountability_status") == "accountability_exempt":
@@ -659,14 +656,17 @@ def test_manifest_json_present_and_valid(site):
     # Newest rendered finding date (pilot window plus any later error-watch rows).
     assert expected_data_date >= "2026-10-27"
     assert doc["data_window"]["start"] == "2026-05-01"
-    assert doc["data_window"]["end"] == "2026-11-20"
+    assert doc["data_window"]["end"] == expected_data_date
     counts = doc["counts"]
     assert counts["html_pages"] == stats["pages"] == len(pages(out))
     assert counts["findings_rendered"] == stats["findings_rendered"]
     assert counts["findings_excluded_paywalled"] == len(stats["excluded"])
     assert counts["items"] == stats["items"]
     assert counts["writers"] == stats["writers"]
-    assert counts["publications"] == 3
+    assert counts["publications"] == 8
+    assert counts["registered_publications"] == 26
+    assert counts["collector_outlets"] == 19
+    assert counts["phase2_publications"] == 0
     paths = [i["path"] for i in doc["inputs"]]
     assert paths == list(build_site.MANIFEST_INPUTS)
     for item in doc["inputs"]:
@@ -891,8 +891,8 @@ def test_q2_murder_stat_findings(site):
 # ------------------------------------------------------------------ CHG-MW-009 v1 sample
 def test_data_window_covers_v1_draw():
     assert build_site.DATA_WINDOW["start"] == "2026-05-01"
-    assert build_site.DATA_WINDOW["end"] == "2026-11-20"
-    assert "November" in build_site.DATA_WINDOW["label"]
+    assert build_site.DATA_WINDOW["end"] >= "2026-11-20"
+    assert "1 May" in build_site.DATA_WINDOW["label"]
 
 
 def test_v1_pilot_sample_is_fully_coded():
@@ -954,10 +954,10 @@ def test_v1_new_finding_quotes_are_exact_and_labelled():
 def test_home_and_publication_pages_show_v1_sample_size(site):
     out, _ = site
     home = visible_text(text_of(out / "index.html"))
-    # CHG-MW-038: the Publications page now shows cumulative counts over every sample.
-    assert "Articles coded" in home
+    # CHG-MW-039: separate free-text and free-portion columns per METHODOLOGY 5a.5.
+    assert "Free-text coded" in home
+    assert "Free-portion coded" in home
     assert "Coded clean" in home
-    assert "1 May" in home and "20 November 2026" in home
     # News24 60/60, Daily Investor 60/58, Newsday 52/46 appear in the home table
     for pid, coded, clean in (("news24", 60, 60), ("daily_investor", 60, 58), ("newsday", 52, 46)):
         h = visible_text(text_of(out / "p" / pid / "index.html"))
@@ -1038,13 +1038,13 @@ def test_v1_phase2_finding_quotes_are_exact_and_labelled():
     assert "won’t" in found["F-CIT-NRV1-02"]["quote"]
 
 
-def test_phase2_pages_show_findings_but_not_scores(site):
+def test_phase2_coverage_gate_is_retired_and_normal_thresholds_apply(site):
+    """CHG-MW-039: the phase-2 coverage gate is retired; Daily Maverick, GroundUp and The Citizen
+    render normal scorecards under the standard n thresholds (all currently findings-only below n=5)."""
     out, _ = site
     home = visible_text(text_of(out / "index.html"))
-    # CHG-MW-038: the gate is still stated on the Publications page, in the status text.
-    assert "Scores held by the coverage gate" in home
-    assert "coverage gate" in home
-    assert "not published" in home.lower() or "are not published" in home
+    assert "Scores held by the coverage gate" not in home
+    assert "Phase 2 (not yet past the coverage gate)" not in home
     for name in ("Daily Maverick", "GroundUp", "The Citizen"):
         assert name in home
     for pid, coded, clean, nfind in (
@@ -1052,28 +1052,32 @@ def test_phase2_pages_show_findings_but_not_scores(site):
         ("groundup", 60, 60, 0),
         ("citizen", 60, 58, 2),
     ):
-        h = visible_text(text_of(out / "p" / pid / "index.html"))
         raw = text_of(out / "p" / pid / "index.html")
-        assert "Phase 2 (not yet past the coverage gate)" in h
-        assert "Scores not published" in h
-        assert "Scorecard by named actor" not in h
-        assert 'data-level="publication"' not in raw
-        assert 'class="score-row"' not in raw
+        h = visible_text(raw)
+        assert "Phase 2 (not yet past the coverage gate)" not in h
+        assert "Scores not published" not in h
+        assert "Scorecard by named actor" in h
+        assert 'data-status="Findings-only below threshold"' in raw
         assert f"{coded} articles coded" in h
         assert f"{clean} coded clean" in h
         assert "v1 sample size" in h
-        # Citizen findings must be visible
+        # No numeric score may appear when every actor has n < 5.
+        for m in re.finditer(r'<tr class="score-row"([^>]*)>', raw):
+            attrs = dict(re.findall(r'data-([a-z]+)="([^"]*)"', m.group(1)))
+            assert int(attrs["n"]) < build_site.PROVISIONAL_N
+            assert attrs["flag"] == "findings_only"
+            assert attrs["score"] == ""
         if nfind:
             assert "F-CIT-NRV1-01" in raw
             assert "F-CIT-NRV1-02" in raw
-    # Writer pages must not publish phase-2 scores either.
-    _assert_no_phase2_writer_scores(out)
+    cov = visible_text(text_of(out / "coverage" / "index.html"))
+    assert "coverage gate has been retired" in cov
+    assert "SABC News" in cov and "TLS" in cov
 
 
-def test_phase2_writer_scorecards_are_gated(tmp_path, monkeypatch):
-    """A phase-2 finding with a person_id must get a w/ page that lists the
-    finding and does not publish a person scorecard. The person_id is injected
-    only in this test; committed Citizen data has no person_id."""
+def test_former_phase2_writer_gets_normal_scorecard_under_thresholds(tmp_path, monkeypatch):
+    """After retiring the coverage gate, a writer with findings from a former phase-2 outlet
+    gets a normal person scorecard under the standard n thresholds."""
     real_load = build_site.load
 
     def load_with_person():
@@ -1095,85 +1099,10 @@ def test_phase2_writer_scorecards_are_gated(tmp_path, monkeypatch):
     h = visible_text(raw)
     assert "F-CIT-NRV1-02" in raw
     assert "Kyle Zeeman" in h
-    assert "Phase 2 (not yet past the coverage gate)" in h
-    assert "Scores not published" in h
-    assert "Scorecard by named actor" not in raw
-    assert 'class="score-row"' not in raw
-    assert 'data-level="person"' not in raw
-    _assert_no_phase2_writer_scores(out)
-
-
-def test_phase2_mixed_writer_keeps_non_phase2_scorecard(tmp_path, monkeypatch):
-    """A writer with both pilot and phase-2 findings still publishes a scorecard
-    from the non-phase-2 findings only. The helper must allow that."""
-    real_load = build_site.load
-
-    def load_mixed():
-        pubs, people, docs, excluded, detected, listed = real_load()
-        n24 = next(
-            f for f in docs["news24"]["findings"]
-            if build_site.in_score(f) and f["id"] not in excluded
-        )
-        n24["person_id"] = "mixed_writer_test"
-        hit = False
-        for f in docs["citizen"]["findings"]:
-            if f["id"] == "F-CIT-NRV1-02":
-                f["person_id"] = "mixed_writer_test"
-                hit = True
-        assert hit, "F-CIT-NRV1-02 missing from citizen findings"
-        return pubs, people, docs, excluded, detected, listed
-
-    monkeypatch.setattr(build_site, "load", load_mixed)
-    out = tmp_path / "_site"
-    build_site.build(out)
-    wpage = out / "w" / "mixed_writer_test" / "index.html"
-    assert wpage.is_file()
-    raw = text_of(wpage)
-    h = visible_text(raw)
-    assert "F-CIT-NRV1-02" in raw
+    assert "Scores not published" not in h
     assert "Scorecard by named actor" in raw
-    assert "listed but not scored" in h
-    assert 'class="score-row"' in raw
-    _assert_no_phase2_writer_scores(out)
-
-
-def _assert_no_phase2_writer_scores(out):
-    """Fail only on phase-2 score rows. A mixed writer's non-phase-2 scorecard is allowed."""
-    by_id = {}
-    for pid, fn in build_site.FINDINGS_FILES.items():
-        doc = json.loads((ROOT / "data" / fn).read_text(encoding="utf-8"))
-        for f in doc["findings"]:
-            row = dict(f)
-            row["publication_id"] = row.get("publication_id") or pid
-            by_id[row["id"]] = row
-    wroot = out / "w"
-    if not wroot.exists():
-        return
-    for wdir in sorted(wroot.iterdir()):
-        page = wdir / "index.html"
-        if not page.is_file():
-            continue
-        raw = text_of(page)
-        ids = set(re.findall(r"f/([^/]+)/index\.html", raw))
-        phase2 = [by_id[i] for i in ids if i in by_id and by_id[i].get("publication_id") in build_site.PHASE2]
-        other = [by_id[i] for i in ids if i in by_id and by_id[i].get("publication_id") not in build_site.PHASE2]
-        rows = []
-        for m in re.finditer(r'<tr class="score-row"([^>]*)>', raw):
-            attrs = dict(re.findall(r'data-([a-z]+)="([^"]*)"', m.group(1)))
-            if attrs.get("level") == "person":
-                rows.append((html.unescape(attrs.get("actor") or ""), attrs.get("n") or "0"))
-        if phase2 and not other:
-            assert not rows, wdir.name
-            assert 'class="score-row"' not in raw, wdir.name
-            assert "Scorecard by named actor" not in raw, wdir.name
-        elif phase2 and other:
-            expected = defaultdict(int)
-            for f in other:
-                if build_site.in_score(f):
-                    expected[f["actor"]] += 1
-            for actor, n in rows:
-                assert actor in expected, (wdir.name, actor)
-                assert int(n) == expected[actor], (wdir.name, actor, n, expected[actor])
+    assert 'data-level="person"' in raw
+    assert 'data-flag="findings_only"' in raw
 
 
 def test_finding_signed_score_is_the_finding_weight_not_a_mean(site):

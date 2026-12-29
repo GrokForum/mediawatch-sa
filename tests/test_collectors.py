@@ -122,7 +122,9 @@ def test_collectors_json_lists_verified_endpoints():
     cfg = json.loads((ROOT / "data" / "collectors.json").read_text(encoding="utf-8"))
     outlets = cfg["outlets"]
     assert set(outlets) == {
-        "news24", "daily_investor", "newsday", "daily_maverick", "groundup", "citizen"
+        "news24", "daily_investor", "newsday", "daily_maverick", "groundup", "citizen",
+        "iol", "mail_guardian", "ewn", "maroela", "sowetan", "biznews", "moneyweb", "politicsweb",
+        "timeslive", "sunday_times", "business_day", "netwerk24", "rapport",
     }
     assert outlets["daily_maverick"]["rss"] == ["https://www.dailymaverick.co.za/dmrss/"]
     assert outlets["groundup"]["rss"] == ["https://www.groundup.org.za/sitenews/rss/"]
@@ -130,6 +132,10 @@ def test_collectors_json_lists_verified_endpoints():
     assert outlets["daily_investor"]["rss"] == ["https://dailyinvestor.com/feed/"]
     assert outlets["newsday"]["rss"] == ["https://newsday.co.za/feed/"]
     assert "dated_sitemap_pattern" in outlets["news24"]
+    for pid in ("timeslive", "sunday_times", "business_day", "netwerk24", "rapport"):
+        assert outlets[pid]["visible_scope"] == "free_portion", pid
+    for pid in ("maroela", "netwerk24", "rapport"):
+        assert outlets[pid]["language"] == "AF", pid
 
 
 def test_neutral_random_v1_is_reproducible():
