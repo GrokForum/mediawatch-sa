@@ -954,7 +954,8 @@ def test_v1_new_finding_quotes_are_exact_and_labelled():
 def test_home_and_publication_pages_show_v1_sample_size(site):
     out, _ = site
     home = visible_text(text_of(out / "index.html"))
-    assert "v1 sample (coded)" in home
+    # CHG-MW-038: the Publications page now shows cumulative counts over every sample.
+    assert "Articles coded" in home
     assert "Coded clean" in home
     assert "1 May" in home and "20 November 2026" in home
     # News24 60/60, Daily Investor 60/58, Newsday 52/46 appear in the home table
@@ -1040,7 +1041,9 @@ def test_v1_phase2_finding_quotes_are_exact_and_labelled():
 def test_phase2_pages_show_findings_but_not_scores(site):
     out, _ = site
     home = visible_text(text_of(out / "index.html"))
-    assert "Phase 2 (not yet past the coverage gate)" in home
+    # CHG-MW-038: the gate is still stated on the Publications page, in the status text.
+    assert "Scores held by the coverage gate" in home
+    assert "coverage gate" in home
     assert "not published" in home.lower() or "are not published" in home
     for name in ("Daily Maverick", "GroundUp", "The Citizen"):
         assert name in home
