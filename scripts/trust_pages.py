@@ -40,7 +40,7 @@ CRITERIA = {
     2: ("Editor named and contactable", "A named editor plus a public editorial contact route."),
     3: ("Ethics and complaints route", "Press Council membership or subscriber listing, membership of the Association of Independent Publishers, or a published code with a complaints route."),
     4: ("Rulings record", "No upheld Press Council ruling in the last 24 months scores 2; an upheld ruling that was corrected scores 1; repeated upheld rulings score 0."),
-    5: ("Corrections practice", "A published corrections policy together with visible corrections scores 2; only one of the two scores 1; if neither a corrections policy nor visible corrections were found, the score is 0."),
+    5: ("Corrections practice", "A published corrections policy together with visible corrections scores 2; only one of the two scores 1; if the outlet confirms, or other evidence shows, that the outlet had no corrections policy and made no corrections as at the date checked, the score is 0; otherwise, if neither was found on the sources checked, the score is unknown."),
     6: ("Bylines", "Most news items carry a named byline."),
     7: ("News and opinion separated", "Opinion pieces and editorials are labelled."),
     8: ("Original reporting and sourcing", "Reports name sources, documents or meetings, and are not mainly rewrites."),

@@ -119,11 +119,11 @@ def test_corrections_page_has_trustwatch_reply_paragraph(site):
     assert "Name the finding ID (for example <code>F-DI-01</code>) and say what is wrong." in bias
     assert "Link or attach the evidence you rely on." in bias_text
     assert "Say whether you want your reply published alongside the finding." in bias_text
-    assert "Accepted corrections are recorded as a new, dated score run. Earlier scores are not silently rewritten. Replies are never published automatically." in bias_text
+    assert "Accepted corrections are recorded as a new, dated score run. Earlier scores are not silently rewritten. Replies to bias findings are never published automatically." in bias_text
     paragraph = re.search(r"<p>(.*?)</p>", trust, re.S).group(1)
-    text = normalise(paragraph)
-    assert "For TrustWatch ratings, an outlet's response is published alongside the score if the outlet asks." in text
-    assert "outlet page and naming the criterion; no finding ID is needed." in text
+    text = html.unescape(re.sub(r"<[^>]*>", "", paragraph))
+    assert text == "For TrustWatch ratings, an outlet or anyone named on a TrustWatch page may respond or ask for a correction by writing to privacy@grokforum.site. If the outlet asks, we will publish its response alongside the score, and we will re-check any score the response affects. You can identify the rating by linking to the TrustWatch outlet page and naming the criterion; no finding ID is needed."
+    assert '<a href="mailto:privacy@grokforum.site">privacy@grokforum.site</a>' in paragraph
     assert 'href="../trust/index.html"' in paragraph
     for p in (site / "trust").rglob("*.html"):
         assert "If the outlet asks, we will publish its response alongside the score, and we will re-check any score the response affects." in normalise(p.read_text(encoding="utf-8"))
@@ -141,11 +141,12 @@ def test_journal_news_ethics_row_links_its_sources(site):
     assert 'href="https://aip.org.za/our-members/free-state/"' in sources
 
 
-def test_corrections_criterion_states_zero_score(site):
+def test_corrections_criterion_states_zero_and_unknown(site):
     raw = (site / "trust/index.html").read_text(encoding="utf-8")
     table = re.search(r'<table id="trust-criteria">(.*?)</table>', raw, re.S).group(1)
     row = re.search(r'<tr data-criterion="5">(.*?)</tr>', table, re.S).group(1)
-    assert "if neither a corrections policy nor visible corrections were found, the score is 0." in normalise(row)
+    assert "A published corrections policy together with visible corrections scores 2; only one of the two scores 1; if the outlet confirms, or other evidence shows, that the outlet had no corrections policy and made no corrections as at the date checked, the score is 0; otherwise, if neither was found on the sources checked, the score is unknown." in normalise(row)
+    assert trust_pages.CRITERIA[5][1] == "A published corrections policy together with visible corrections scores 2; only one of the two scores 1; if the outlet confirms, or other evidence shows, that the outlet had no corrections policy and made no corrections as at the date checked, the score is 0; otherwise, if neither was found on the sources checked, the score is unknown."
 
 
 def test_refresh_cadence_and_trust_footer_dates(site):

@@ -1698,9 +1698,9 @@ def build(out_dir):
 <li>Link or attach the evidence you rely on.</li>
 <li>Say whether you want your reply published alongside the finding.</li></ul>
 <p><strong>Contact:</strong> {contact}</p>
-<p>Accepted corrections are recorded as a new, dated score run. Earlier scores are not silently rewritten. Replies are never published automatically.</p>
+<p>Accepted corrections are recorded as a new, dated score run. Earlier scores are not silently rewritten. Replies to bias findings are never published automatically.</p>
 <h2 id="trustwatch">TrustWatch ratings</h2>
-<p>For TrustWatch ratings, an outlet's response is published alongside the score if the outlet asks. You can identify the rating by linking to the <a href="../trust/index.html">TrustWatch</a> outlet page and naming the criterion; no finding ID is needed.</p>"""
+<p>For TrustWatch ratings, an outlet or anyone named on a TrustWatch page may respond or ask for a correction by writing to {contact}. If the outlet asks, we will publish its response alongside the score, and we will re-check any score the response affects. You can identify the rating by linking to the <a href="../trust/index.html">TrustWatch outlet page</a> and naming the criterion; no finding ID is needed.</p>"""
     write("corrections/index.html", "Corrections and right of reply", corrections, [("Corrections and right of reply", None)])
 
     privacy = f"""<h1>Privacy</h1>

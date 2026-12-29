@@ -26,13 +26,13 @@ The two middle bands remain separate because tier proposals differ between them.
 
 ### Corrections and right of reply
 
-The TrustWatch sentence "If the outlet asks, we will publish its response alongside the score, and we will re-check any score the response affects." is unchanged. The corrections page places its existing rules under "Bias findings" without changing them, and adds a TrustWatch section. For TrustWatch ratings, an outlet's response is published alongside the score if the outlet asks. A request can link to the outlet page and name the criterion; no finding ID is needed.
+The TrustWatch sentence "If the outlet asks, we will publish its response alongside the score, and we will re-check any score the response affects." is unchanged. The corrections page places its existing rules under "Bias findings" and states: "Replies to bias findings are never published automatically." It adds a TrustWatch section: "For TrustWatch ratings, an outlet or anyone named on a TrustWatch page may respond or ask for a correction by writing to privacy@grokforum.site. If the outlet asks, we will publish its response alongside the score, and we will re-check any score the response affects. You can identify the rating by linking to the TrustWatch outlet page and naming the criterion; no finding ID is needed."
 
 ### Other changes
 
 - Journal News, criterion 3: the sentence about "The Journal Newspaper" names and links the Press Council subscriber-member list containing that entry. The row also cites the Journal News contact page.
 - Grocott's Mail, criterion 6: repeated wording about a named byline is removed.
-- Criterion 5 (corrections practice) states that the score is 0 if neither a corrections policy nor visible corrections were found.
+- Criterion 5 (corrections practice): A published corrections policy together with visible corrections scores 2; only one of the two scores 1; if the outlet confirms, or other evidence shows, that the outlet had no corrections policy and made no corrections as at the date checked, the score is 0; otherwise, if neither was found on the sources checked, the score is unknown.
 - Bias data is described as updated weekly, normally on Monday mornings (SAST). TrustWatch ratings are described as re-checked every 6 months. The freshness notice on TrustWatch pages follows the six-month schedule.
 - The Method, Coverage plan and Home pages use reader-facing wording about the restriction on publishing scores and about driver names.
 - The footer of each TrustWatch page shows the TrustWatch data date. Other pages keep the bias data date.
