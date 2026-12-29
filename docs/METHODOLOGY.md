@@ -209,6 +209,15 @@ Alternative (owner decision): mean of article-level means (prevents one mega-thr
 
 Person-level scores: same thresholds on that person's findings for the actor.
 
+**Post-pilot outlet status and coverage gate retirement (CHG-MW-039, project-manager recommendation, 29 Dec 2026):** Retiring the phase-2 coverage gate and the status split below are METHOD changes. They are controlled by `coverage_gate_retired` and `status_split` in `data/method_flags.json`, both false by default. The same file has separate flags for the four new register entries (`new_register_entries_active`), the eight new free and mixed collector outlets (`collector_expansion_active`) and free-portion sampling of five mostly paywalled outlets (`free_portion_sampling_active`). Each flag is flipped to true only after the owner's explicit GO naming that item, passed through the project manager. While a flag is false, the behaviour on `main` remains in force.
+- While `coverage_gate_retired` is false, the phase-2 coverage gate remains in force: Daily Maverick, GroundUp and The Citizen show findings, and their scores are not published. Only when that flag is true is the gate retired, and every outlet with coded data is governed by the same minimum sample thresholds above (thresholds unchanged).
+- When `status_split` is true, outlet status labels on the Publications page and individual publication pages distinguish full from provisional scoring. When it is false, an outlet with at least one provisional or full score is labelled **Scored**:
+  - **Scored:** at least one named actor reaches the full threshold (*n* ≥ 10).
+  - **Scored (provisional):** no named actor reaches *n* = 10, and at least one reaches the provisional threshold (5 ≤ *n* < 10).
+  - **Findings-only below threshold:** no named actor reaches *n* = 5 (findings are shown; no numeric score is published).
+- **Afrikaans and other-language coding (CHG-MW-039):** Afrikaans outlets in the collector (Maroela Media, Netwerk24, Rapport) must be coded by an Afrikaans-capable coder, quoting the original Afrikaans line verbatim alongside an English translation.
+- **Broadcaster transcripts and clips (draft):** a draft rule for eNCA, SABC News and Newzroom Afrika is at `docs/BROADCASTER_TRANSCRIPT_RULE_DRAFT.md` (draft for owner approval; no collector code enabled; SABC News remains blocked on TLS verification).
+
 ### 6.5 Confidence
 
 ```

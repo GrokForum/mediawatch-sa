@@ -122,7 +122,9 @@ def test_collectors_json_lists_verified_endpoints():
     cfg = json.loads((ROOT / "data" / "collectors.json").read_text(encoding="utf-8"))
     outlets = cfg["outlets"]
     assert set(outlets) == {
-        "news24", "daily_investor", "newsday", "daily_maverick", "groundup", "citizen"
+        "news24", "daily_investor", "newsday", "daily_maverick", "groundup", "citizen",
+        "iol", "mail_guardian", "ewn", "maroela", "sowetan", "biznews", "moneyweb", "politicsweb",
+        "timeslive", "sunday_times", "business_day", "netwerk24", "rapport",
     }
     assert outlets["daily_maverick"]["rss"] == ["https://www.dailymaverick.co.za/dmrss/"]
     assert outlets["groundup"]["rss"] == ["https://www.groundup.org.za/sitenews/rss/"]
@@ -130,6 +132,10 @@ def test_collectors_json_lists_verified_endpoints():
     assert outlets["daily_investor"]["rss"] == ["https://dailyinvestor.com/feed/"]
     assert outlets["newsday"]["rss"] == ["https://newsday.co.za/feed/"]
     assert "dated_sitemap_pattern" in outlets["news24"]
+    for pid in ("timeslive", "sunday_times", "business_day", "netwerk24", "rapport"):
+        assert outlets[pid]["visible_scope"] == "free_portion", pid
+    for pid in ("maroela", "netwerk24", "rapport"):
+        assert outlets[pid]["language"] == "AF", pid
 
 
 def test_neutral_random_v1_is_reproducible():
@@ -742,3 +748,198 @@ def test_local_v2_candidates_match_the_v2_pin():
     path = require_local_table(ROOT / "data" / "sampling" / "neutral_random_candidates_v2.csv")
     v2 = json.loads((ROOT / "data" / "sampling" / "neutral_random_v2.json").read_text(encoding="utf-8"))
     assert hashlib.sha256(path.read_bytes()).hexdigest() == v2["candidates_sha256"]
+
+
+# ---- CHG-MW-039: outlets configured visible_scope=free_portion never store the full body ----
+FREE_PORTION_FIXTURE = ROOT / "tests" / "fixtures" / "free_portion_outlet_full_articlebody.html"
+FREE_PORTION_OUTLETS = ("timeslive", "sunday_times", "business_day", "netwerk24", "rapport")
+
+LOCKED_PORTION_FIXTURE = """<!doctype html><html><head><title>Locked story</title>
+<meta property="og:title" content="Locked story"/>
+<meta property="og:description" content="A short public summary of the locked story that every reader can see."/>
+<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false,"articleBody":"FULLBODYMARKER hidden subscriber text."}</script>
+</head><body><h1>Locked story</h1>
+<figure><figcaption>Caption of the locked story.</figcaption></figure>
+<article class="b-article-body"><p>TEASERMARKER the opening paragraph shown before the paywall notice.</p></article>
+<div class="paywall">Subscribe to continue reading</div>
+</body></html>"""
+
+
+def _run_fetch_draw(tmp_path, monkeypatch, pages):
+    """Run fetch_draw.main() on a temporary draw. pages maps outlet id -> HTML served for it.
+    Only the network request is replaced; classification and file writing are the real ones."""
+    data = tmp_path / "data"
+    data.mkdir(exist_ok=True)
+    (data / "collectors.json").write_bytes((ROOT / "data" / "collectors.json").read_bytes())
+    # These helper runs exercise the free-portion safety guard with the new outlets active.
+    (data / "method_flags.json").write_text(json.dumps({
+        "collector_expansion_active": True, "free_portion_sampling_active": True,
+    }), encoding="utf-8")
+    monkeypatch.setattr(fetch_draw, "DATA", data)
+    rule = tmp_path / "rule.json"
+    rule.write_text(json.dumps({
+        "algorithm_id": "neutral_random_v7",
+        "seed": 1,
+        "window_start": "2026-12-01",
+        "window_end": "2026-12-29",
+    }), encoding="utf-8")
+    fields = ["algorithm_id", "outlet_id", "iso_week", "draw_index", "url", "published_at"]
+    draw = tmp_path / "draw.csv"
+    by_url = {}
+    with draw.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields)
+        w.writeheader()
+        for n, (oid, html) in enumerate(pages.items(), 1):
+            url = f"https://example.org/news/{oid}-story-2026-12-20/"
+            by_url[url] = html
+            w.writerow({"algorithm_id": "neutral_random_v7", "outlet_id": oid,
+                        "iso_week": "2026-W51", "draw_index": n, "url": url,
+                        "published_at": "2026-12-20T08:00:00+0200"})
+    candidates = tmp_path / "candidates.csv"
+    with candidates.open("w", newline="", encoding="utf-8") as fh:
+        csv.DictWriter(fh, fieldnames=fields).writeheader()
+
+    calls = []
+
+    def fake_fetch(self, url, outlet_id=""):
+        calls.append((url, outlet_id))
+        return by_url[url].encode("utf-8")
+
+    monkeypatch.setattr(collect.Collector, "fetch_bytes", fake_fetch)
+    out = tmp_path / "neutral_random_v7_fetch_status.csv"
+    rc = fetch_draw.main([
+        "--rule", str(rule), "--candidates", str(candidates), "--draw", str(draw),
+        "--out", str(out), "--outlets", ",".join(pages),
+        "--errors", str(tmp_path / "errors.csv"), "--delay", "0", "--run-id", "test-free-portion",
+    ])
+    assert rc == 0
+    assert len(calls) == len(pages)
+    with out.open(newline="", encoding="utf-8") as fh:
+        rows = {r["outlet_id"]: r for r in csv.DictReader(fh)}
+    return data, rows
+
+
+def _stored(data, row):
+    folder = data / "fetched_articles" / "neutral_random_v7" / row["outlet_id"]
+    text = (data / row["text_relpath"]).read_text(encoding="utf-8")
+    return text, sorted(p.suffix for p in folder.iterdir()), folder
+
+
+def test_fetch_draw_applies_outlet_visible_scope_end_to_end(tmp_path, monkeypatch):
+    html = FREE_PORTION_FIXTURE.read_text(encoding="utf-8")
+    data, rows = _run_fetch_draw(tmp_path, monkeypatch, {"timeslive": html, "iol": html})
+    text, suffixes, folder = _stored(data, rows["timeslive"])
+    assert rows["timeslive"]["status"] == "free_portion"
+    assert rows["timeslive"]["visible_scope"] == "free_portion"
+    assert "FULLBODYMARKER" not in text
+    assert suffixes == [".txt"]
+    for p in folder.iterdir():
+        assert "FULLBODYMARKER" not in p.read_text(encoding="utf-8")
+
+    full, full_suffixes, _ = _stored(data, rows["iol"])
+    assert rows["iol"]["status"] == "fetched"
+    assert rows["iol"]["visible_scope"] == "full_text"
+    assert full_suffixes == [".html", ".txt"]
+    assert "FULLBODYMARKER" in full
+
+
+def test_free_portion_outlet_never_stores_full_body_or_jsonld_articlebody(tmp_path, monkeypatch):
+    scopes = fetch_draw.outlet_visible_scopes()
+    for oid in FREE_PORTION_OUTLETS:
+        assert scopes[oid] == "free_portion", oid
+    html = FREE_PORTION_FIXTURE.read_text(encoding="utf-8")
+    # The page reader does see these body paragraphs, so their absence below is due to enforcement.
+    assert any("FULLBODYMARKER" in p for p in fetch_draw.visible_portion(html)["free_paragraphs"])
+    # The fixture has no paywall marker, so detection alone would call it full text.
+    access, _ = fetch_draw.is_free_access(
+        html, "x" * 1000, "https://www.timeslive.co.za/news/example-2026-12-20/")
+    assert access == "full_text_curl"
+    data, rows = _run_fetch_draw(tmp_path, monkeypatch, {oid: html for oid in FREE_PORTION_OUTLETS})
+    expected = "\n".join([
+        "Budget speech reaction",
+        "Analysts gave mixed reactions to the budget speech, with two parties welcoming the spending plan.",
+        "Caption of the budget session in Parliament.",
+    ])
+    for oid in FREE_PORTION_OUTLETS:
+        row = rows[oid]
+        assert row["status"] == "free_portion", oid
+        assert row["access"] == "free_portion", oid
+        assert row["visible_scope"] == "free_portion", oid
+        text, suffixes, _ = _stored(data, row)
+        assert text.split("\n\n", 1)[1] == expected + "\n", oid
+        assert "FULLBODYMARKER" not in text, oid
+        assert row["body_chars"] == str(len(expected)), oid
+        assert suffixes == [".txt"], oid
+
+
+def test_full_text_outlet_keeps_existing_classification(tmp_path, monkeypatch):
+    html = FREE_PORTION_FIXTURE.read_text(encoding="utf-8")
+    data, rows = _run_fetch_draw(tmp_path, monkeypatch, {"iol": html})
+    assert rows["iol"]["status"] == "fetched"
+    assert rows["iol"]["visible_scope"] == "full_text"
+    text, _, _ = _stored(data, rows["iol"])
+    assert "FULLBODYMARKER" in text
+
+
+def test_marked_locked_and_unmarked_pages_store_the_allowed_portions(tmp_path, monkeypatch):
+    unlocked = FREE_PORTION_FIXTURE.read_text(encoding="utf-8")
+    locked_dir = tmp_path / "locked"
+    unmarked_dir = tmp_path / "unmarked"
+    locked_dir.mkdir()
+    unmarked_dir.mkdir()
+
+    data, rows = _run_fetch_draw(locked_dir, monkeypatch, {
+        oid: LOCKED_PORTION_FIXTURE for oid in FREE_PORTION_OUTLETS})
+    locked_expected = "\n".join([
+        "Locked story",
+        "A short public summary of the locked story that every reader can see.",
+        "Caption of the locked story.",
+        "TEASERMARKER the opening paragraph shown before the paywall notice.",
+    ])
+    for oid in FREE_PORTION_OUTLETS:
+        row = rows[oid]
+        assert row["status"] == "free_portion", oid
+        assert row["visible_scope"] == "free_portion", oid
+        text, suffixes, _ = _stored(data, row)
+        assert text.split("\n\n", 1)[1] == locked_expected + "\n", oid
+        assert "FULLBODYMARKER" not in text
+        assert suffixes == [".txt"]
+
+    data, rows = _run_fetch_draw(unmarked_dir, monkeypatch, {
+        oid: unlocked for oid in FREE_PORTION_OUTLETS})
+    unmarked_expected = "\n".join([
+        "Budget speech reaction",
+        "Analysts gave mixed reactions to the budget speech, with two parties welcoming the spending plan.",
+        "Caption of the budget session in Parliament.",
+    ])
+    for oid in FREE_PORTION_OUTLETS:
+        row = rows[oid]
+        assert row["status"] == "free_portion", oid
+        assert row["visible_scope"] == "free_portion", oid
+        text, suffixes, _ = _stored(data, row)
+        assert text.split("\n\n", 1)[1] == unmarked_expected + "\n", oid
+        assert suffixes == [".txt"]
+
+
+def test_free_portion_rows_never_write_served_html(tmp_path, monkeypatch):
+    unlocked = FREE_PORTION_FIXTURE.read_text(encoding="utf-8")
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    for folder, pages in (
+        (first, {"timeslive": unlocked, "news24": LOCKED_PORTION_FIXTURE, "iol": unlocked}),
+        (second, {"netwerk24": LOCKED_PORTION_FIXTURE}),
+    ):
+        data, rows = _run_fetch_draw(folder, monkeypatch, pages)
+        for oid, row in rows.items():
+            text, suffixes, out_dir = _stored(data, row)
+            if oid == "iol":
+                assert suffixes == [".html", ".txt"]
+            else:
+                assert row["visible_scope"] == "free_portion", oid
+                assert suffixes == [".txt"], oid
+                for p in out_dir.iterdir():
+                    stored = p.read_text(encoding="utf-8")
+                    assert "<html" not in stored and "<!doctype" not in stored.lower()
+                    assert "articleBody" not in stored

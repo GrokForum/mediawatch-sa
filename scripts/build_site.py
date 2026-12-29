@@ -29,6 +29,7 @@ import argparse
 import csv
 import hashlib
 import health_line as H
+import method_flags
 import html
 import json
 import os
@@ -58,8 +59,8 @@ WITHHELD_PREFIX = "[Headline withheld:"  # retired in page text; kept so tests c
 
 ALLOWED_LABELS = ("Proven", "Established", "Alleged", "Disputed", "Not established")
 PILOT = ("news24", "daily_investor", "newsday")
-# Phase-2 trio: locked v1 sample coded; findings visible; scores not published
-# until the owner signs off that the pilot has been reviewed.
+# Phase-2 trio: findings visible; scores withheld unless data/method_flags.json sets
+# coverage_gate_retired=true after the owner's explicit GO naming that change.
 PHASE2 = ("daily_maverick", "groundup", "citizen")
 # Error-watch outlets logged outside the scored three-outlet pilot (findings only until n allows a score).
 WATCH = ("iol", "ewn")
@@ -198,8 +199,14 @@ def detect_paywalled(doc, register_urls):
     return out
 
 
+def current_flags():
+    return method_flags.load_flags(DATA)
+
+
 def load():
     pubs = {r["id"]: r for r in read_csv("publications.csv")}
+    if not current_flags()["new_register_entries_active"]:
+        pubs = {pid: row for pid, row in pubs.items() if pid not in method_flags.NEW_REGISTER_ENTRIES}
     people = {r["id"]: r for r in read_csv("people.csv")}
     register_urls = {norm_url(r["url"]) for r in read_csv("paywall_register.csv")}
     listed = {r["finding_id"]: r for r in read_csv("paywall_exclusions.csv")}
@@ -647,7 +654,7 @@ AVAILABILITY_VALUES = frozenset({"unavailable"})
 
 
 SAST = ZoneInfo("Africa/Johannesburg")
-DATA_WINDOW = {"start": "2026-05-01", "end": "2026-11-20", "label": "May–20 November 2026"}
+DATA_WINDOW_START = "2026-05-01"
 # Committed files the generator reads. Paths are relative to the repo root.
 MANIFEST_INPUTS = (
     "data/publications.csv",
@@ -762,21 +769,16 @@ def v1_sample_stats(doc, excluded_ids=frozenset()):
 
 
 
-# ------------------------------------------------ Publications view (CHG-MW-038)
+# ------------------------------------------------ Publications view (CHG-MW-038 / CHG-MW-039)
 # The Publications page lists every outlet in data/publications.csv with counts summed over
-# every coded sample, plus a per-sample breakdown. Counts are computed from the data files.
-# Scoring rules are unchanged: the n thresholds (METHODOLOGY 6) and the phase-2 coverage gate
-# (RFC-CHG-MW-010) decide the status shown for each outlet.
-SAMPLE_ORDER = (
-    "earlier",
-    "neutral_random_v1",
-    "neutral_random_v2",
-    "neutral_random_v4",
-    "neutral_random_v5",
-    "neutral_random_v6",
-    "error_watch",
-    "public_posts",
-)
+# every coded sample, plus a per-sample breakdown derived dynamically from the data files.
+# CHG-MW-039 (project-manager recommendations, 29 Dec 2026; method changes take effect only with
+# the owner's explicit GO naming them):
+#   * Phase-2 coverage gate retired: all outlets use the same n thresholds (METHODOLOGY 6.4).
+#   * "Scored" split into "Scored" (n >= 10) and "Scored (provisional)" (n 5-9).
+#   * Free-text and free-portion counts reported separately (METHODOLOGY 5a.5).
+#   * Pre-10-Dec paywalled, teaser-only and Wayback rows without shown findings are excluded
+#     from coded counts; duplicate canonical article URLs within an outlet are counted once.
 SAMPLE_LABELS = {
     "earlier": "Earlier coding (before the locked draws)",
     "neutral_random_v1": "neutral_random_v1 (1 May to 20 Nov 2026)",
@@ -788,11 +790,40 @@ SAMPLE_LABELS = {
     "public_posts": "Public posts (X)",
 }
 STATUS_SCORED = "Scored"
-STATUS_BELOW = "Findings-only below threshold"
+STATUS_SCORED_PROVISIONAL = "Scored (provisional)"
 STATUS_GATED = "Scores held by the coverage gate"
+STATUS_BELOW = "Findings-only below threshold"
 STATUS_COLLECTED = "Collected, not yet coded"
 STATUS_NOT_COLLECTED = "Not yet collected"
+STATUS_REGISTERED_NOT_COLLECTED = "Registered, not yet collected"
 STATUS_CLOSED = "Closed; archive only"
+COUNT_KEYS = (
+    "articles_coded_free_text",
+    "articles_coded_free_portion",
+    "coded_clean_free_text",
+    "coded_clean_free_portion",
+    "findings_shown_free_text",
+    "findings_shown_free_portion",
+    "excluded_paywalled",
+)
+
+
+def sample_sort_key(sample_name):
+    """Dynamic ordering for sample names so neutral_random_v7+ appear automatically in order."""
+    if sample_name == "earlier":
+        return (0, 0, "")
+    m = re.fullmatch(r"neutral_random_v(\d+)", sample_name or "")
+    if m:
+        return (1, int(m.group(1)), sample_name)
+    if sample_name == "error_watch":
+        return (2, 0, "")
+    if sample_name == "public_posts":
+        return (3, 0, "")
+    return (4, 0, sample_name or "")
+
+
+def sample_label(sample_name):
+    return SAMPLE_LABELS.get(sample_name, sample_name)
 
 
 def article_sample(article, pid):
@@ -800,23 +831,81 @@ def article_sample(article, pid):
     tries and replacement-sequence tries carry algorithm_id neutral_random_v2)."""
     if pid in WATCH:
         return "error_watch"
-    algo = article.get("algorithm_id") or ""
-    if algo.startswith("neutral_random_"):
+    algo = (article.get("algorithm_id") or "").strip()
+    if re.fullmatch(r"neutral_random_v\d+", algo):
         return algo
-    for v in ("v1", "v2", "v4", "v5", "v6"):
-        if article.get(f"{v}_draw"):
-            return f"neutral_random_{v}"
+    if algo:
+        # An algorithm_id that is not neutral_random_vN is an unknown sample: shown under its own
+        # name in the breakdown (never silently folded into earlier coding or a draw flag).
+        return algo
+    for k, v in article.items():
+        if v and re.fullmatch(r"v\d+_draw", k):
+            return f"neutral_random_{k[:-5]}"
     return "earlier"
 
 
-def outlet_sample_counts(pid, doc, excluded_ids):
-    """Per-sample counts for one outlet.
+def article_is_excluded_paywalled(article, has_shown_finding):
+    """True for pre-10-Dec paywalled, teaser-only, or Wayback/archive rows with no shown finding.
 
-    articles_coded: article rows coded in the sample. Paywalled rows recorded as
-      metadata only, with no shown finding, are not counted as coded.
-    coded_clean: coded articles with no finding recorded (shown or excluded).
-    findings_shown: findings rendered on the site (paywalled findings excluded).
-    excluded_paywalled: findings excluded because they rested on a paywalled piece.
+    Under METHODOLOGY 5a, only live free full-text articles and live free-portion articles
+    (visible_scope == 'free_portion') count as coded. Pre-10-Dec metadata/teaser rows and
+    Wayback copies without a shown finding stay excluded until re-opened.
+    """
+    if has_shown_finding:
+        return False
+    acc = (article.get("access") or "").strip()
+    if article.get("visible_scope") == "free_portion":
+        # A free-portion row read from an archive or cache copy is not a live free portion
+        # (METHODOLOGY 5a.3: no archive or cache workaround), so it is not counted as coded.
+        return bool(re.search(r"wayback|archive|cache", acc, re.I))
+    if acc in FREE_ACCESS:
+        return False
+    if not acc:
+        note = ((article.get("access_note") or "") + " " + (article.get("note") or "")).lower()
+        return ("paywall" in note) or ("wayback" in note)
+    return True
+
+
+def sample_draw_dates() -> dict:
+    """Sample name -> draw registration date (registered_at_sast) from data/sampling/*.json."""
+    dates = {}
+    folder = DATA / "sampling"
+    if folder.is_dir():
+        for path in sorted(folder.glob("*.json")):
+            rule = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(rule, dict):
+                continue
+            algo = (rule.get("algorithm_id") or "").strip()
+            day = (rule.get("registered_at_sast") or "").strip()[:10]
+            if algo and day:
+                dates[algo] = min(day, dates[algo]) if algo in dates else day
+    return dates
+
+
+def duplicate_sample_key(sample_name, draw_dates):
+    """Order used to choose the sample of a URL coded in more than one sample.
+
+    Earlier coding predates the locked draws and comes first. Then come samples with a
+    recorded draw date, earliest first. Samples with no recorded draw date come last.
+    Ties are broken by the sample name (plain string order).
+    """
+    if sample_name == "earlier":
+        return (0, "", sample_name)
+    if sample_name in draw_dates:
+        return (1, draw_dates[sample_name], sample_name)
+    return (2, "", sample_name)
+
+
+def outlet_sample_counts(pid, doc, excluded_ids):
+    """Per-sample counts for one outlet, keeping free-text and free-portion separate (5a.5).
+
+    articles_coded_free_text: live free full-text articles coded (deduped by URL within outlet).
+    articles_coded_free_portion: locked articles coded from their visible free portion only.
+    coded_clean_free_text / coded_clean_free_portion: counted coded articles with no finding
+      recorded (shown or excluded), split by visible scope (METHODOLOGY 5a.5).
+    findings_shown_free_text: rendered findings with visible_scope != 'free_portion'.
+    findings_shown_free_portion: rendered findings with visible_scope == 'free_portion'.
+    excluded_paywalled: findings excluded under data/paywall_exclusions.csv.
     """
     arts = {a["id"]: a for a in doc.get("articles", [])}
     by_article = defaultdict(list)
@@ -824,16 +913,39 @@ def outlet_sample_counts(pid, doc, excluded_ids):
         if f.get("article_id"):
             by_article[f["article_id"]].append(f["id"])
     out = defaultdict(Counter)
+    # One entry per canonical URL (norm_url: trimmed, trailing slash removed, lower case),
+    # even when several rows for the same URL carry shown findings.
+    groups = {}
+    order = []
+    draw_dates = None
     for a in arts.values():
-        s = article_sample(a, pid)
         ids = by_article.get(a["id"], [])
         shown = [i for i in ids if i not in excluded_ids]
-        if a.get("access") == "paywalled_meta_only" and not shown:
-            out[s]["excluded_paywalled_articles"] += 1
+        if article_is_excluded_paywalled(a, bool(shown)):
+            out[article_sample(a, pid)]["excluded_paywalled_articles"] += 1
             continue
-        out[s]["articles_coded"] += 1
-        if not ids:
-            out[s]["coded_clean"] += 1
+        key = norm_url(a.get("url")) or ("id:" + a["id"])
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(a)
+    for key in order:
+        rows = groups[key]
+        a = rows[0]
+        s = article_sample(a, pid)
+        if len(rows) > 1:
+            if draw_dates is None:
+                draw_dates = sample_draw_dates()
+            s = min((article_sample(r, pid) for r in rows),
+                    key=lambda name: duplicate_sample_key(name, draw_dates))
+        out[s]["duplicate_urls_skipped"] += len(rows) - 1
+        fp = any(r.get("visible_scope") == "free_portion" for r in rows)
+        if fp:
+            out[s]["articles_coded_free_portion"] += 1
+        else:
+            out[s]["articles_coded_free_text"] += 1
+        if not any(by_article.get(r["id"]) for r in rows):
+            out[s]["coded_clean_free_portion" if fp else "coded_clean_free_text"] += 1
     for f in doc.get("findings", []):
         a = arts.get(f.get("article_id"))
         if a is not None:
@@ -842,29 +954,82 @@ def outlet_sample_counts(pid, doc, excluded_ids):
             s = "public_posts"
         else:
             s = "earlier"
-        out[s]["excluded_paywalled" if f["id"] in excluded_ids else "findings_shown"] += 1
+        if f["id"] in excluded_ids:
+            out[s]["excluded_paywalled"] += 1
+        elif f.get("visible_scope") == "free_portion":
+            out[s]["findings_shown_free_portion"] += 1
+        else:
+            out[s]["findings_shown_free_text"] += 1
     return {k: dict(v) for k, v in out.items()}
 
 
-def collector_outlets():
+def collector_meta():
     path = DATA / "collectors.json"
     if not path.is_file():
-        return set()
-    return set(json.loads(path.read_text(encoding="utf-8")).get("outlets", {}))
+        return {}
+    config = json.loads(path.read_text(encoding="utf-8"))
+    return method_flags.active_collector_config(config, current_flags()).get("outlets", {})
 
 
-def outlet_status(pid, pub, fs, collected):
-    if pid in PHASE2:
+def collector_outlets():
+    return set(collector_meta())
+
+
+def outlet_has_coded_data(counts_by_sample):
+    for c in (counts_by_sample or {}).values():
+        if any(c.get(k, 0) > 0 for k in (
+            "articles_coded_free_text",
+            "articles_coded_free_portion",
+            "findings_shown_free_text",
+            "findings_shown_free_portion",
+        )):
+            return True
+    return False
+
+
+def drawn_outlets():
+    """Outlet ids that appear in a committed sample draw or fetch-status table.
+
+    Being configured in data/collectors.json does not mean a draw has run. An outlet
+    counts as collected only once a draw or fetch-status row for it exists.
+    """
+    found = set()
+    folder = DATA / "sampling"
+    if not folder.is_dir():
+        return found
+    for path in sorted(folder.glob("*.csv")):
+        if "draw" not in path.name and "fetch_status" not in path.name:
+            continue
+        with path.open(newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                oid = (row.get("outlet_id") or "").strip()
+                if oid:
+                    found.add(oid)
+    return found
+
+
+def outlet_status(pid, pub, fs, collected, has_coded=None, drawn=None, flags=None):
+    if flags is None:
+        flags = current_flags()
+    if pid in PHASE2 and not flags["coverage_gate_retired"]:
         return STATUS_GATED
-    if pid in FINDINGS_FILES:
+    if has_coded is None:
+        has_coded = pid in FINDINGS_FILES
+    if has_coded:
         rows = scorecards(fs)
-        if any(r["flag"] in ("full", "provisional") for r in rows):
+        if any(r["flag"] == "full" for r in rows):
             return STATUS_SCORED
+        if any(r["flag"] == "provisional" for r in rows):
+            return STATUS_SCORED_PROVISIONAL if flags["status_split"] else STATUS_SCORED
         return STATUS_BELOW
     if pub.get("status") == "closed":
         return STATUS_CLOSED
-    if pid in collected:
+    if drawn is None:
+        drawn = drawn_outlets()
+    if pid in drawn:
         return STATUS_COLLECTED
+    if pid in collected:
+        return STATUS_REGISTERED_NOT_COLLECTED
     return STATUS_NOT_COLLECTED
 
 
@@ -933,7 +1098,7 @@ def llms_txt(data_as_of):
     u = SITE_URL
     return f"""# MediaWatch SA
 
-> Pilot register of media bias for or against named public actors in South African publications, with the exact quoted line, the source link and the strongest case on both sides for every finding.
+> Public register of media bias for or against named public actors in South African publications, with the exact quoted line, the source link and the strongest case on both sides for every finding.
 
 - {LLMS_STATUS}
 - Licence: {LICENCE_LINE} Closed or proprietary use requires a written agreement (see COMMERCIAL.md in the project repository). Official and third-party source material remains under its own terms.
@@ -1054,7 +1219,9 @@ def build(out_dir):
         # items store a display date; recover a date prefix if it is ISO-like
         source_dates.append(to_sast_date(it.get("date")))
     source_dates = [d for d in source_dates if d]
-    data_date = max(source_dates) if source_dates else DATA_WINDOW["end"]
+    if not source_dates:
+        raise BuildError("no dated rendered finding: the data date cannot be derived")
+    data_date = max(source_dates)
     built_at = now_sast().isoformat(timespec="seconds")
     build_meta = {
         "git_sha": git_sha,
@@ -1087,12 +1254,14 @@ def build(out_dir):
         p = people.get(pid_)
         return p["full_name"] if p else None
 
-    # ---- home (Publications view, CHG-MW-038)
-    collected = collector_outlets()
+    # ---- home (Publications view, CHG-MW-038 / CHG-MW-039)
+    coll_meta = collector_meta()
+    collected = set(coll_meta)
+    drawn = drawn_outlets()
     per_outlet = {}
     for pid in FINDINGS_FILES:
         per_outlet[pid] = outlet_sample_counts(pid, docs[pid], excluded)
-    count_keys = ("articles_coded", "coded_clean", "findings_shown", "excluded_paywalled")
+    count_keys = COUNT_KEYS
 
     def totals(pid):
         t = Counter()
@@ -1100,22 +1269,33 @@ def build(out_dir):
             t.update(c)
         return t
 
-    def status_of(pid):
-        return outlet_status(pid, pubs[pid], [f for f in findings if f["publication_id"] == pid], collected)
+    flags = current_flags()
 
-    coded_ids = [pid for pid in pubs if pid in FINDINGS_FILES]
-    other_ids = [pid for pid in pubs if pid not in FINDINGS_FILES]
-    order = {STATUS_SCORED: 0, STATUS_BELOW: 1, STATUS_GATED: 2}
+    def status_of(pid):
+        return outlet_status(
+            pid,
+            pubs[pid],
+            [f for f in findings if f["publication_id"] == pid],
+            collected,
+            has_coded=outlet_has_coded_data(per_outlet.get(pid)),
+            drawn=drawn,
+            flags=flags,
+        )
+
+    coded_ids = [pid for pid in pubs if outlet_has_coded_data(per_outlet.get(pid))]
+    other_ids = [pid for pid in pubs if pid not in coded_ids]
+    order = {STATUS_SCORED: 0, STATUS_SCORED_PROVISIONAL: 1, STATUS_BELOW: 2, STATUS_GATED: 3}
     coded_ids.sort(key=lambda pid: (order.get(status_of(pid), 9), list(pubs).index(pid)))
 
     main_rows = []
     for pid in coded_ids:
         t = totals(pid)
+        st = status_of(pid)
         main_rows.append(
             f'<tr data-outlet="{e(pid)}"><td><a href="p/{slug(pid)}/index.html">{e(pubs[pid]["name"])}</a></td>'
             f'<td>{e(pubs[pid].get("owner_group"))}</td>'
             + "".join(f'<td class="num" data-count="{k}">{t[k]}</td>' for k in count_keys)
-            + f'<td data-status="{e(status_of(pid))}">{e(status_of(pid))}</td></tr>'
+            + f'<td data-status="{e(st)}">{e(st)}</td></tr>'
         )
     grand = Counter()
     for pid in coded_ids:
@@ -1126,17 +1306,19 @@ def build(out_dir):
         + '<td></td></tr>'
     )
 
-    samples_present = [sname for sname in SAMPLE_ORDER
-                       if any(sname in per_outlet[pid] for pid in coded_ids)]
+    samples_present = sorted(
+        {sname for pid in coded_ids for sname in per_outlet.get(pid, {})},
+        key=sample_sort_key,
+    )
     breakdown_rows = []
     for pid in coded_ids:
         for sname in samples_present:
-            c = per_outlet[pid].get(sname)
-            if not c:
+            c = per_outlet.get(pid, {}).get(sname)
+            if not c or not any(c.get(k, 0) > 0 for k in count_keys):
                 continue
             breakdown_rows.append(
                 f'<tr data-outlet="{e(pid)}" data-sample="{e(sname)}"><td>{e(pubs[pid]["name"])}</td>'
-                f'<td>{e(SAMPLE_LABELS.get(sname, sname))}</td>'
+                f'<td>{e(sample_label(sname))}</td>'
                 + "".join(f'<td class="num" data-count="{k}">{c.get(k, 0)}</td>' for k in count_keys)
                 + '</tr>'
             )
@@ -1144,7 +1326,11 @@ def build(out_dir):
     other_rows = []
     for pid in other_ids:
         st = status_of(pid)
-        coll = "Yes" if pid in collected else "No"
+        if pid in collected:
+            vs = coll_meta[pid].get("visible_scope")
+            coll = "Yes (free portion)" if vs == "free_portion" else "Yes"
+        else:
+            coll = "No"
         other_rows.append(
             f'<tr data-outlet="{e(pid)}"><td>{e(pubs[pid]["name"])}</td>'
             f'<td>{e(pubs[pid].get("owner_group"))}</td><td>{coll}</td>'
@@ -1152,28 +1338,49 @@ def build(out_dir):
         )
     n_coded = len(coded_ids)
     n_listed = len(pubs)
+    n_collected = len(collected)
     as_of = day_label(data_date)
+    status_legend_lines = []
+    if flags["status_split"]:
+        status_legend_lines += [
+            f'<li><strong>{STATUS_SCORED}:</strong> at least one named actor reaches the full threshold (<em>n</em> &ge; 10) on the outlet\'s scorecard.</li>',
+            f'<li><strong>{STATUS_SCORED_PROVISIONAL}:</strong> no named actor reaches <em>n</em> = 10, and at least one reaches the provisional threshold (<em>n</em> 5&ndash;9).</li>',
+        ]
+    else:
+        status_legend_lines.append(
+            f'<li><strong>{STATUS_SCORED}:</strong> at least one named actor reaches the provisional threshold (<em>n</em> 5&ndash;9) or the full threshold (<em>n</em> &ge; 10) on the outlet\'s scorecard.</li>'
+        )
+    status_legend_lines.append(
+        f'<li><strong>{STATUS_BELOW}:</strong> no named actor reaches <em>n</em> = 5, so findings are shown and no score is published.</li>'
+    )
+    if not flags["coverage_gate_retired"]:
+        status_legend_lines.append(
+            f'<li><strong>{STATUS_GATED}:</strong> Daily Maverick, GroundUp and The Citizen stay behind the coverage gate set for phase 2. Their coded samples and any findings are shown. Outlet and per-actor scores are <strong>not published</strong> until the owner signs off that the pilot has been reviewed. Whether that gate still applies is an open owner decision.</li>'
+        )
+    status_legend = "\n".join(status_legend_lines)
+    if flags["free_portion_sampling_active"]:
+        free_portion_note = "Outlets marked &ldquo;Yes (free portion)&rdquo; are mostly paywalled and will be sampled on the free portion a non-subscriber sees, with free-text and free-portion counts reported separately."
+    else:
+        free_portion_note = "The proposed sampling of mostly paywalled outlets on their free portion is not active."
     home = f"""<h1>South African media bias register</h1>
 <p>MediaWatch SA records bias <strong>for or against named actors</strong> (parties, governments, organisations and public figures in their public role). Each finding quotes the exact line, links the source, gives a fact label and sets out the strongest case on both sides.</p>
-<p>Data as of {e(as_of)}. This page lists all {n_listed} outlets in the publication register. {n_coded} have coded data, summed over every sample coded so far: the earlier coding, the locked <code>neutral_random_v1</code> draw (1 May&ndash;20 November 2026), the later draws <code>neutral_random_v2</code>, <code>v4</code>, <code>v5</code> and <code>v6</code> (20 November&ndash;29 December 2026), and the error-watch rows. The register will grow to cover South African media broadly; see the <a href="coverage/index.html">coverage plan</a>.</p>
+<p>Data as of {e(as_of)}. This page lists all {n_listed} outlets in the publication register. {n_coded} have coded data, summed over every sample coded so far, and {n_collected} are configured in the weekly collector for future draws. The register covers South African media on an ongoing weekly basis; see the <a href="coverage/index.html">coverage plan</a>.</p>
 <h2>All outlets with coded data</h2>
-<table id="outlets-coded"><thead><tr><th>Publication</th><th>Owner group</th><th class="num">Articles coded</th><th class="num">Coded clean</th><th class="num">Findings shown</th><th class="num">Excluded (paywalled)</th><th>Status</th></tr></thead>
+<table id="outlets-coded"><thead><tr><th>Publication</th><th>Owner group</th><th class="num">Free-text coded</th><th class="num">Free-portion coded</th><th class="num">Coded clean (free text)</th><th class="num">Coded clean (free portion)</th><th class="num">Findings (free text)</th><th class="num">Findings (free portion)</th><th class="num">Excluded (paywalled)</th><th>Status</th></tr></thead>
 <tbody>{"".join(main_rows)}</tbody></table>
-<p class="note">Every coded article counts, including coded-and-clean articles that produced no finding. &ldquo;Findings shown&rdquo; counts every finding rendered for the outlet, including findings on public posts by its journalists and desk accounts. Only content the public can read free is judged; where a paywalled piece is coded, only the free portion a non-subscriber sees is used. Findings that rested on a paywalled piece under the earlier rule are excluded and not scored.</p>
+<p class="note">Free-text and free-portion counts are reported in separate columns and never blended (METHODOLOGY &sect;5a.5). Every counted coded article is either coded clean (no finding recorded) or has one or more shown findings; one article can carry several findings, and public-post findings are counted under findings shown rather than coded articles. Pre-10-December paywalled, teaser-only and Wayback rows without a shown finding are excluded from coded counts, and duplicate canonical URLs within an outlet are counted once. A URL coded in more than one sample is counted under earlier coding if any row is earlier coding, otherwise under the sample with the earliest draw date, then the alphabetically first sample name; samples without a recorded draw date come last. &ldquo;Excluded (paywalled)&rdquo; counts findings (not articles) excluded under the pre-10-December paywall rule.</p>
 <h2>Status</h2>
 <ul>
-<li><strong>{STATUS_SCORED}:</strong> at least one named actor reaches the provisional threshold (<em>n</em> 5&ndash;9) or the full threshold (<em>n</em> &ge; 10) on the outlet's scorecard.</li>
-<li><strong>{STATUS_BELOW}:</strong> no named actor reaches <em>n</em> = 5, so findings are shown and no score is published.</li>
-<li><strong>{STATUS_GATED}:</strong> Daily Maverick, GroundUp and The Citizen stay behind the coverage gate set for phase 2. Their coded samples and any findings are shown. Outlet and per-actor scores are <strong>not published</strong> until the owner signs off that the pilot has been reviewed. Whether that gate still applies is an open owner decision.</li>
+{status_legend}
 </ul>
 <h2>Breakdown by sample</h2>
-<table id="outlets-by-sample"><thead><tr><th>Publication</th><th>Sample</th><th class="num">Articles coded</th><th class="num">Coded clean</th><th class="num">Findings shown</th><th class="num">Excluded (paywalled)</th></tr></thead>
+<table id="outlets-by-sample"><thead><tr><th>Publication</th><th>Sample</th><th class="num">Free-text coded</th><th class="num">Free-portion coded</th><th class="num">Coded clean (free text)</th><th class="num">Coded clean (free portion)</th><th class="num">Findings (free text)</th><th class="num">Findings (free portion)</th><th class="num">Excluded (paywalled)</th></tr></thead>
 <tbody>{"".join(breakdown_rows)}</tbody></table>
 <p class="note">News24 <code>neutral_random_v2</code> includes the locked draw slots and the replacement-sequence tries coded from the free portion (owner decision, 10 Dec 2026). The replacement sequence is not a random draw. Public-post findings are listed on their own row because they are not articles.</p>
 <h2>Registered outlets without coded data yet</h2>
 <table id="outlets-not-coded"><thead><tr><th>Publication</th><th>Owner group</th><th>In the collector</th><th>Status</th></tr></thead>
 <tbody>{"".join(other_rows)}</tbody></table>
-<p class="note">These outlets are in the publication register but have no coded articles or findings yet. Adding outlets to the weekly collector is proposed separately and needs an owner decision.</p>"""
+<p class="note">These outlets are in the publication register and have no coded articles or findings yet. {free_portion_note}</p>"""
     write("index.html", "Publications", home, counter=True)
 
     # ---- publication pages
@@ -1225,7 +1432,9 @@ def build(out_dir):
                 '<table><thead><tr><th>Article</th><th>Date (SAST)</th><th>Byline</th><th>Coding</th></tr></thead>'
                 f'<tbody>{"".join(rows)}</tbody></table>'
             )
-        if pid in PHASE2:
+        pub_status = status_of(pid)
+        pub_totals = totals(pid)
+        if pid in PHASE2 and not flags["coverage_gate_retired"]:
             gate = (
                 '<p class="note"><strong>Phase 2 (not yet past the coverage gate).</strong> '
                 'Findings from the coded samples are shown. Outlet and per-actor scores '
@@ -1242,9 +1451,11 @@ def build(out_dir):
             score_block = "<h2>Scorecard by named actor</h2>\n" + scorecard_table(scorecards(fs), "publication")
         body = f"""<h1>{e(pub['name'])}</h1>
 {gate}
-<dl class="ev"><dt>Website</dt><dd><a href="{e(pub['url'])}" rel="nofollow noopener">{e(pub['url'])}</a></dd>
+<dl class="ev"><dt>Status</dt><dd data-status="{e(pub_status)}">{e(pub_status)}</dd>
+<dt>Website</dt><dd><a href="{e(pub['url'])}" rel="nofollow noopener">{e(pub['url'])}</a></dd>
 <dt>Owner group</dt><dd>{e(pub.get('owner_group'))} <span class="badge">{e(pub.get('owner_fact_label'))}</span></dd>
 <dt>Editor</dt><dd>{e(pub.get('editor_in_chief'))}{editor_sources(pub)}</dd>
+<dt>Coded articles</dt><dd>{pub_totals["articles_coded_free_text"]} free text, {pub_totals["articles_coded_free_portion"]} free portion ({pub_totals["coded_clean_free_text"]} free text coded clean, {pub_totals["coded_clean_free_portion"]} free portion coded clean)</dd>
 {sample_dl}
 <dt>Excluded (paywalled)</dt><dd>{excluded_counts[pid]} finding(s) rested on paywalled pieces and are not shown or scored.</dd></dl>
 {score_block}
@@ -1281,32 +1492,36 @@ def build(out_dir):
             it = items[key]
             its.append(f'<tr><td><a href="../../{item_href(key)}">{e(trim(it["title"], 110))}</a></td><td>{e(it["kind"])}</td>'
                        f'<td>{e(it["date"])}</td><td class="num">{sum(1 for f in fs if f["_item"] == key)}</td></tr>')
-        scored_fs = [f for f in fs if f.get("publication_id") not in PHASE2]
-        phase2_fs = [f for f in fs if f.get("publication_id") in PHASE2]
-        if phase2_fs and not scored_fs:
-            gate = (
-                '<p class="note"><strong>Phase 2 (not yet past the coverage gate).</strong> '
-                'Findings from the coded samples are shown. Outlet and per-actor scores '
-                'are not published until the owner signs off that the pilot has been reviewed.</p>'
-            )
-            score_block = (
-                '<h2>Scores not published</h2>'
-                '<p>This writer\'s findings in this sample are from a phase-2 outlet and '
-                'are not yet past the coverage gate. Findings are listed below. A later '
-                'owner sign-off that the pilot has been reviewed is required before scores '
-                'are published.</p>'
-            )
-        else:
+        if flags["coverage_gate_retired"]:
             gate = ""
-            if phase2_fs:
+            score_block = "<h2>Scorecard by named actor</h2>\n" + scorecard_table(scorecards(fs, person_level=True), "person")
+        else:
+            scored_fs = [f for f in fs if f.get("publication_id") not in PHASE2]
+            phase2_fs = [f for f in fs if f.get("publication_id") in PHASE2]
+            if phase2_fs and not scored_fs:
                 gate = (
-                    '<p class="note"><strong>Phase 2 findings on this page are listed but not '
-                    'scored</strong> until the owner signs off that the pilot has been reviewed.</p>'
+                    '<p class="note"><strong>Phase 2 (not yet past the coverage gate).</strong> '
+                    'Findings from the coded samples are shown. Outlet and per-actor scores '
+                    'are not published until the owner signs off that the pilot has been reviewed.</p>'
                 )
-            score_block = (
-                "<h2>Scorecard by named actor</h2>\n"
-                + scorecard_table(scorecards(scored_fs or fs, person_level=True), "person")
-            )
+                score_block = (
+                    '<h2>Scores not published</h2>'
+                    '<p>This writer\'s findings in this sample are from a phase-2 outlet and '
+                    'are not yet past the coverage gate. Findings are listed below. A later '
+                    'owner sign-off that the pilot has been reviewed is required before scores '
+                    'are published.</p>'
+                )
+            else:
+                gate = ""
+                if phase2_fs:
+                    gate = (
+                        '<p class="note"><strong>Phase 2 findings on this page are listed but not '
+                        'scored</strong> until the owner signs off that the pilot has been reviewed.</p>'
+                    )
+                score_block = (
+                    "<h2>Scorecard by named actor</h2>\n"
+                    + scorecard_table(scorecards(scored_fs or fs, person_level=True), "person")
+                )
         body = f"""<h1>{e(p['full_name'])}</h1>
 {gate}
 <dl class="ev"><dt>Public role</dt><dd>{e(p['role'])}{(' &middot; ' + e(pub['name'])) if pub else ''}</dd>{handle_html}</dl>
@@ -1401,6 +1616,10 @@ def build(out_dir):
     labels = "".join(f"<li><strong>{e(l)}</strong></li>" for l in ALLOWED_LABELS)
     drivers = "".join(f"<li>{e(v)} <code>{e(k)}</code></li>" for k, v in DRIVER_NAMES.items())
     frames = "".join(f"<li><code>{e(k)}</code>: {e(v)}</li>" for k, v in FRAME_NOTES.items())
+    if flags["coverage_gate_retired"]:
+        coverage_gate_text_method = "The earlier phase-2 coverage gate has been retired. Every outlet with coded data uses these thresholds."
+    else:
+        coverage_gate_text_method = "The phase-2 coverage gate remains in force: Daily Maverick, GroundUp and The Citizen show findings, but their scores are not published until the owner signs off that the pilot has been reviewed."
     method = f"""<h1>Method</h1>
 <h2>What is measured</h2>
 <p>Each finding answers one question: relative to a <strong>named actor</strong>, does this published line (or a public post by a named newsroom figure) work <strong>FOR</strong> or <strong>AGAINST</strong> that actor, and by which driver? Signed scores run from &minus;2 to +2 per actor.</p>
@@ -1409,6 +1628,7 @@ def build(out_dir):
 <h2>Fact labels (closed set)</h2><ul>{labels}</ul>
 <h2>Thresholds</h2>
 <p>A score is shown only when <em>n</em> &ge; 10 counted findings for that outlet or writer and actor. With 5&ndash;9 it is marked provisional. Under 5, only the findings are shown. Writer scores drawn only from keyword searches are suppressed.</p>
+<p>{coverage_gate_text_method}</p>
 <h2>Sample frames</h2><ul>{frames}</ul>
 <h2>Paywalled content: what a reader sees</h2>
 <p>Most readers live with paywalls, so the view shown here is the view they have. For a paywalled piece we code only what a non-subscriber sees without logging in: the headline, the standfirst, any free paragraphs, and the free summary or social card. Such a finding is marked <em>free portion</em>, quotes only visible text, and says that the full article may differ. We never say that an article omits something, only that the visible portion does. No logins, subscriptions, user-agent spoofing, archive or cache workarounds or paywall bypasses are used, and TLS verification stays on. Findings recorded under the earlier 17 November no-paywall rule stay excluded until the owner decides otherwise.</p>
@@ -1460,16 +1680,49 @@ def build(out_dir):
 <p>You can also complain to the <a href="https://inforegulator.org.za/" rel="nofollow noopener">Information Regulator (South Africa)</a>.</p>"""
     write("privacy/index.html", "Privacy", privacy, [("Privacy", None)])
 
-    coverage = """<h1>Coverage plan</h1>
-<p>The aim is to cover South African media broadly. Coverage grows in phases. No dates are promised; each phase starts only when its entry criteria are met.</p>
+    if flags["coverage_gate_retired"]:
+        coverage_gate_text = (
+            'All outlets with coded data are scored under the same minimum-sample thresholds in '
+            '<a href="../method/index.html">Methodology</a> (<em>n</em> &ge; 10 for a full score, '
+            '5&ndash;9 provisional, under 5 findings only); the earlier phase-2 coverage gate has been retired.'
+        )
+    else:
+        coverage_gate_text = (
+            'Scores follow the minimum-sample thresholds in <a href="../method/index.html">Methodology</a> '
+            '(<em>n</em> &ge; 10 for a full score, 5&ndash;9 provisional, under 5 findings only). '
+            'Daily Maverick, GroundUp and The Citizen are not yet past the phase-2 coverage gate, '
+            'so their findings are shown and their scores are not published.'
+        )
+    if flags["status_split"]:
+        coverage_status_text = 'Outlet status distinguishes <strong>Scored</strong> (<em>n</em> &ge; 10), <strong>Scored (provisional)</strong> (<em>n</em> 5&ndash;9) and <strong>Findings-only below threshold</strong>.'
+    else:
+        coverage_status_text = 'An outlet is shown as <strong>Scored</strong> when at least one named actor reaches the provisional or full threshold (<em>n</em> &ge; 5), and as <strong>Findings-only below threshold</strong> otherwise.'
+    if flags["collector_expansion_active"]:
+        expansion_text = 'IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan, BizNews, Moneyweb and Politicsweb are added to the weekly collector after fresh access checks (robots.txt, public RSS or sitemap, TLS verification on).'
+    else:
+        expansion_text = 'Adding IOL, Mail &amp; Guardian, EWN, Maroela Media, Sowetan, BizNews, Moneyweb and Politicsweb to the weekly collector awaits owner approval. These outlets are not collected or drawn yet.'
+    if flags["free_portion_sampling_active"]:
+        free_text = 'TimesLIVE, Sunday Times, Business Day, Netwerk24 and Rapport are sampled on the free portion a non-subscriber sees, with free-text and free-portion counts reported separately (METHODOLOGY &sect;5a.5).'
+    else:
+        free_text = 'Sampling TimesLIVE, Sunday Times, Business Day, Netwerk24 and Rapport on the free portion a non-subscriber sees awaits owner approval. These outlets are not collected or drawn yet. Free-text and free-portion counts are reported separately (METHODOLOGY &sect;5a.5).'
+    if flags["new_register_entries_active"]:
+        register_text = '<li><strong>Further registered outlets:</strong> The South African, Briefly News and Daily Dispatch are registered for future collector onboarding. City Press closed on 10 May 2026 and remains archive only.</li>\n'
+    else:
+        register_text = '<li><strong>Closed outlets:</strong> City Press closed on 10 May 2026 and remains archive only.</li>\n'
+    if not flags["new_register_entries_active"]:
+        # Politicsweb is one of the pending register entries; do not name it on public pages yet.
+        expansion_text = expansion_text.replace(", Moneyweb and Politicsweb", " and Moneyweb")
+    coverage = f"""<h1>Coverage plan</h1>
+<p>The register has moved past its initial pilot and now covers South African media on an ongoing weekly cadence (normally Monday mornings, SAST). {coverage_gate_text}</p>
+<p>{coverage_status_text}</p>
 <ol>
-<li><strong>Pilot:</strong> News24, Daily Investor and Newsday. Entry: method, fact labels and thresholds stable; free-access check done for each outlet. An error-watch log may add findings-only rows for other outlets without expanding this scored pilot.</li>
-<li><strong>Major national dailies and weeklies (free content only):</strong> entry: pilot reviewed and corrected; neutral-random sampling rule fixed; driver list settled. Daily Maverick, GroundUp and The Citizen have a locked v1 sample in a phase-2 coding pass; they are not yet past this coverage gate, so findings are shown and scores are not published.</li>
-<li><strong>Broadcasters' news sites:</strong> entry: phase 2 reaches minimum samples for its main actors; a rule for transcripts and clips agreed.</li>
-<li><strong>Regional, community, Afrikaans and other-language outlets:</strong> entry: coders able to read the language; translation and quote-fidelity rule agreed.</li>
-<li><strong>Further outlets and journalists' public posts at scale:</strong> entry: earlier phases stable and the corrections process proven.</li>
-</ol>
-<p class="note">Outlets that keep most news behind a paywall are covered on what a non-subscriber sees: free articles, and the free portion of locked ones. Minimum samples still apply: with too few counted findings the outlet shows findings only.</p>"""
+<li><strong>Core weekly outlets (coded):</strong> News24, Daily Investor, Newsday, Daily Maverick, GroundUp and The Citizen have coded samples from 1 May 2026 onward, alongside error-watch entries for IOL and EWN.</li>
+<li><strong>Collector expansion (from v7 onward):</strong> {expansion_text}</li>
+<li><strong>Mostly paywalled outlets (free portion only):</strong> {free_text}</li>
+<li><strong>Afrikaans and other-language outlets:</strong> Maroela Media, Netwerk24 and Rapport require an Afrikaans-capable coder who quotes the original Afrikaans verbatim alongside an English translation.</li>
+<li><strong>Broadcasters' news sites (eNCA, SABC News, Newzroom Afrika):</strong> a draft transcript and clip rule awaits owner approval. SABC News currently fails TLS certificate verification and remains uncollected until its certificate chain verifies.</li>
+{register_text}</ol>
+<p class="note">No login, paywall bypass, user-agent spoofing, archive workaround or weakened TLS verification is ever used. {'The same minimum sample thresholds apply to every outlet.' if flags["coverage_gate_retired"] else 'Minimum sample thresholds apply to every outlet whose scores are published; the phase-2 coverage gate still applies to Daily Maverick, GroundUp and The Citizen.'}</p>"""
     write("coverage/index.html", "Coverage plan", coverage, [("Coverage plan", None)])
 
     page_count = sum(1 for _ in out_dir.rglob("*.html"))
@@ -1481,15 +1734,21 @@ def build(out_dir):
         "data_date": data_date,
         "data_refreshed_sast": H.iso_sast(H.from_data_date(data_date)),
         "data_cadence": H.CADENCE,
-        "data_window": dict(DATA_WINDOW),
+        "data_window": {
+            "start": DATA_WINDOW_START,
+            "end": data_date,
+            "label": f"1 May\u2013{day_label(data_date)}",
+        },
         "counts": {
             "html_pages": page_count,
             "findings_rendered": len(findings),
             "findings_excluded_paywalled": len(excluded),
             "items": len(items),
             "writers": len(by_person),
-            "publications": len(PILOT),
-            "phase2_publications": len(PHASE2),
+            "publications": len(coded_ids),
+            "registered_publications": len(pubs),
+            "collector_outlets": len(collected),
+            "phase2_publications": 0 if flags["coverage_gate_retired"] else len(PHASE2),
         },
         "inputs": [
             {"path": rel, "sha256": sha256_file(ROOT / rel)} for rel in MANIFEST_INPUTS
