@@ -53,6 +53,7 @@ STATUS_FIELDS = [
     "status",
     "fetched_at_sast",
     "text_relpath",
+    "visible_scope",
 ]
 
 
@@ -256,6 +257,68 @@ def visible_portion(html: str) -> dict:
             "captions": captions, "free_paragraphs": paras}
 
 
+def outlet_visible_scopes(config_path=None) -> dict:
+    """Outlet id -> configured visible_scope from data/collectors.json (CHG-MW-039)."""
+    cfg = json.loads(Path(config_path or (DATA / "collectors.json")).read_text(encoding="utf-8"))
+    return {oid: (o.get("visible_scope") or "") for oid, o in cfg.get("outlets", {}).items()}
+
+
+def portion_text(portion: dict) -> str:
+    return "\n".join(
+        [portion["headline"], portion["standfirst"], *portion["captions"], *portion["free_paragraphs"]]
+    ).strip("\n")
+
+
+def enforce_outlet_scope(result: dict, html: str, outlet_scope: str) -> dict:
+    """Apply the outlet's configured visible_scope (CHG-MW-039).
+
+    For an outlet configured visible_scope=free_portion (mostly paywalled outlets sampled on the
+    free portion only), the full body is never kept, even when no paywall marker is detected:
+    only the headline, standfirst, captions and free teaser paragraphs that visible_portion()
+    reads are kept; the extracted body and any JSON-LD articleBody are discarded; the raw HTML
+    is not kept for storage; and the row is marked visible_scope=free_portion. A page with no
+    readable free portion is recorded as paywalled and nothing is stored.
+    Other outlets keep the existing classification, with visible_scope recorded.
+    """
+    if outlet_scope == "free_portion":
+        if result.get("status") in ("error", "not_article"):
+            result["visible_scope"] = ""
+            result["body"] = ""
+            result["body_chars"] = 0
+            result["html"] = ""
+            return result
+        portion = visible_portion(html)
+        if result.get("access") != "paywalled":
+            # No paywall marker was detected, so the paragraphs rendered in the article body
+            # may be the full article. Keep only the headline, standfirst and captions
+            # (the summary a non-subscriber is shown), never those paragraphs.
+            portion = dict(portion, free_paragraphs=[])
+        result["visible_scope"] = "free_portion"
+        result["html"] = ""
+        result["portion"] = portion
+        if portion_is_readable(portion):
+            result["access"] = "free_portion"
+            result["status"] = "free_portion"
+            result["headline"] = portion["headline"] or result.get("headline") or ""
+            result["body"] = portion_text(portion)
+            note = "outlet visible_scope=free_portion: only the free portion is kept"
+            result["fetch_error"] = f"{result['fetch_error']}; {note}" if result.get("fetch_error") else note
+        else:
+            result["access"] = "paywalled"
+            result["status"] = "paywalled"
+            result["body"] = ""
+            result["fetch_error"] = "outlet visible_scope=free_portion; no readable free portion"
+        result["body_chars"] = len(result["body"])
+        return result
+    if result.get("status") == "free_portion":
+        result["visible_scope"] = "free_portion"
+    elif result.get("status") == "fetched":
+        result["visible_scope"] = "full_text"
+    else:
+        result["visible_scope"] = ""
+    return result
+
+
 def portion_is_readable(portion: dict) -> bool:
     """A locked page is codable only if the free summary or free paragraphs say something."""
     return len(portion.get("standfirst", "")) >= 40 or sum(len(p) for p in portion.get("free_paragraphs", [])) >= 40
@@ -382,6 +445,7 @@ def main(argv=None) -> int:
     # Bodies go under the rule's algorithm id (gitignored), so v2 bodies do not mix with v1.
     fetched_root = DATA / "fetched_articles" / rule["algorithm_id"]
     fetched_root.mkdir(parents=True, exist_ok=True)
+    outlet_scopes = outlet_visible_scopes()
 
     status_rows = []
     used_extra: set[str] = set()
@@ -400,6 +464,7 @@ def main(argv=None) -> int:
             "text_relpath": "",
             "html": "",
             "body": "",
+            "visible_scope": "",
         }
         raw = collector.fetch_bytes(url, outlet_id=outlet_id)
         if raw is None:
@@ -447,7 +512,7 @@ def main(argv=None) -> int:
         else:
             result["status"] = access
             result["fetch_error"] = reason
-        return result
+        return enforce_outlet_scope(result, html, outlet_scopes.get(outlet_id, ""))
 
     for row in draw_rows:
         oid, week, idx = row["outlet_id"], row["iso_week"], row["draw_index"]
@@ -505,7 +570,10 @@ def main(argv=None) -> int:
                 f"ACCESS: {fr['access']}\nBODY_CHARS: {fr['body_chars']}\n\n{fr['body']}\n",
                 encoding="utf-8",
             )
-            (out_dir / f"{name}.html").write_text(fr["html"], encoding="utf-8")
+            if fr.get("visible_scope") != "free_portion":
+                # Free-portion rows never store the served HTML (it can carry the full body or
+                # a JSON-LD articleBody); only the free-portion text file is written.
+                (out_dir / f"{name}.html").write_text(fr["html"], encoding="utf-8")
             rel = str((out_dir / f"{name}.txt").relative_to(DATA))
         rec = {
             "algorithm_id": rule["algorithm_id"],
@@ -528,6 +596,7 @@ def main(argv=None) -> int:
             "status": fr["status"],
             "fetched_at_sast": collect.fmt_sast(),
             "text_relpath": rel,
+            "visible_scope": fr.get("visible_scope", ""),
         }
         status_rows.append(rec)
         flag = "OK" if fr["status"] == "fetched" else fr["status"].upper()

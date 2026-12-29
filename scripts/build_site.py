@@ -647,7 +647,7 @@ AVAILABILITY_VALUES = frozenset({"unavailable"})
 
 
 SAST = ZoneInfo("Africa/Johannesburg")
-DATA_WINDOW = {"start": "2026-05-01", "end": "2026-12-29", "label": "1 May–29 December 2026"}
+DATA_WINDOW_START = "2026-05-01"
 # Committed files the generator reads. Paths are relative to the repo root.
 MANIFEST_INPUTS = (
     "data/publications.csv",
@@ -765,7 +765,8 @@ def v1_sample_stats(doc, excluded_ids=frozenset()):
 # ------------------------------------------------ Publications view (CHG-MW-038 / CHG-MW-039)
 # The Publications page lists every outlet in data/publications.csv with counts summed over
 # every coded sample, plus a per-sample breakdown derived dynamically from the data files.
-# CHG-MW-039 (project-manager decisions, 29 Dec 2026, subject to owner override):
+# CHG-MW-039 (project-manager recommendations, 29 Dec 2026; method changes take effect only with
+# the owner's explicit GO naming them):
 #   * Phase-2 coverage gate retired: all outlets use the same n thresholds (METHODOLOGY 6.4).
 #   * "Scored" split into "Scored" (n >= 10) and "Scored (provisional)" (n 5-9).
 #   * Free-text and free-portion counts reported separately (METHODOLOGY 5a.5).
@@ -786,11 +787,13 @@ STATUS_SCORED_PROVISIONAL = "Scored (provisional)"
 STATUS_BELOW = "Findings-only below threshold"
 STATUS_COLLECTED = "Collected, not yet coded"
 STATUS_NOT_COLLECTED = "Not yet collected"
+STATUS_REGISTERED_NOT_COLLECTED = "Registered, not yet collected"
 STATUS_CLOSED = "Closed; archive only"
 COUNT_KEYS = (
     "articles_coded_free_text",
     "articles_coded_free_portion",
-    "coded_clean",
+    "coded_clean_free_text",
+    "coded_clean_free_portion",
     "findings_shown_free_text",
     "findings_shown_free_portion",
     "excluded_paywalled",
@@ -820,8 +823,12 @@ def article_sample(article, pid):
     tries and replacement-sequence tries carry algorithm_id neutral_random_v2)."""
     if pid in WATCH:
         return "error_watch"
-    algo = article.get("algorithm_id") or ""
-    if algo.startswith("neutral_random_"):
+    algo = (article.get("algorithm_id") or "").strip()
+    if re.fullmatch(r"neutral_random_v\d+", algo):
+        return algo
+    if algo:
+        # An algorithm_id that is not neutral_random_vN is an unknown sample: shown under its own
+        # name in the breakdown (never silently folded into earlier coding or a draw flag).
         return algo
     for k, v in article.items():
         if v and re.fullmatch(r"v\d+_draw", k):
@@ -838,9 +845,11 @@ def article_is_excluded_paywalled(article, has_shown_finding):
     """
     if has_shown_finding:
         return False
-    if article.get("visible_scope") == "free_portion":
-        return False
     acc = (article.get("access") or "").strip()
+    if article.get("visible_scope") == "free_portion":
+        # A free-portion row read from an archive or cache copy is not a live free portion
+        # (METHODOLOGY 5a.3: no archive or cache workaround), so it is not counted as coded.
+        return bool(re.search(r"wayback|archive|cache", acc, re.I))
     if acc in FREE_ACCESS:
         return False
     if not acc:
@@ -854,7 +863,8 @@ def outlet_sample_counts(pid, doc, excluded_ids):
 
     articles_coded_free_text: live free full-text articles coded (deduped by URL within outlet).
     articles_coded_free_portion: locked articles coded from their visible free portion only.
-    coded_clean: counted coded articles with no finding recorded (shown or excluded).
+    coded_clean_free_text / coded_clean_free_portion: counted coded articles with no finding
+      recorded (shown or excluded), split by visible scope (METHODOLOGY 5a.5).
     findings_shown_free_text: rendered findings with visible_scope != 'free_portion'.
     findings_shown_free_portion: rendered findings with visible_scope == 'free_portion'.
     excluded_paywalled: findings excluded under data/paywall_exclusions.csv.
@@ -865,26 +875,33 @@ def outlet_sample_counts(pid, doc, excluded_ids):
         if f.get("article_id"):
             by_article[f["article_id"]].append(f["id"])
     out = defaultdict(Counter)
-    seen_urls = set()
+    # One entry per canonical URL (norm_url: trimmed, trailing slash removed, lower case),
+    # even when several rows for the same URL carry shown findings.
+    groups = {}
+    order = []
     for a in arts.values():
-        s = article_sample(a, pid)
         ids = by_article.get(a["id"], [])
         shown = [i for i in ids if i not in excluded_ids]
         if article_is_excluded_paywalled(a, bool(shown)):
-            out[s]["excluded_paywalled_articles"] += 1
+            out[article_sample(a, pid)]["excluded_paywalled_articles"] += 1
             continue
-        url = (a.get("url") or "").strip()
-        if url and url in seen_urls and not shown:
-            out[s]["duplicate_urls_skipped"] += 1
-            continue
-        if url:
-            seen_urls.add(url)
-        if a.get("visible_scope") == "free_portion":
+        key = norm_url(a.get("url")) or ("id:" + a["id"])
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(a)
+    for key in order:
+        rows = groups[key]
+        a = rows[0]
+        s = article_sample(a, pid)
+        out[s]["duplicate_urls_skipped"] += len(rows) - 1
+        fp = any(r.get("visible_scope") == "free_portion" for r in rows)
+        if fp:
             out[s]["articles_coded_free_portion"] += 1
         else:
             out[s]["articles_coded_free_text"] += 1
-        if not ids:
-            out[s]["coded_clean"] += 1
+        if not any(by_article.get(r["id"]) for r in rows):
+            out[s]["coded_clean_free_portion" if fp else "coded_clean_free_text"] += 1
     for f in doc.get("findings", []):
         a = arts.get(f.get("article_id"))
         if a is not None:
@@ -925,7 +942,28 @@ def outlet_has_coded_data(counts_by_sample):
     return False
 
 
-def outlet_status(pid, pub, fs, collected, has_coded=None):
+def drawn_outlets():
+    """Outlet ids that appear in a committed sample draw or fetch-status table.
+
+    Being configured in data/collectors.json does not mean a draw has run. An outlet
+    counts as collected only once a draw or fetch-status row for it exists.
+    """
+    found = set()
+    folder = DATA / "sampling"
+    if not folder.is_dir():
+        return found
+    for path in sorted(folder.glob("*.csv")):
+        if "draw" not in path.name and "fetch_status" not in path.name:
+            continue
+        with path.open(newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                oid = (row.get("outlet_id") or "").strip()
+                if oid:
+                    found.add(oid)
+    return found
+
+
+def outlet_status(pid, pub, fs, collected, has_coded=None, drawn=None):
     if has_coded is None:
         has_coded = pid in FINDINGS_FILES
     if has_coded:
@@ -937,8 +975,12 @@ def outlet_status(pid, pub, fs, collected, has_coded=None):
         return STATUS_BELOW
     if pub.get("status") == "closed":
         return STATUS_CLOSED
-    if pid in collected:
+    if drawn is None:
+        drawn = drawn_outlets()
+    if pid in drawn:
         return STATUS_COLLECTED
+    if pid in collected:
+        return STATUS_REGISTERED_NOT_COLLECTED
     return STATUS_NOT_COLLECTED
 
 
@@ -1128,7 +1170,9 @@ def build(out_dir):
         # items store a display date; recover a date prefix if it is ISO-like
         source_dates.append(to_sast_date(it.get("date")))
     source_dates = [d for d in source_dates if d]
-    data_date = max(source_dates) if source_dates else DATA_WINDOW["end"]
+    if not source_dates:
+        raise BuildError("no dated rendered finding: the data date cannot be derived")
+    data_date = max(source_dates)
     built_at = now_sast().isoformat(timespec="seconds")
     build_meta = {
         "git_sha": git_sha,
@@ -1164,6 +1208,7 @@ def build(out_dir):
     # ---- home (Publications view, CHG-MW-038 / CHG-MW-039)
     coll_meta = collector_meta()
     collected = set(coll_meta)
+    drawn = drawn_outlets()
     per_outlet = {}
     for pid in FINDINGS_FILES:
         per_outlet[pid] = outlet_sample_counts(pid, docs[pid], excluded)
@@ -1182,6 +1227,7 @@ def build(out_dir):
             [f for f in findings if f["publication_id"] == pid],
             collected,
             has_coded=outlet_has_coded_data(per_outlet.get(pid)),
+            drawn=drawn,
         )
 
     coded_ids = [pid for pid in pubs if outlet_has_coded_data(per_outlet.get(pid))]
@@ -1246,7 +1292,7 @@ def build(out_dir):
 <p>MediaWatch SA records bias <strong>for or against named actors</strong> (parties, governments, organisations and public figures in their public role). Each finding quotes the exact line, links the source, gives a fact label and sets out the strongest case on both sides.</p>
 <p>Data as of {e(as_of)}. This page lists all {n_listed} outlets in the publication register. {n_coded} have coded data, summed over every sample coded so far, and {n_collected} are configured in the weekly collector for future draws. The register covers South African media on an ongoing weekly basis; see the <a href="coverage/index.html">coverage plan</a>.</p>
 <h2>All outlets with coded data</h2>
-<table id="outlets-coded"><thead><tr><th>Publication</th><th>Owner group</th><th class="num">Free-text coded</th><th class="num">Free-portion coded</th><th class="num">Coded clean</th><th class="num">Findings (free text)</th><th class="num">Findings (free portion)</th><th class="num">Excluded (paywalled)</th><th>Status</th></tr></thead>
+<table id="outlets-coded"><thead><tr><th>Publication</th><th>Owner group</th><th class="num">Free-text coded</th><th class="num">Free-portion coded</th><th class="num">Coded clean (free text)</th><th class="num">Coded clean (free portion)</th><th class="num">Findings (free text)</th><th class="num">Findings (free portion)</th><th class="num">Excluded (paywalled)</th><th>Status</th></tr></thead>
 <tbody>{"".join(main_rows)}</tbody></table>
 <p class="note">Free-text and free-portion counts are reported in separate columns and never blended (METHODOLOGY &sect;5a.5). Every counted coded article is either coded clean (no finding recorded) or has one or more shown findings; one article can carry several findings, and public-post findings are counted under findings shown rather than coded articles. Pre-10-December paywalled, teaser-only and Wayback rows without a shown finding are excluded from coded counts, and duplicate canonical URLs within an outlet are counted once. &ldquo;Excluded (paywalled)&rdquo; counts findings (not articles) excluded under the pre-10-December paywall rule.</p>
 <h2>Status</h2>
@@ -1256,7 +1302,7 @@ def build(out_dir):
 <li><strong>{STATUS_BELOW}:</strong> no named actor reaches <em>n</em> = 5, so findings are shown and no score is published.</li>
 </ul>
 <h2>Breakdown by sample</h2>
-<table id="outlets-by-sample"><thead><tr><th>Publication</th><th>Sample</th><th class="num">Free-text coded</th><th class="num">Free-portion coded</th><th class="num">Coded clean</th><th class="num">Findings (free text)</th><th class="num">Findings (free portion)</th><th class="num">Excluded (paywalled)</th></tr></thead>
+<table id="outlets-by-sample"><thead><tr><th>Publication</th><th>Sample</th><th class="num">Free-text coded</th><th class="num">Free-portion coded</th><th class="num">Coded clean (free text)</th><th class="num">Coded clean (free portion)</th><th class="num">Findings (free text)</th><th class="num">Findings (free portion)</th><th class="num">Excluded (paywalled)</th></tr></thead>
 <tbody>{"".join(breakdown_rows)}</tbody></table>
 <p class="note">News24 <code>neutral_random_v2</code> includes the locked draw slots and the replacement-sequence tries coded from the free portion (owner decision, 10 Dec 2026). The replacement sequence is not a random draw. Public-post findings are listed on their own row because they are not articles.</p>
 <h2>Registered outlets without coded data yet</h2>
@@ -1322,7 +1368,7 @@ def build(out_dir):
 <dt>Website</dt><dd><a href="{e(pub['url'])}" rel="nofollow noopener">{e(pub['url'])}</a></dd>
 <dt>Owner group</dt><dd>{e(pub.get('owner_group'))} <span class="badge">{e(pub.get('owner_fact_label'))}</span></dd>
 <dt>Editor</dt><dd>{e(pub.get('editor_in_chief'))}{editor_sources(pub)}</dd>
-<dt>Coded articles</dt><dd>{pub_totals["articles_coded_free_text"]} free text, {pub_totals["articles_coded_free_portion"]} free portion ({pub_totals["coded_clean"]} coded clean)</dd>
+<dt>Coded articles</dt><dd>{pub_totals["articles_coded_free_text"]} free text, {pub_totals["articles_coded_free_portion"]} free portion ({pub_totals["coded_clean_free_text"]} free text coded clean, {pub_totals["coded_clean_free_portion"]} free portion coded clean)</dd>
 {sample_dl}
 <dt>Excluded (paywalled)</dt><dd>{excluded_counts[pid]} finding(s) rested on paywalled pieces and are not shown or scored.</dd></dl>
 {score_block}
@@ -1537,7 +1583,7 @@ def build(out_dir):
         "data_refreshed_sast": H.iso_sast(H.from_data_date(data_date)),
         "data_cadence": H.CADENCE,
         "data_window": {
-            "start": DATA_WINDOW["start"],
+            "start": DATA_WINDOW_START,
             "end": data_date,
             "label": f"1 May\u2013{day_label(data_date)}",
         },

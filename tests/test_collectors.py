@@ -748,3 +748,84 @@ def test_local_v2_candidates_match_the_v2_pin():
     path = require_local_table(ROOT / "data" / "sampling" / "neutral_random_candidates_v2.csv")
     v2 = json.loads((ROOT / "data" / "sampling" / "neutral_random_v2.json").read_text(encoding="utf-8"))
     assert hashlib.sha256(path.read_bytes()).hexdigest() == v2["candidates_sha256"]
+
+
+# ---- CHG-MW-039: outlets configured visible_scope=free_portion never store the full body ----
+FREE_PORTION_FIXTURE = ROOT / "tests" / "fixtures" / "free_portion_outlet_full_articlebody.html"
+
+
+def _classify_fixture(outlet_id):
+    html = FREE_PORTION_FIXTURE.read_text(encoding="utf-8")
+    title, byline_raw, body, og = fetch_draw.visible_text(html)
+    for o in fetch_draw.jsonld_articles(html):
+        if o.get("articleBody") and len(o["articleBody"]) > len(body):
+            body = o["articleBody"]
+    access, reason = fetch_draw.is_free_access(html, body, "https://www.timeslive.co.za/news/example-2026-12-20/")
+    result = {"access": access, "status": "fetched" if access == "full_text_curl" else access,
+              "headline": title, "body": body, "body_chars": len(body), "html": html, "fetch_error": ""}
+    scopes = fetch_draw.outlet_visible_scopes()
+    return access, fetch_draw.enforce_outlet_scope(result, html, scopes.get(outlet_id, ""))
+
+
+def test_fetch_one_applies_outlet_visible_scope():
+    import inspect
+    src = inspect.getsource(fetch_draw.main)
+    assert "enforce_outlet_scope(result, html, outlet_scopes.get(outlet_id, \"\"))" in src
+    assert "outlet_scopes = outlet_visible_scopes()" in src
+
+
+def test_free_portion_outlet_never_stores_full_body_or_jsonld_articlebody():
+    scopes = fetch_draw.outlet_visible_scopes()
+    for oid in ("timeslive", "sunday_times", "business_day", "netwerk24", "rapport"):
+        assert scopes[oid] == "free_portion", oid
+    access, res = _classify_fixture("timeslive")
+    # The fixture has no paywall marker, so detection alone would call it full text.
+    assert access == "full_text_curl"
+    assert res["status"] == "free_portion"
+    assert res["access"] == "free_portion"
+    assert res["visible_scope"] == "free_portion"
+    assert "FULLBODYMARKER" not in res["body"]
+    assert res["html"] == ""
+    assert "Analysts gave mixed reactions" in res["body"]
+    assert "Budget speech reaction" in res["body"]
+    assert "visible_scope" in fetch_draw.STATUS_FIELDS
+
+
+def test_full_text_outlet_keeps_existing_classification():
+    access, res = _classify_fixture("iol")
+    assert access == "full_text_curl"
+    assert res["status"] == "fetched"
+    assert res["visible_scope"] == "full_text"
+    assert "FULLBODYMARKER" in res["body"]
+
+
+LOCKED_PORTION_FIXTURE = """<!doctype html><html><head><title>Locked story</title>
+<meta property="og:title" content="Locked story"/>
+<meta property="og:description" content="A short public summary of the locked story that every reader can see."/>
+<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false,"articleBody":"FULLBODYMARKER hidden subscriber text."}</script>
+</head><body><h1>Locked story</h1>
+<article class="b-article-body"><p>TEASERMARKER the opening paragraph shown before the paywall notice.</p></article>
+<div class="paywall">Subscribe to continue reading</div>
+</body></html>"""
+
+
+def test_free_portion_outlet_locked_page_keeps_visible_teaser_only():
+    html = LOCKED_PORTION_FIXTURE
+    title, byline_raw, body, og = fetch_draw.visible_text(html)
+    access, reason = fetch_draw.is_free_access(html, body, "https://www.timeslive.co.za/news/locked/")
+    assert access == "paywalled"
+    result = {"access": access, "status": "paywalled", "headline": title, "body": body,
+              "body_chars": len(body), "html": html, "fetch_error": reason}
+    res = fetch_draw.enforce_outlet_scope(result, html, "free_portion")
+    assert res["visible_scope"] == "free_portion"
+    assert res["html"] == ""
+    assert "FULLBODYMARKER" not in res["body"]
+    assert "short public summary" in res["body"]
+    if res["status"] == "free_portion":
+        assert "TEASERMARKER" in res["body"]
+
+
+def test_free_portion_rows_never_write_served_html():
+    import inspect
+    src = inspect.getsource(fetch_draw.main)
+    assert 'if fr.get("visible_scope") != "free_portion":' in src

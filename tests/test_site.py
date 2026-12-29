@@ -889,10 +889,15 @@ def test_q2_murder_stat_findings(site):
 
 
 # ------------------------------------------------------------------ CHG-MW-009 v1 sample
-def test_data_window_covers_v1_draw():
-    assert build_site.DATA_WINDOW["start"] == "2026-05-01"
-    assert build_site.DATA_WINDOW["end"] >= "2026-11-20"
-    assert "1 May" in build_site.DATA_WINDOW["label"]
+def test_data_window_covers_v1_draw(site):
+    out, _ = site
+    assert build_site.DATA_WINDOW_START == "2026-05-01"
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    # CHG-MW-039: the window end is the data date, derived from the rendered findings.
+    assert man["data_window"]["start"] == "2026-05-01"
+    assert man["data_window"]["end"] == man["data_date"] >= "2026-11-20"
+    assert man["data_window"]["label"].startswith("1 May")
+    assert not hasattr(build_site, "DATA_WINDOW")
 
 
 def test_v1_pilot_sample_is_fully_coded():
@@ -1040,7 +1045,8 @@ def test_v1_phase2_finding_quotes_are_exact_and_labelled():
 
 def test_phase2_coverage_gate_is_retired_and_normal_thresholds_apply(site):
     """CHG-MW-039: the phase-2 coverage gate is retired; Daily Maverick, GroundUp and The Citizen
-    render normal scorecards under the standard n thresholds (all currently findings-only below n=5)."""
+    render normal scorecards, and each score row and the outlet status follow the standard n
+    thresholds (n >= 10 full, 5-9 provisional, under 5 findings only), whatever n is today."""
     out, _ = site
     home = visible_text(text_of(out / "index.html"))
     assert "Scores held by the coverage gate" not in home
@@ -1057,16 +1063,32 @@ def test_phase2_coverage_gate_is_retired_and_normal_thresholds_apply(site):
         assert "Phase 2 (not yet past the coverage gate)" not in h
         assert "Scores not published" not in h
         assert "Scorecard by named actor" in h
-        assert 'data-status="Findings-only below threshold"' in raw
+        status = re.search(r'data-status="([^"]+)"', raw)
+        assert status, pid
         assert f"{coded} articles coded" in h
         assert f"{clean} coded clean" in h
         assert "v1 sample size" in h
-        # No numeric score may appear when every actor has n < 5.
+        # Each score row follows the n thresholds.
+        pub_ns = []
         for m in re.finditer(r'<tr class="score-row"([^>]*)>', raw):
             attrs = dict(re.findall(r'data-([a-z]+)="([^"]*)"', m.group(1)))
-            assert int(attrs["n"]) < build_site.PROVISIONAL_N
-            assert attrs["flag"] == "findings_only"
-            assert attrs["score"] == ""
+            n = int(attrs["n"])
+            if n >= build_site.FULL_N:
+                assert attrs["flag"] == "full" and attrs["score"] != ""
+            elif n >= build_site.PROVISIONAL_N:
+                assert attrs["flag"] == "provisional" and attrs["score"] != ""
+            else:
+                assert attrs["flag"] == "findings_only"
+                assert attrs["score"] == ""
+            if attrs.get("level") == "publication":
+                pub_ns.append(n)
+        top = max(pub_ns) if pub_ns else 0
+        if top >= build_site.FULL_N:
+            assert status.group(1) == "Scored"
+        elif top >= build_site.PROVISIONAL_N:
+            assert status.group(1) == "Scored (provisional)"
+        else:
+            assert status.group(1) == "Findings-only below threshold"
         if nfind:
             assert "F-CIT-NRV1-01" in raw
             assert "F-CIT-NRV1-02" in raw
