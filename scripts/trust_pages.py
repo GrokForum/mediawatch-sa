@@ -6,7 +6,7 @@ does not add any outlet to any source list, collector or register.
 
 Data (both files can gain rows for more outlets without code changes):
   data/trust/outlets.csv  outlet_id, name, slug, base, tier_proposal, advertising_note
-  data/trust/scores.csv   outlet_id, criterion, score, fact, source_url, source_url_2, checked_on, source_url_3 (optional)
+  data/trust/scores.csv   outlet_id, criterion, score, fact, source_url, source_url_2, checked_on, source_url_3 (optional), source_url_4 (optional)
 
 Rules enforced here (the build fails otherwise):
   * score is one of 0, 1, 2 or "unknown"; a missing criterion fails the build;
@@ -215,7 +215,7 @@ def load(outlets_file: Path = OUTLETS_FILE, scores_file: Path = SCORES_FILE):
             _check_corrections_zero(oid, r["fact"])
         if not _https((r.get("source_url") or "").strip()):
             raise TrustDataError(f"{oid} criterion {c}: missing or non-https source_url")
-        for key in ("source_url_2", "source_url_3"):
+        for key in ("source_url_2", "source_url_3", "source_url_4"):
             extra = (r.get(key) or "").strip()
             if extra and not _https(extra):
                 raise TrustDataError(f"{oid} criterion {c}: {key} is not https")
@@ -315,7 +315,7 @@ def _sources_html(r: dict) -> str:
     if r.get("_missing"):
         return '<span class="note">No source recorded.</span>'
     links = []
-    for key in ("source_url", "source_url_2", "source_url_3"):
+    for key in ("source_url", "source_url_2", "source_url_3", "source_url_4"):
         u = (r.get(key) or "").strip()
         if u:
             links.append(f'<a href="{e(u)}" rel="noopener noreferrer nofollow">{e(u)}</a>')
@@ -328,10 +328,15 @@ def _fact_html(r: dict) -> str:
     name = "Press Council subscriber-member list"
     url = "https://presscouncilsa.org.za/subscriber-members/"
     rest = ' entry "The Journal Newspaper"'
-    sources = [(r.get(k) or "").strip() for k in ("source_url", "source_url_2", "source_url_3")]
+    sources = [(r.get(k) or "").strip() for k in ("source_url", "source_url_2", "source_url_3", "source_url_4")]
     if url in sources:
         link = f'<a href="{e(url)}" rel="noopener noreferrer nofollow">{e(name)}</a>'
         rendered = rendered.replace(e(name + rest), link + e(rest))
+    aip_name = "Association of Independent Publishers' Gauteng member list"
+    aip_url = "https://aip.org.za/our-members/gauteng/"
+    if aip_url in sources:
+        link = f'<a href="{e(aip_url)}" rel="noopener noreferrer nofollow">{e(aip_name)}</a>'
+        rendered = rendered.replace(e(aip_name), link)
     return rendered
 
 
@@ -558,7 +563,7 @@ def llms_section(site_url: str) -> str:
             if r.get("_missing"):
                 lines.append(f"- {c}. {name}: unknown. {r['fact']}")
             else:
-                urls = ", ".join(u for u in (r["source_url"], r.get("source_url_2"), r.get("source_url_3")) if u)
+                urls = ", ".join(u for u in (r["source_url"], r.get("source_url_2"), r.get("source_url_3"), r.get("source_url_4")) if u)
                 lines.append(f"- {c}. {name}: {SCORE_WORDS[r['score']]}. {r['fact']} "
                              f"Source: {urls} (checked {r['checked_on']}).")
         lines.append("")

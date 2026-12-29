@@ -32,7 +32,7 @@ The TrustWatch sentence "If the outlet asks, we will publish its response alongs
 
 ### Other changes
 
-- Journal News, criterion 3: the sentence about "The Journal Newspaper" names and links the Press Council subscriber-member list containing that entry. The row also cites the Journal News contact page.
+- Journal News, criterion 3: the sentence about "The Journal Newspaper" names and links the Press Council subscriber-member list containing that entry and the Association of Independent Publishers' Gauteng member list, which places that publication in Ekurhuleni, unlike Journal News in Bloemfontein. The row also cites the Journal News contact page. The optional data column source_url_4 holds the fourth source.
 - Grocott's Mail, criterion 6: repeated wording about a named byline is removed.
 - Criterion 5 (corrections practice): A published corrections policy together with visible corrections scores 2; only one of the two scores 1; if the outlet confirms, or other evidence shows, that the outlet had no corrections policy and made no corrections as at the date checked, the score is 0; otherwise, if neither was found on the sources checked, the score is unknown.
 - Bias data is described as updated weekly, normally on Monday mornings (SAST). TrustWatch ratings are described as re-checked every 6 months. The freshness notice on TrustWatch pages follows the six-month schedule.

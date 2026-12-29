@@ -140,6 +140,11 @@ def test_journal_news_ethics_row_links_its_sources(site):
     assert 'href="https://www.journalnews.co.za/contact"' in sources
     assert 'href="https://presscouncilsa.org.za/subscriber-members/"' in sources
     assert 'href="https://aip.org.za/our-members/free-state/"' in sources
+    aip = "https://aip.org.za/our-members/gauteng/"
+    assert f'href="{aip}"' in fact
+    assert f'href="{aip}"' in sources
+    assert "places The Journal Newspaper in Ekurhuleni, while Journal News is based in Bloemfontein." in normalise(fact)
+    assert aip in (site / "llms.txt").read_text(encoding="utf-8")
 
 
 def test_corrections_criterion_states_zero_and_unknown(site):

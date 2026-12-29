@@ -478,7 +478,7 @@ JN3_FACT = (
     "and was not found on the Association of Independent Publishers' provincial member lists as at 29 December 2026. "
     "No Press Code statement or complaints route was found on the website pages checked on 29 December 2026. "
     "The contact page gives an editor email address and telephone number. This does not show that the publication "
-    "has no complaints route. The Press Council subscriber-member list entry \"The Journal Newspaper\" is a different publication."
+    "has no complaints route. The Press Council subscriber-member list entry \"The Journal Newspaper\" is a different publication: the Association of Independent Publishers' Gauteng member list places The Journal Newspaper in Ekurhuleni, while Journal News is based in Bloemfontein."
 )
 GM4_FACT = (
     "Unknown: no Press Council ruling with Grocott's Mail in its title was found among the rulings listed in the "
