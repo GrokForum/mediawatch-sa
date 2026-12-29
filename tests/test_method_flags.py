@@ -135,7 +135,7 @@ def test_all_flags_false_withholds_scores_like_main(tmp_path, monkeypatch):
     assert st["daily_investor"] == "Scored"  # provisional outlet under the earlier single label
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["counts"]["registered_publications"] == 22
-    assert manifest["counts"]["collector_outlets"] == 5
+    assert manifest["counts"]["collector_outlets"] == 5  # The Citizen is paused (CHG-MW-042)
     assert manifest["counts"]["phase2_publications"] == 3
     for path in out.rglob("*"):
         if path.is_file() and path.suffix in (".html", ".txt", ".json", ".xml"):
@@ -266,10 +266,10 @@ def _check_coverage(tmp_path, monkeypatch, data):
 @pytest.mark.parametrize("enabled", [False, True])
 def test_collector_expansion_flag(tmp_path, monkeypatch, enabled):
     data = _copy(tmp_path, collector_expansion_active=enabled, new_register_entries_active=True)
-    want = (ORIGINAL - {"news24"}) | ((EXPANSION - {"biznews", "moneyweb"}) if enabled else set())
+    want = (ORIGINAL - {"citizen"}) | ((EXPANSION - {"biznews", "moneyweb", "iol", "sowetan"}) if enabled else set())
     assert _run_collector(tmp_path, monkeypatch, data) == want
-    explicit = _run_collector(tmp_path, monkeypatch, data, ("--outlets", "news24,newsday,maroela"))
-    assert explicit == ({"newsday", "maroela"} if enabled else {"newsday"})
+    explicit = _run_collector(tmp_path, monkeypatch, data, ("--outlets", "news24,maroela"))
+    assert explicit == ({"news24", "maroela"} if enabled else {"news24"})
     assert _draw(monkeypatch, data) == want
     coverage, st, counts, _ = _check_coverage(tmp_path, monkeypatch, data)
     assert counts["collector_outlets"] == len(want)
@@ -286,13 +286,13 @@ def test_free_portion_sampling_flag_keeps_fetch_guard(tmp_path, monkeypatch, ena
     import test_collectors as collector_tests
 
     data = _copy(tmp_path, free_portion_sampling_active=enabled)
-    want = (ORIGINAL - {"news24"}) | ((FREE - {"netwerk24", "rapport"}) if enabled else set())
+    want = ORIGINAL - {"citizen"}  # all free-portion-only outlets are inactive (CHG-MW-042)
     assert _run_collector(tmp_path, monkeypatch, data) == want
     assert _draw(monkeypatch, data) == want
     coverage, st, counts, home = _check_coverage(tmp_path, monkeypatch, data)
     assert counts["collector_outlets"] == len(want)
-    assert st["timeslive"] == ("Registered, not yet collected" if enabled else "Not yet collected")
-    assert ("are enabled for free-portion sampling" in coverage) is enabled
+    assert st["timeslive"] == "Not automatically collected (publisher robots/terms)"
+    assert ("free-portion sampling currently covers no active outlet" in coverage) is enabled
     assert ("The proposed sampling of mostly paywalled outlets on their free portion is not active." in home) is (not enabled)
 
     # Enforce the safety guard even if a caller applies it with sampling disabled.

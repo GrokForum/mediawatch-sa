@@ -171,7 +171,7 @@ def test_neutral_random_excludes_known_paywall():
     rule = json.loads((ROOT / "data" / "sampling" / "neutral_random_v1.json").read_text(encoding="utf-8"))
     candidates = [
         {
-            "outlet_id": "newsday",
+            "outlet_id": "news24",
             "url": "https://www.news24.com/opinions/columnists/paywalled-20260505-0001",
             "title": "p",
             "published_at": "2026-05-05T09:00:00+0200",
@@ -180,7 +180,7 @@ def test_neutral_random_excludes_known_paywall():
             "source_kind": "sitemap",
         },
         {
-            "outlet_id": "newsday",
+            "outlet_id": "news24",
             "url": "https://www.news24.com/politics/free-20260505-0002",
             "title": "f",
             "published_at": "2026-05-05T10:00:00+0200",
@@ -778,6 +778,8 @@ def _run_fetch_draw(tmp_path, monkeypatch, pages):
         if outlet.get("collector_enabled") is False:
             outlet.pop("collector_enabled")
             outlet["terms_checked"] = dict(outlet.get("terms_checked") or {}, automated_collection="not_addressed")
+            if outlet["terms_checked"].get("owner_decision") == "keep automated collection paused":
+                outlet["terms_checked"].pop("owner_decision")
     (data / "collectors.json").write_text(json.dumps(test_config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (data / "method_flags.json").write_bytes((ROOT / "data" / "method_flags.json").read_bytes())
     monkeypatch.setattr(fetch_draw, "DATA", data)

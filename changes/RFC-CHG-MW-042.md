@@ -1,52 +1,86 @@
-# RFC-CHG-MW-042: Owner decisions on publisher terms
+# RFC-CHG-MW-042: Owner decisions on publisher robots and terms
 
 **Status:** DEV. Branch dev/chg-mw-042-outlet-terms-decisions; for review; publish needs a GO on the exact head.
-**Base:** Stacked on CHG-MW-041, branch dev/chg-mw-041-ci-test-names-fixture, at 3be0d9629abd7ff751cc895a524487b5dc84d5fe. CHG-MW-041 is the unmerged test fix that lets CI run without the local private-names list.
+**Base:** Stacked on CHG-MW-041, branch dev/chg-mw-041-ci-test-names-fixture, at 3be0d9629abd7ff751cc895a524487b5dc84d5fe. CHG-MW-041 is the test fix that lets CI run without the local private-names list.
 **Pre-change SHA (rollback base):** 3be0d9629abd7ff751cc895a524487b5dc84d5fe.
 **Date:** 29 Dec 2026 (Africa/Johannesburg).
 **Environment:** DEV only. robots.txt stays Disallow: /, every page keeps noindex, nofollow, and the site keeps its DRAFT banner and indexable: false.
 
-## 1. Owner decisions
+## 1. Final owner decisions
 
-The owner decided the following on **29 Dec 2026 at 10:02 SAST**, as relayed by the project manager:
+The owner made these final decisions on **29 Dec 2026 at 10:24 SAST**, as relayed by the project manager:
 
-- "News24: pause automated collection; manual reading only". Existing coded News24 data and findings are kept. New News24 articles are added only by manual reading. No permission request is made to Media24.
-- "Others: continue all on the non-commercial, short-quote basis". Mail & Guardian, Politicsweb, IOL, TimesLIVE, Sunday Times, Business Day, Sowetan and EWN stay active, and findings use only short excerpts for criticism.
+- "News24 D: resume collection as before and accept the risk"
+- "Six AI-blocking outlets: keep automated collection paused"
+
+At 10:02 SAST the same day, the owner had said: "News24: pause automated collection; manual reading only" and "Others: continue all on the non-commercial, short-quote basis". The first implementation in commit 6647d09 followed those earlier words. **The 10:24 decisions supersede that earlier pause and its "manual reading only" wording.** TimesLIVE, Sunday Times, Business Day, Sowetan and IOL, which were among the outlets continuing under the earlier decision, are now paused.
 
 ## 2. Change
 
-- **News24.** In data/collectors.json, News24 has collector_enabled false and a terms_checked record dated 2026-12-29 with automated_collection "forbidden" and owner decision "paused; manual reading only". The record cites https://www.news24.com/about/terms-of-use/, https://www.media24.com/terms-and-conditions/ and https://www.24.com/terms-and-conditions/. The 24.com User Rules bar using "robots, spiders, or any other device, be it automated or manual, to monitor or copy any Content".
-- **Enforcement.** The existing outlet_active check in scripts/method_flags.py already treats any outlet as inactive when collector_enabled is false or its terms forbid automated collection, including the original six outlets. The collector, sampler and fetcher use this check, and the collector also skips News24's TLS watch. No change to that mechanism is needed. Switching the method flags off does not re-enable News24.
-- **Continuing outlets.** Each of the eight continuing outlets records "continue: non-commercial, short excerpts for criticism only (owner decision 29 Dec 2026)".
-- **Site.** The Publications table on the home page and the News24 page say that News24 is no longer automatically collected and that new articles are added by manual reading. Its scoring status remains Scored. The coverage page lists News24, BizNews, Moneyweb, Netwerk24 and Rapport as outlets not automatically collected, with the reason "publisher terms". The method page carries the publisher-terms summary.
+### News24 resumes
 
-The collector remains configured for 19 outlets: 14 are active (previously 15) and 5 are inactive. BizNews, Moneyweb, Netwerk24 and Rapport remain inactive as recorded in CHG-MW-040. The publication register still lists 26 outlets, and News24 remains registered.
+News24 is active for automated collection as before CHG-MW-042. Its terms_checked record in data/collectors.json retains the URLs https://www.news24.com/about/terms-of-use/, https://www.media24.com/terms-and-conditions/ and https://www.24.com/terms-and-conditions/. The 24.com User Rules bar using robots, spiders or any other automated or manual device to monitor or copy content. News24's robots.txt blocks named AI agents; a previously saved copy includes:
+
+    User-agent: chatgpt-user
+    Disallow: /
+
+The owner decision is recorded as "resume collection as before and accept the risk" (2026-12-29). The publisher's terms status remains "forbidden". scripts/method_flags.py makes one exception, for News24 only, when that exact owner decision is recorded. This does not record permission from the publisher.
+
+### Six outlets paused
+
+TimesLIVE, Sunday Times, Business Day, Sowetan, IOL and The Citizen are inactive for collection, draws and fetching. Each has collector_enabled false and a terms_checked record with the robots.txt finding and the owner decision "keep automated collection paused" (2026-12-29). Either setting alone keeps the outlet inactive.
+
+| Outlet | robots.txt | Example of a disallowing rule (checked 29 Dec 2026) |
+|---|---|---|
+| IOL | https://iol.co.za/robots.txt | "User-agent: ChatGPT-User" / "Disallow: /" |
+| TimesLIVE | https://www.timeslive.co.za/robots.txt | "User-agent: Grok" / "Disallow: /" |
+| Sunday Times | https://www.sundaytimes.timeslive.co.za/robots.txt | "User-agent: Grok" / "Disallow: /" |
+| Business Day | https://www.businessday.co.za/robots.txt | "User-agent: Grok" / "Disallow: /" |
+| Sowetan | https://www.sowetan.co.za/robots.txt | "User-agent: Grok" / "Disallow: /" |
+| The Citizen | https://www.citizen.co.za/robots.txt | "User-agent: PerplexityBot", "User-agent: ClaudeBot" and others share "Disallow: /" |
+
+The Citizen also publishes a text and data mining reservation at https://www.citizen.co.za/.well-known/tdmrep.json: `{"tdm-reservation":1}`.
+
+### Active outlets
+
+Nine of the 19 configured collector outlets are active: Daily Maverick, GroundUp, Mail & Guardian, Politicsweb, Daily Investor, Newsday, EWN, Maroela Media and News24. Each records the basis "non-commercial, short excerpts for criticism only". EWN findings quote the minimum needed.
+
+Ten are inactive: the six paused outlets above, plus BizNews, Moneyweb, Netwerk24 and Rapport, which remain inactive under CHG-MW-040.
+
+### Site
+
+The Publications table, the relevant publication pages and the coverage page show "Not automatically collected (publisher robots/terms)". Coded outlets keep their scoring status, with this note beside it. The News24 page and coverage page no longer carry the superseded pause wording. The coverage page states that the free-portion sampling setting remains on but currently covers no active outlet. No method flag is changed.
+
+No runtime robots.txt check is added; commit 6647d09 did not add one.
 
 ## 3. Files
 
 - data/collectors.json
+- scripts/method_flags.py
 - scripts/build_site.py
-- docs/METHODOLOGY.md: new "Publisher terms" section and updated collector count.
+- docs/METHODOLOGY.md
 - docs/STATUS.md
 - changes/RFC-CHG-MW-042.md
-- tests/test_outlet_terms_042.py: new tests, using tests/fixtures/synthetic_private_names.txt for sampler draws.
-- tests/test_collectors.py, tests/test_method_flag_flip.py, tests/test_method_flags.py, tests/test_review_fixes_040.py, tests/test_site.py: existing tests updated for the pause; tests that used News24 as the active control now use Newsday.
+- tests/test_outlet_terms_042.py: tests for the final decisions; sampler draws use tests/fixtures/synthetic_private_names.txt.
+- tests/test_collectors.py: the temporary test copy used to test free-portion storage still enables disabled outlets, only in that copy.
+- tests/test_method_flag_flip.py, tests/test_method_flags.py, tests/test_publications_view.py, tests/test_review_fixes_040.py, tests/test_site.py: updated expected collector sets and statuses.
 - tests/view_scan_attestation.json: refreshed in a separate final commit.
 
 ## 4. What stays
 
-All coded data, findings, scores, scoring thresholds, method flags and historical draws are unchanged. BizNews, Moneyweb, Netwerk24 and Rapport stay inactive. The broadcaster rule remains a draft. This change does not run a collection or draw.
+All coded data, findings, scores, scoring thresholds, method flags, the 26-outlet publication register and historical draws are unchanged. The broadcaster rule remains a draft. This change does not run a collection or draw.
 
 ## 5. Verification
 
-Offline comparison of the builds before and after this change: 569 pages in both; all 85 score rows are identical. Only the home, coverage, method and News24 pages change, apart from the manifest and build stamps. Run the full test suite both with and without the local privacy files, rebuild the site to check noindex, DRAFT, footer and robots.txt, and run the secret scan and review checks against origin/main. Refresh the view privacy attestation in the last commit.
+Offline comparison with the build before CHG-MW-042: 569 pages in both; all 85 score rows, including all 12 numeric scores, are identical. Only the home, coverage, method, IOL and The Citizen pages change, apart from the manifest and build stamps. The News24 page is unchanged apart from the build stamp. Run the full test suite both with and without the local privacy files, rebuild the site to check noindex, DRAFT, footer and robots.txt, and run the secret scan and review checks against origin/main. Refresh the view privacy attestation in the last commit.
 
 ## 6. Rollback
 
-Make a forward commit reverting this change on dev/chg-mw-042-outlet-terms-decisions, or on a new branch from main after merge. Resuming automated News24 collection requires a new owner decision. No data migration is involved.
+Make a forward commit on dev/chg-mw-042-outlet-terms-decisions, or on a new branch from main after merge. Any change to which outlets are collected requires a new owner decision. No data migration is involved.
 
 ## 7. Seen, not touched
 
 - If data/collectors.json is missing, the sampler falls back to an empty configuration. The collector and fetcher fail without that file before making requests.
 - Direct library calls to Collector.collect_outlet or Collector.fetch_bytes do not repeat the entry-point check; the collector and fetcher command-line entry points apply it.
-- The committed configuration disables each outlet whose terms forbid automated collection in two ways, but a missing terms record does not by itself disable an outlet.
+- A missing terms record does not by itself disable an outlet.
+- The coverage page retains the earlier sentence "Each access is checked against robots.txt". The collector, sampler and fetcher do not read robots.txt at runtime; robots checks are recorded in the configuration.
